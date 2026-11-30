@@ -1,0 +1,400 @@
+@media (max-width: 768px) {
+  /* 名鑑（大名名鑑・武将名鑑）フィルターの完全最適化：余白ゼロ・重なり解消・2列整列 */
+  .mk-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100vw / var(--ui-zoom, 1)) !important;
+    height: calc(100vh / var(--ui-zoom, 1)) !important;
+    height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    z-index: 100000 !important;
+  }
+  .mk-overlay .mk-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: calc(100vw / var(--ui-zoom, 1)) !important;
+    height: calc(100vh / var(--ui-zoom, 1)) !important;
+    height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+    max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    border-radius: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  .mk-overlay .mk-head {
+    flex: 0 0 auto !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  .mk-overlay .mk-title {
+    font-size: 11pt !important;
+    white-space: nowrap !important;
+    gap: 4px !important;
+  }
+  .mk-overlay .mk-title small {
+    display: none !important;
+  }
+  .mk-overlay .mk-tabs {
+    margin-left: auto !important;
+    gap: 4px !important;
+  }
+  .mk-overlay .mk-tab {
+    padding: 3px 8px !important;
+    font-size: 11pt !important;
+    white-space: nowrap !important;
+    min-height: 28px !important;
+  }
+  .mk-overlay .mk-close {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    font-size: 11pt !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .mk-overlay .mk-back {
+    padding: 3px 10px !important;
+    font-size: 11pt !important;
+    min-height: 28px !important;
+  }
+  .mk-overlay .mk-body {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: calc(100% - 42px) !important;
+    overflow-y: hidden !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    box-sizing: border-box !important;
+  }
+  .mk-overlay .mk-filters,
+  .mk-filters {
+    display: flex !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 0 2px 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+    z-index: 1 !important;
+  }
+  .mk-overlay .mk-filters .mk-f,
+  .mk-filters .mk-f {
+    flex: 1 1 calc(50% - 4px) !important;
+    width: calc(50% - 4px) !important;
+    max-width: calc(50% - 4px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    gap: 1px !important;
+  }
+  .mk-overlay .mk-filters .mk-f > span,
+  .mk-filters .mk-f > span {
+    font-size: 11pt !important;
+    display: block !important;
+    line-height: 1.1 !important;
+    margin-bottom: 1px !important;
+    color: var(--gold-pale, #d4af37) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mk-overlay .mk-filters .mk-f-search,
+  .mk-filters .mk-f-search {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .mk-overlay .mk-filters .mk-f-sort,
+  .mk-filters .mk-f-sort {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    margin-top: 1px !important;
+  }
+  .mk-overlay .mk-filters input[type="search"],
+  .mk-overlay .mk-filters select,
+  .mk-filters input[type="search"],
+  .mk-filters select {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 11pt !important;
+    padding: 2px 6px !important;
+    height: 28px !important;
+    background: #180f0a !important;
+    border: 1px solid var(--border-gold, #8c6a28) !important;
+    color: var(--text-main, #f0e6d6) !important;
+    border-radius: 4px !important;
+  }
+  .mk-overlay .mk-filters .mk-f-chk,
+  .mk-filters .mk-f-chk {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
+    min-height: 22px !important;
+    font-size: 11pt !important;
+    cursor: pointer !important;
+  }
+  .mk-overlay .mk-filters .mk-f-chk input[type="checkbox"],
+  .mk-filters .mk-f-chk input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+    cursor: pointer !important;
+    accent-color: var(--gold-bright, #ffd700) !important;
+  }
+  .mk-overlay .mk-filters .mk-f-chk span,
+  .mk-filters .mk-f-chk span {
+    font-size: 11pt !important;
+    color: var(--text-main, #e8dcc4) !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  .mk-overlay .mk-filters .mk-sortbar,
+  .mk-filters .mk-sortbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 3px !important;
+    padding: 1px 0 !important;
+    scrollbar-width: none !important;
+  }
+  .mk-overlay .mk-filters .mk-sortbar::-webkit-scrollbar,
+  .mk-filters .mk-sortbar::-webkit-scrollbar {
+    display: none !important;
+  }
+  .mk-overlay .mk-filters .mk-sb,
+  .mk-filters .mk-sb {
+    flex: 0 0 auto !important;
+    min-width: 38px !important;
+    height: 26px !important;
+    padding: 0 6px !important;
+    font-size: 11pt !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    background: #261a10 !important;
+    border: 1px solid var(--border-subtle, #5a4228) !important;
+    color: var(--text-main, #e8dcc4) !important;
+    border-radius: 4px !important;
+  }
+  .mk-overlay .mk-filters .mk-sb.on,
+  .mk-filters .mk-sb.on {
+    background: #5c401c !important;
+    border-color: var(--gold-bright, #ffd700) !important;
+    color: var(--gold-bright, #ffd700) !important;
+    font-weight: bold !important;
+  }
+  .mk-overlay .mk-filters .mk-sb-ic,
+  .mk-filters .mk-sb-ic {
+    display: none !important; /* 並び順のピクトグラムは非表示 */
+    font-size: 11pt !important;
+  }
+  /* 並び順ラベルのスマホ用短縮表記（能力・武・内・計・版図） */
+  .mk-overlay .mk-filters .sb-pc,
+  .mk-filters .sb-pc { display: none !important; }
+  .mk-overlay .mk-filters .sb-sp,
+  .mk-filters .sb-sp { display: inline !important; }
+  /* 大名名鑑：シナリオ／地方のプルダウンとシナリオ登場家のみチェックボックスは非表示 */
+  .mk-overlay .mk-filters .mk-f.mk-f-hide-sp,
+  .mk-overlay .mk-filters .mk-f-chk,
+  .mk-filters .mk-f.mk-f-hide-sp,
+  .mk-filters .mk-f-chk { display: none !important; }
+  .mk-overlay .mk-filters .mk-sb-l,
+  .mk-filters .mk-sb-l {
+    display: inline !important;
+    font-size: 11pt !important;
+    margin-left: 2px !important;
+  }
+  .mk-overlay .mk-filters .mk-reset,
+  .mk-filters .mk-reset {
+    display: none !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 2px 10px !important;
+    height: 24px !important;
+    font-size: 11pt !important;
+    box-sizing: border-box !important;
+    margin: 2px 0 0 auto !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--border-gold, #8c6a28) !important;
+    background: #2a1a10 !important;
+    color: var(--text-sub, #c8b9ab) !important;
+    cursor: pointer !important;
+  }
+  /* 時代チップバー：1行横スクロール、端を綺麗に */
+  .mk-overlay .mk-eras,
+  .mk-eras {
+    display: none !important; /* 武将名鑑の時代区分ボタンは非表示 */
+    position: relative !important;
+    overflow-x: visible !important;
+    scrollbar-width: none !important;
+    flex-wrap: wrap !important;
+    padding: 2px 2px 3px !important;
+    margin: 1px 0 2px 0 !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+  }
+  .mk-overlay .mk-eras::-webkit-scrollbar,
+  .mk-eras::-webkit-scrollbar {
+    display: none !important;
+  }
+  .mk-overlay .mk-chip,
+  .mk-chip {
+    white-space: nowrap !important;
+    font-size: 10pt !important;
+    padding: 2px 6px !important;
+    height: 24px !important;
+    line-height: 20px !important;
+    border-radius: 12px !important;
+    flex: 0 0 auto !important;
+    background: #22170e !important;
+    border: 1px solid var(--border-subtle, #5a4228) !important;
+    color: var(--text-sub, #c8b9ab) !important;
+    cursor: pointer !important;
+  }
+  .mk-overlay .mk-chip.on,
+  .mk-chip.on {
+    background: #6a491e !important;
+    border-color: var(--gold-bright, #ffd700) !important;
+    color: var(--gold-bright, #ffd700) !important;
+    font-weight: bold !important;
+  }
+  .mk-overlay .mk-main,
+  .mk-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+  }
+  .mk-overlay .mk-listwrap,
+  .mk-listwrap {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* === 名鑑（大名名鑑・武将名鑑）スマホ画面：一覧と説明画面（詳細）の完全分離切り替え === */
+  .mk-overlay .mk-back,
+  .mk-back {
+    display: none !important;
+  }
+  .mk-overlay .mk-detail,
+  .mk-detail {
+    display: none !important;
+  }
+  .mk-overlay.mk-in-detail .mk-back,
+  .mk-detail-open .mk-back,
+  .mk-body.mk-detail-open ~ .mk-head .mk-back {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  .mk-overlay.mk-in-detail .mk-filters,
+  .mk-detail-open .mk-filters,
+  .mk-overlay.mk-in-detail .mk-eras,
+  .mk-detail-open .mk-eras {
+    display: none !important;
+  }
+  .mk-overlay.mk-in-detail .mk-listwrap,
+  .mk-detail-open .mk-listwrap {
+    display: none !important;
+  }
+  .mk-overlay.mk-in-detail .mk-detail,
+  .mk-detail-open .mk-detail {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 8px 10px 24px !important;
+    box-sizing: border-box !important;
+  }
+  .mk-overlay.mk-in-detail .mk-main,
+  .mk-detail-open .mk-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .mk-overlay.mk-in-detail .mk-dgrid,
+  .mk-detail-open .mk-dgrid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .mk-overlay.mk-in-detail .mk-dhead,
+  .mk-detail-open .mk-dhead {
+    padding: 8px 10px !important;
+    gap: 10px !important;
+  }
+  .mk-overlay.mk-in-detail .mk-dkamon,
+  .mk-detail-open .mk-dkamon {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+  }
+  .mk-overlay.mk-in-detail .mk-dname,
+  .mk-detail-open .mk-dname {
+    font-size: 13pt !important;
+    min-width: 0 !important;
+  }
+
+  /* === スマホ画面：武将列伝・人物詳細の閉じるボタンは「閉」の一文字のみ === */
+  #officerBioModal .modal-close-btn {
+    min-width: 32px !important;
+    height: 32px !important;
+    padding: 0 6px !important;
+    font-size: 11pt !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}

@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戦国天下統一伝 大名・武将・シナリオ Excel ⇔ JSON 双方向同期＆大名整理ツール</title>
+  <!-- SheetJS & JSZip CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0c0805;
+      --bg-card: #1c140d;
+      --bg-card-sub: #271c13;
+      --border-gold: #9a7840;
+      --border-subtle: #4e3b29;
+      --gold: #d4af37;
+      --gold-bright: #ffd700;
+      --text-main: #f5eedc;
+      --text-sub: #c9baa1;
+      --accent-red: #c0392b;
+      --accent-green: #27ae60;
+      --accent-blue: #2980b9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Mincho", "Meiryo", serif;
+      padding: 20px;
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .header-panel {
+      background: linear-gradient(180deg, #2c1a0e 0%, #150d07 100%);
+      border: 2px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+    }
+    h1 { color: var(--gold-bright); font-size: 18pt; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    h2 { color: var(--gold-bright); font-size: 13.5pt; margin-bottom: 10px; border-bottom: 1px solid var(--border-gold); padding-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    p { color: var(--text-sub); font-size: 11pt; margin-bottom: 10px; }
+
+    /* Tabs */
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border-gold);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #1e130b;
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      color: var(--text-sub);
+      padding: 10px 18px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-size: 11.5pt;
+      font-family: inherit;
+      font-weight: bold;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #332113; color: var(--gold-bright); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #3d2817 0%, #24170d 100%);
+      color: var(--gold-bright);
+      border-color: var(--border-gold);
+      border-top: 3px solid var(--gold-bright);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .panel {
+      background: linear-gradient(180deg, #24170e 0%, #150d07 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+      margin-bottom: 16px;
+    }
+
+    .status-bar {
+      background: rgba(0,0,0,0.55);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #ffdf80;
+      font-size: 11.5pt;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #4b341d 0%, #2b1d10 100%);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 11pt;
+      font-weight: bold;
+      padding: 9px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { background: #694927; color: #fff; border-color: #fff; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.green { background: linear-gradient(180deg, #27ae60 0%, #196f3d 100%); border-color: #58d68d; color: #fff; }
+    .btn.green:hover:not(:disabled) { background: #2ecc71; border-color: #fff; }
+    .btn.red { background: linear-gradient(180deg, #922b21 0%, #641e16 100%); border-color: #f1948a; color: #fff; }
+    .btn.red:hover:not(:disabled) { background: #b03a2e; border-color: #fff; }
+    .btn.blue { background: linear-gradient(180deg, #2471a3 0%, #154360 100%); border-color: #7fb3d5; color: #fff; }
+    .btn.blue:hover:not(:disabled) { background: #2980b9; border-color: #fff; }
+    .btn.gold { background: linear-gradient(180deg, #b7950b 0%, #7d6608 100%); border-color: #f4d03f; color: #fff; }
+
+    .drop-zone {
+      border: 2.5px dashed var(--gold);
+      border-radius: 8px;
+      padding: 32px 20px;
+      text-align: center;
+      background: rgba(0,0,0,0.35);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold-bright);
+    }
+
+    .log-box {
+      background: #0b0704;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 10.5pt;
+      max-height: 260px;
+      overflow-y: auto;
+      color: #a9dfbf;
+      margin-top: 12px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    .table-wrap {
+      max-height: 380px;
+      overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      margin: 10px 0;
+      background: rgba(0,0,0,0.4);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+    th { position: sticky; top: 0; background: #2a1b11; color: var(--gold-bright); padding: 8px 10px; text-align: left; border-bottom: 1.5px solid var(--border-gold); z-index: 2; }
+    td { padding: 6px 10px; border-bottom: 1px solid #332417; }
+    tr:hover td { background: rgba(212, 175, 55, 0.1); }
+
+    .badge-unused { background: #922b21; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
+    .badge-event { background: #2471a3; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
+    .badge-active { background: #1e8449; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
+    .badge-system { background: #5d6d7e; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
+
+    .input-control {
+      background: #110b07;
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      color: var(--text-main);
+      padding: 7px 12px;
+      font-size: 10.5pt;
+      font-family: inherit;
+    }
+    .input-control:focus { outline: none; border-color: var(--gold-bright); }
+    select.input-control { cursor: pointer; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .export-card {
+      background: var(--bg-card-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+    .export-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .export-card-title {
+      font-size: 12.5pt;
+      font-weight: bold;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .export-card-desc {
+      font-size: 10pt;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .diff-box {
+      background: #110d09;
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-panel">
+      <h1>🔄 戦国天下統一伝 大名・武将・シナリオ Excel ⇔ JSON 双方向同期＆大名整理ツール</h1>
+      <p>
+        最新データ構造（古代 -663年〜幕末明治 1877年 全62シナリオ、8,165名武将、218大名家）に完全適応。<br>
+        未使用大名の自動安全整理、エクセル全シート出力／特定シナリオ限定の超爆速出力、エクセル編集内容の安全インポート、およびフォルダ一括直接保存を行います。
+      </p>
+      <div class="status-bar" id="statusBar">
+        <span>⏳ データを読み込んでいます（scenarios, provinces, clans, officers, governors, events）...</span>
+      </div>
+    </div>
+
+    <!-- タブナビゲーション -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="tab-export">📤 Excel出力（全出力 / シナリオ限定）</button>
+      <button class="tab-btn" data-tab="tab-import">📥 Excelインポート（書き戻し＆プレビュー）</button>
+      <button class="tab-btn" data-tab="tab-clans">🧹 大名整理・未使用大名クリーンアップ</button>
+      <button class="tab-btn" data-tab="tab-save">💾 JSON一括保存 / フォルダ直接保存</button>
+    </div>
+
+    <!-- タブ1: Excel 出力 -->
+    <div class="tab-content active" id="tab-export">
+      <div class="panel">
+        <h2>📤 エクセル（.xlsx）エクスポート</h2>
+        <p>
+          用途に合わせて出力範囲を選択できます。特定シナリオに絞り込むと、ファイルサイズが小さくExcelでの編集が超軽快になります！
+        </p>
+
+        <div class="card-grid">
+          <!-- カード1: 特定シナリオ絞り込み出力 (超推奨) -->
+          <div class="export-card" style="border: 1.5px solid var(--gold);">
+            <div>
+              <div class="export-card-title">🎯 指定シナリオ限定出力（超推奨・軽量）</div>
+              <div class="export-card-desc">
+                選択したシナリオに登場する大名、武将、配属データのみをコンパクトに出力します。特定の時代やシナリオを集中的にExcel編集したい時に最適です。
+              </div>
+              <div style="margin-top: 10px;">
+                <label style="font-size:10pt; color:var(--gold-bright); display:block; margin-bottom:4px;">対象シナリオを選択：</label>
+                <select id="exportScenSelect" class="input-control" style="width:100%; font-size:10.5pt;"></select>
+              </div>
+            </div>
+            <button class="btn green" id="btnExportSingleScen" disabled style="width:100%; justify-content:center;">
+              📥 選択シナリオのエクセルを出力
+            </button>
+          </div>
+
+          <!-- カード2: フルエクスポート (全5シート) -->
+          <div class="export-card">
+            <div>
+              <div class="export-card-title">📦 全データ統合出力（全5シート）</div>
+              <div class="export-card-desc">
+                全62シナリオ、全8,165名武将、全大名、知行変遷を含む完全バックアップブックを出力します。（データ量が多いため少し時間がかかります）
+              </div>
+              <div style="margin-top: 10px;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:10pt; color:#ffdf80;">
+                  <input type="checkbox" id="chkPreMarkUnused" checked style="width:15px; height:15px;">
+                  <span>未使用大名に「削除フラグ=AUTO_DEL」を付与</span>
+                </label>
+              </div>
+            </div>
+            <button class="btn gold" id="btnExportAllExcel" disabled style="width:100%; justify-content:center;">
+              📥 全データ統合エクセルを出力
+            </button>
+          </div>
+
+          <!-- カード3: 大名マスタのみ -->
+          <div class="export-card">
+            <div>
+              <div class="export-card-title">🏯 大名マスタのみ出力</div>
+              <div class="export-card-desc">
+                「全大名一覧」および「大名年代別当主」の2シートのみを出力。大名家の家紋、色、戦術、AI性格、本拠国、年代別当主の編集に。
+              </div>
+            </div>
+            <button class="btn blue" id="btnExportClansOnly" disabled style="width:100%; justify-content:center;">
+              📥 大名エクセルを出力
+            </button>
+          </div>
+
+          <!-- カード4: 武将マスタのみ -->
+          <div class="export-card">
+            <div>
+              <div class="export-card-title">👤 武将マスタのみ出力</div>
+              <div class="export-card-desc">
+                「全武将一覧」シートのみを出力。8,165名武将の生没年、能力値（武勇・内政・知略）、特技、列伝、所属大名の一括校正・編集に。
+              </div>
+            </div>
+            <button class="btn blue" id="btnExportOfficersOnly" disabled style="width:100%; justify-content:center;">
+              📥 武将エクセルを出力
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ2: Excel インポート -->
+    <div class="tab-content" id="tab-import">
+      <div class="panel">
+        <h2>📥 編集済みエクセル（.xlsx）の読み込み＆安全同期</h2>
+        <p>
+          Excelで編集したファイルをドラッグ＆ドロップしてください。「削除フラグ」列に <code>1</code>・<code>削除</code>・<code>AUTO_DEL</code>・<code>TRUE</code> が入っている行は自動削除されます。<br>
+          <span style="color:#ffdf80;">※「シナリオ別配属一覧」シートは、シートに含まれる対象シナリオのみを安全に更新し、他のシナリオの配属を破壊しません。</span>
+        </p>
+
+        <div style="display:flex; gap:16px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+          <label style="font-size:10.5pt; color:var(--gold-bright);">インポート更新モード：</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:10.5pt;">
+            <input type="radio" name="importMode" value="safe_merge" checked>
+            <span><b>安全マージ（推奨）</b>：シート内の指定行を上書き・追加し、他のデータは完全に保護</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:10.5pt;">
+            <input type="radio" name="importMode" value="sheet_replace">
+            <span><b>対象完全同期</b>：シート内に登場するシナリオの配属一覧を完全に置換</span>
+          </label>
+        </div>
+
+        <div class="drop-zone" id="dropZone">
+          <div style="font-size: 13.5pt; font-weight: bold; color: var(--gold-bright); margin-bottom: 6px;">
+            📂 ここに編集後のエクセルファイル（.xlsx）をドラッグ＆ドロップ
+          </div>
+          <div style="font-size: 10.5pt; color: var(--text-sub);">またはクリックしてファイルを選択</div>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;">
+        </div>
+
+        <div id="importResultArea" style="display:none;">
+          <div class="diff-box">
+            <h3 style="color:var(--gold-bright); font-size:12pt; margin-bottom:8px;">📊 インポート解析サマリー</h3>
+            <div id="importSummaryContent" style="font-size:10.5pt; line-height:1.6;"></div>
+          </div>
+          <div class="log-box" id="syncLogBox"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <button class="btn green" id="btnConfirmWriteDir">📁 data/ フォルダへ一括直接上書き保存（推奨）</button>
+            <button class="btn gold" id="btnDownloadZipAfterImport">📦 全JSONを一括ZIPダウンロード</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ3: 大名整理・クリーンアップ -->
+    <div class="tab-content" id="tab-clans">
+      <div class="panel">
+        <h2>🧹 未使用大名の自動検出＆クリーンアップ</h2>
+        <p>
+          全62シナリオの支配国（<code>owners</code>）・登場勢力（<code>playables</code>）、歴史イベントの領土変動（<code>changes.territory</code>）を完全走査。<br>
+          <b>一度も領土を持たない大名</b>を安全に特定・整理します。削除された大名の所属武将は、自動的に安全な移籍先（または浪人）へ移行します。
+        </p>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; background:rgba(0,0,0,0.3); padding:10px; border-radius:6px;">
+          <input type="text" id="clanSearchInput" class="input-control" placeholder="🔍 大名家名やIDで検索..." style="min-width:200px;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:10pt; color:var(--text-main); cursor:pointer;">
+            <input type="checkbox" id="chkFilterOnlyUnused" checked>
+            <span>完全未使用（削除対象）のみ表示</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:10pt; color:#85c1e9; cursor:pointer;">
+            <input type="checkbox" id="chkProtectWithOfficers" checked>
+            <span>所属武将がいる大名を保護する</span>
+          </label>
+          <div style="margin-left:auto; display:flex; gap:8px;">
+            <button class="btn" id="btnCheckAllVisible">☑️ 表示中をすべて選択</button>
+            <button class="btn" id="btnUncheckAll">⬜ 全解除</button>
+            <button class="btn red" id="btnDeleteSelectedClans" disabled>🗑️ 選択した大名を削除実行</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;">削除</th>
+                <th>大名ID</th>
+                <th>大名家名</th>
+                <th>代表当主</th>
+                <th>判定ステータス</th>
+                <th>シナリオ登場数</th>
+                <th>イベント領土獲得</th>
+                <th>マスタ武将数</th>
+                <th>シナリオ配属数</th>
+                <th>削除時の武将移籍先大名</th>
+              </tr>
+            </thead>
+            <tbody id="clanAuditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ4: JSON 一括保存 -->
+    <div class="tab-content" id="tab-save">
+      <div class="panel">
+        <h2>💾 JSONファイルの保存・エクスポート</h2>
+        <p>
+          現在のメモリ上の最新データをJSON形式で保存します。
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:12px;">
+          <div style="background:rgba(39, 174, 96, 0.12); border:1.5px solid #27ae60; border-radius:8px; padding:16px;">
+            <h3 style="color:#58d68d; font-size:13pt; margin-bottom:6px;">📁 フォルダ直接上書き保存（最もおすすめ）</h3>
+            <p style="font-size:10.5pt; margin-bottom:10px;">
+              ブラウザの「フォルダ選択」から本プロジェクトの <code>data/</code> フォルダを選択するだけで、<code>clans.json</code>, <code>officers.json</code>, <code>scenarios/</code>（シナリオ個別ファイル）, <code>governors.json</code> などの全JSONファイルをワンクリックで直接上書き保存します。
+            </p>
+            <button class="btn green" id="btnDirectWriteDir" style="font-size:12pt; padding:10px 22px;">
+              📁 data/ フォルダを選択して一括直接上書き保存
+            </button>
+          </div>
+
+          <div style="background:rgba(212, 175, 55, 0.1); border:1.5px solid var(--gold); border-radius:8px; padding:16px;">
+            <h3 style="color:var(--gold-bright); font-size:13pt; margin-bottom:6px;">📦 全JSON一括ZIPダウンロード</h3>
+            <p style="font-size:10.5pt; margin-bottom:10px;">
+              更新されたすべてのJSONファイルをひとまとめにしたZIPファイル（<code>tenka_data_pack.zip</code>）を一括ダウンロードします。
+            </p>
+            <button class="btn gold" id="btnDownloadZip" style="font-size:12pt; padding:10px 22px;">
+              📦 全JSONをZIPで一括ダウンロード
+            </button>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-subtle); border-radius:8px; padding:16px;">
+            <h3 style="color:var(--gold-bright); font-size:12pt; margin-bottom:8px;">📥 個別JSONダウンロード</h3>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn blue" id="btnDownloadClans">📥 clans.json を保存</button>
+              <button class="btn blue" id="btnDownloadOfficers">📥 officers.json を保存</button>
+              <button class="btn blue" id="btnDownloadScenarios">📥 変更したシナリオを保存（ZIP）</button>
+              <button class="btn blue" id="btnDownloadGovernors">📥 governors.json を保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== 時代マッピング ====================
+      var ERA_TO_JP = {
+        ancient: '古代・神話',
+        asuka_nara: '飛鳥・奈良',
+        heian: '平安時代',
+        kamakura: '鎌倉時代',
+        nanbokucho: '南北朝時代',
+        muromachi: '室町時代',
+        sengoku: '戦国時代',
+        azuchi_momoyama: '安土桃山時代',
+        edo: '江戸時代',
+        bakumatsu: '幕末',
+        meiji: '明治維新'
+      };
+      var JP_TO_ERA = {};
+      Object.keys(ERA_TO_JP).forEach(function (k) { JP_TO_ERA[ERA_TO_JP[k]] = k; });
+
+      // おすすめ統合先マップ
+      var SUGGESTED_MERGE_MAP = {
+        suwa: 'takeda',
+        kunohe: 'nanbu',
+        nakayama: 'ronin',
+        hirano: 'ronin'
+      };
+
+      // ==================== データストレージ ====================
+      var Data = {
+        officers: [],
+        clansRoot: { clans: {}, abilities: {}, capitals: {} },
+        clans: {},
+        abilities: {},
+        capitals: {},
+        provinces: [],
+        scenarios: [],
+        govRaw: { governors: {}, pinnedGovernors: {}, jodaiClans: {} },
+        eventsRaw: {},
+        clanUsage: {},
+        clanIdToName: { ronin: '浪人' },
+        clanNameToId: { '浪人': 'ronin', '未所属': '', '空白地': '' },
+        provIdToName: {},
+        provNameToId: {},
+        offIdToName: {},
+        offNameToId: {}
+      };
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function fmtYear(y) {
+        if (y === null || y === undefined || y === '') return '?';
+        var n = Number(y);
+        if (isNaN(n)) return String(y);
+        return n < 0 ? '前' + Math.abs(n) : String(n);
+      }
+
+      function toIntOrNull(v) {
+        if (v === null || v === undefined || String(v).trim() === '') return null;
+        var n = parseInt(v, 10);
+        return isNaN(n) ? null : n;
+      }
+
+      function toBool(v) {
+        if (typeof v === 'boolean') return v;
+        var s = String(v || '').trim().toLowerCase();
+        return s === 'true' || s === '1' || s === 'yes' || s === '有' || s === '真';
+      }
+
+      function isDelFlag(v) {
+        if (v === true) return true;
+        var s = String(v || '').trim().toLowerCase();
+        return s === '1' || s === '削除' || s === 'del' || s === 'true' || s === 'auto_del';
+      }
+
+      function resolveClanId(cidVal, cnameVal, deletedMergeMap) {
+        var cid = String(cidVal || '').trim();
+        var cname = String(cnameVal || '').trim();
+        var resolved = cid;
+        if (!resolved && cname && Data.clanNameToId[cname]) resolved = Data.clanNameToId[cname];
+        if (deletedMergeMap && deletedMergeMap[resolved]) resolved = deletedMergeMap[resolved];
+        return resolved;
+      }
+
+      function resolveProvId(pidVal, pnameVal) {
+        var pid = String(pidVal || '').trim();
+        var pname = String(pnameVal || '').trim();
+        if (pid && Data.provIdToName[pid]) return pid;
+        if (pname && Data.provNameToId[pname]) return Data.provNameToId[pname];
+        return pid;
+      }
+
+      // ==================== データローダー ====================
+      function fetchTextWithFallback(url) {
+        return new Promise(function (resolve, reject) {
+          if (typeof window.fetch === 'function') {
+            window.fetch(url).then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            }).then(resolve).catch(function () { xhrGetText(url, resolve, reject); });
+          } else {
+            xhrGetText(url, resolve, reject);
+          }
+        });
+      }
+
+      function xhrGetText(url, resolve, reject) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          xhr.onload = function () {
+            if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
+              resolve(xhr.responseText);
+            } else {
+              reject(new Error('XHR ' + xhr.status));
+            }
+          };
+          xhr.onerror = function () { reject(new Error('XHR Network Error')); };
+          xhr.send();
+        } catch (e) { reject(e); }
+      }
+
+      async function fetchJsonSmart(filename) {
+        var candidates = ['../data/' + filename, 'data/' + filename, filename, './data/' + filename, './' + filename];
+        for (var i = 0; i < candidates.length; i++) {
+          try {
+            var txt = await fetchTextWithFallback(candidates[i]);
+            if (txt) return JSON.parse(txt);
+          } catch (_) {}
+        }
+        throw new Error(filename + ' が見つかりません');
+      }
+
+      // シナリオの正本は data/scenarios/<id>.json（1シナリオ1ファイル）。scenarios_meta.json の順に全件読み込む
+      async function fetchAllScenariosSmart() {
+        var meta = await fetchJsonSmart('scenarios_meta.json');
+        return Promise.all(meta.map(function (m) {
+          return fetchJsonSmart('scenarios/' + encodeURIComponent(String(m.id)) + '.json');
+        }));
+      }
+      var scenarioOrigText = new Map();
+      function rememberScenarioOriginals() {
+        scenarioOrigText = new Map((Data.scenarios || []).filter(Boolean).map(function (s) { return [String(s.id), JSON.stringify(s)]; }));
+      }
+      // 書き出し対象の個別ファイル（changedOnly=true なら変更分のみ）。本文は1行のJSON（既存ファイルと同じ形式）
+      function scenarioFileEntries(changedOnly) {
+        return (Data.scenarios || []).filter(Boolean).map(function (s) {
+          var id = String(s.id);
+          return { id: id, name: 'scenarios/' + id + '.json', text: JSON.stringify(s) };
+        }).filter(function (e) {
+          if (!/^[0-9A-Za-z_-]+$/.test(e.id)) { console.warn('ファイル名にできないシナリオID: ' + e.id); return false; }
+          return !changedOnly || scenarioOrigText.get(e.id) !== e.text;
+        });
+      }
+      // 起動時に先読みする一覧（scenarios_meta.json）は個別ファイルの内容から作る
+      function buildScenariosMeta() {
+        return (Data.scenarios || []).map(function (s) {
+          var m = { id: s.id, year: s.year, season: s.season, seasonIdx: s.seasonIdx, title: s.title, subtitle: s.subtitle, gengo: s.gengo, desc: s.desc, lore_background: s.lore_background };
+          if (s.recommendedClan !== undefined) m.recommendedClan = s.recommendedClan;
+          m._isStub = true;
+          return m;
+        });
+      }
+
+      // ==================== タブ制御 ====================
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          var targetTabId = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.toggle('active', c.id === targetTabId); });
+        };
+      });
+
+      // ==================== 大名使用状況の監査 ====================
+      function rebuildLookupsAndAudit() {
+        Data.clanIdToName = { ronin: '浪人' };
+        Data.clanNameToId = { '浪人': 'ronin', '未所属': '', '空白地': '' };
+        Object.keys(Data.clans).forEach(function (cid) {
+          var fam = (Data.clans[cid] && Data.clans[cid].family) || cid;
+          Data.clanIdToName[cid] = fam;
+          Data.clanNameToId[fam] = cid;
+          Data.clanNameToId[fam.replace(/家$/, '')] = cid;
+        });
+
+        Data.provIdToName = {};
+        Data.provNameToId = {};
+        Data.provinces.forEach(function (p) {
+          Data.provIdToName[p.id] = p.name;
+          Data.provNameToId[p.name] = p.id;
+        });
+
+        Data.offIdToName = {};
+        Data.offNameToId = {};
+        Data.officers.forEach(function (o) {
+          Data.offIdToName[o.id] = o.name;
+          if (!Data.offNameToId[o.name]) Data.offNameToId[o.name] = o.id;
+        });
+
+        var usage = {};
+        function ensure(cid) {
+          if (!cid || cid === 'null') return null;
+          if (!usage[cid]) {
+            usage[cid] = {
+              id: cid,
+              scenCount: 0,
+              scenYears: [],
+              maxProvs: 0,
+              eventHistCount: 0,
+              eventIfCount: 0,
+              eventTitles: [],
+              masterOffCount: 0,
+              scenOffCount: 0
+            };
+          }
+          return usage[cid];
+        }
+
+        Object.keys(Data.clans).forEach(function (cid) { ensure(cid); });
+
+        // 1. シナリオ走査
+        Data.scenarios.forEach(function (sc) {
+          var byClan = {};
+          var owners = sc.owners || {};
+          Object.keys(owners).forEach(function (pid) {
+            var cid = owners[pid];
+            if (cid && cid !== 'null') byClan[cid] = (byClan[cid] || 0) + 1;
+          });
+          (sc.playables || []).forEach(function (p) {
+            var cid = typeof p === 'string' ? p : (p && p.id);
+            if (cid && !byClan[cid]) byClan[cid] = (p && p.provCount) || 1;
+          });
+          Object.keys(byClan).forEach(function (cid) {
+            var u = ensure(cid);
+            if (u) {
+              u.scenCount++;
+              u.scenYears.push(sc.year);
+              if (byClan[cid] > u.maxProvs) u.maxProvs = byClan[cid];
+            }
+          });
+
+          var affs = sc.officerAffiliations || {};
+          Object.keys(affs).forEach(function (oid) {
+            var a = affs[oid];
+            var cid = typeof a === 'string' ? a : (a && a.clanId);
+            var u = ensure(cid);
+            if (u) u.scenOffCount++;
+          });
+        });
+
+        // 2. 歴史イベント走査
+        var histEvents = (Data.eventsRaw && Data.eventsRaw.historicalEvents) || [];
+        histEvents.forEach(function (ev) {
+          var evTitle = ev.title || ev.id;
+          var histClans = new Set();
+          var ifClans = new Set();
+
+          var chTerr = (ev.changes && ev.changes.territory) || {};
+          Object.values(chTerr).forEach(function (cid) { if (cid) histClans.add(cid); });
+
+          var succ = ev.rules && ev.rules.succession;
+          if (succ) {
+            Object.values(succ.territory || {}).forEach(function (cid) { if (cid) histClans.add(cid); });
+            (succ.successors || []).forEach(function (s) { if (s && s.clanId) histClans.add(s.clanId); });
+          }
+          var col = ev.rules && ev.rules.clanCollapse;
+          if (col && col.to) histClans.add(col.to);
+
+          var rejTerr = (ev.onReject && ev.onReject.territory) || {};
+          Object.values(rejTerr).forEach(function (cid) { if (cid) ifClans.add(cid); });
+
+          histClans.forEach(function (cid) {
+            var u = ensure(cid);
+            if (u) {
+              u.eventHistCount++;
+              if (u.eventTitles.indexOf(evTitle) === -1) u.eventTitles.push(evTitle);
+            }
+          });
+          ifClans.forEach(function (cid) {
+            var u = ensure(cid);
+            if (u) {
+              u.eventIfCount++;
+              if (u.eventTitles.indexOf(evTitle + '(IF)') === -1) u.eventTitles.push(evTitle + '(IF)');
+            }
+          });
+        });
+
+        // 3. 武将マスタ走査
+        Data.officers.forEach(function (o) {
+          var u = ensure(o.clanId);
+          if (u) u.masterOffCount++;
+        });
+
+        Object.keys(usage).forEach(function (cid) {
+          var u = usage[cid];
+          if (cid === 'ronin') {
+            u.status = 'system';
+            u.statusLabel = '🔒 システム必須(浪人)';
+          } else if (u.scenCount === 0 && u.eventHistCount === 0 && u.eventIfCount === 0) {
+            u.status = 'unused';
+            u.statusLabel = '⚠️ 完全未使用(削除対象)';
+          } else if (u.scenCount === 0 && (u.eventHistCount > 0 || u.eventIfCount > 0)) {
+            u.status = 'event_only';
+            u.statusLabel = '⚡ イベント領土獲得のみ';
+          } else {
+            u.status = 'active';
+            u.statusLabel = '✅ シナリオ稼働中';
+          }
+        });
+
+        Data.clanUsage = usage;
+        renderAuditTable();
+      }
+
+      function renderAuditTable() {
+        var tbody = document.getElementById('clanAuditTableBody');
+        var query = (document.getElementById('clanSearchInput').value || '').trim().toLowerCase();
+        var onlyUnused = document.getElementById('chkFilterOnlyUnused').checked;
+        var protectOfficers = document.getElementById('chkProtectWithOfficers').checked;
+
+        var rowsHtml = '';
+        var allClanIds = Object.keys(Data.clans).sort(function (a, b) {
+          var ua = Data.clanUsage[a], ub = Data.clanUsage[b];
+          var rank = { unused: 0, event_only: 1, active: 2, system: 3 };
+          var ra = rank[ua ? ua.status : 'active'] ?? 2;
+          var rb = rank[ub ? ub.status : 'active'] ?? 2;
+          if (ra !== rb) return ra - rb;
+          return a.localeCompare(b);
+        });
+
+        var visibleCount = 0;
+        var unusedCount = 0;
+
+        allClanIds.forEach(function (cid) {
+          var c = Data.clans[cid] || {};
+          var u = Data.clanUsage[cid] || {};
+          var isUnused = (u.status === 'unused');
+          if (isUnused) unusedCount++;
+
+          if (onlyUnused && !isUnused) return;
+          if (query) {
+            var str = (cid + ' ' + (c.family || '') + ' ' + ((c.leaders && c.leaders.default) || '')).toLowerCase();
+            if (str.indexOf(query) === -1) return;
+          }
+
+          visibleCount++;
+          var isProtected = (protectOfficers && (u.masterOffCount > 0 || u.scenOffCount > 0));
+          var checkedAttr = (isUnused && !isProtected && cid !== 'ronin') ? 'checked' : '';
+          var disabledAttr = (cid === 'ronin') ? 'disabled' : '';
+
+          var badgeClass = 'badge-active';
+          if (u.status === 'unused') badgeClass = 'badge-unused';
+          else if (u.status === 'event_only') badgeClass = 'badge-event';
+          else if (u.status === 'system') badgeClass = 'badge-system';
+
+          var defLd = (c.leaders && c.leaders.default) || '-';
+          var mergeTarget = SUGGESTED_MERGE_MAP[cid] || 'ronin';
+
+          rowsHtml +=
+            '<tr data-cid="' + esc(cid) + '">' +
+              '<td style="text-align:center;">' +
+                '<input type="checkbox" class="chk-clan-del" data-cid="' + esc(cid) + '" ' + checkedAttr + ' ' + disabledAttr + '>' +
+              '</td>' +
+              '<td><code>' + esc(cid) + '</code></td>' +
+              '<td><strong>' + esc(c.family || cid) + '</strong></td>' +
+              '<td>' + esc(defLd) + '</td>' +
+              '<td><span class="' + badgeClass + '">' + esc(u.statusLabel) + '</span></td>' +
+              '<td>' + (u.scenCount || 0) + '回</td>' +
+              '<td>' + ((u.eventHistCount + u.eventIfCount) ? ((u.eventHistCount + u.eventIfCount) + '件 (' + (u.eventTitles || []).join(', ') + ')') : '0件') + '</td>' +
+              '<td>' + (u.masterOffCount || 0) + '名</td>' +
+              '<td>' + (u.scenOffCount || 0) + '件</td>' +
+              '<td>' +
+                '<select class="input-control sel-merge-target" style="padding:3px 6px; font-size:9.5pt;">' +
+                  '<option value="ronin"' + (mergeTarget === 'ronin' ? ' selected' : '') + '>浪人 (ronin)</option>' +
+                  allClanIds.filter(function (x) { return x !== cid && x !== 'ronin'; }).map(function (x) {
+                    var fam = (Data.clans[x] && Data.clans[x].family) || x;
+                    return '<option value="' + esc(x) + '"' + (mergeTarget === x ? ' selected' : '') + '>' + esc(fam) + ' (' + esc(x) + ')</option>';
+                  }).join('') +
+                '</select>' +
+              '</td>' +
+            '</tr>';
+        });
+
+        tbody.innerHTML = rowsHtml;
+        updateDelButtonState();
+      }
+
+      function updateDelButtonState() {
+        var chks = document.querySelectorAll('.chk-clan-del:checked');
+        var btn = document.getElementById('btnDeleteSelectedClans');
+        btn.disabled = chks.length === 0;
+        btn.textContent = '🗑️ 選択した大名を削除実行 (' + chks.length + '家)';
+      }
+
+      document.getElementById('clanSearchInput').oninput = renderAuditTable;
+      document.getElementById('chkFilterOnlyUnused').onchange = renderAuditTable;
+      document.getElementById('chkProtectWithOfficers').onchange = renderAuditTable;
+
+      document.getElementById('btnCheckAllVisible').onclick = function () {
+        document.querySelectorAll('.chk-clan-del:not(:disabled)').forEach(function (chk) { chk.checked = true; });
+        updateDelButtonState();
+      };
+      document.getElementById('btnUncheckAll').onclick = function () {
+        document.querySelectorAll('.chk-clan-del').forEach(function (chk) { chk.checked = false; });
+        updateDelButtonState();
+      };
+      document.getElementById('clanAuditTableBody').onchange = function (e) {
+        if (e.target.classList.contains('chk-clan-del')) updateDelButtonState();
+      };
+
+      // 大名一括削除
+      document.getElementById('btnDeleteSelectedClans').onclick = function () {
+        var chks = Array.from(document.querySelectorAll('.chk-clan-del:checked'));
+        if (chks.length === 0) return;
+        var mergeMap = {};
+        chks.forEach(function (chk) {
+          var cid = chk.getAttribute('data-cid');
+          var tr = chk.closest('tr');
+          var sel = tr ? tr.querySelector('.sel-merge-target') : null;
+          mergeMap[cid] = sel ? sel.value : 'ronin';
+        });
+
+        if (!confirm('選択した ' + chks.length + ' 家の大名をデータから削除しますか？\n所属武将は自動的に指定先へ移籍します。')) return;
+
+        var deletedClans = Object.keys(mergeMap);
+        deletedClans.forEach(function (cid) {
+          delete Data.clans[cid];
+          delete Data.abilities[cid];
+          delete Data.capitals[cid];
+        });
+
+        var reassignedOffCount = 0;
+        Data.officers.forEach(function (o) {
+          if (mergeMap[o.clanId]) {
+            o.clanId = mergeMap[o.clanId];
+            if (o.clanId === 'ronin') o.isDaimyo = false;
+            reassignedOffCount++;
+          }
+        });
+
+        Data.scenarios.forEach(function (sc) {
+          var affs = sc.officerAffiliations || {};
+          Object.keys(affs).forEach(function (oid) {
+            var a = affs[oid];
+            if (typeof a === 'object' && a && mergeMap[a.clanId]) {
+              a.clanId = mergeMap[a.clanId];
+              if (a.clanId === 'ronin') a.isDaimyo = false;
+            } else if (typeof a === 'string' && mergeMap[a]) {
+              affs[oid] = mergeMap[a];
+            }
+          });
+        });
+
+        rebuildLookupsAndAudit();
+        alert('✔ ' + deletedClans.length + ' 家の大名を削除し、' + reassignedOffCount + ' 名の武将を移籍しました。\n「JSON保存」タブからファイルへ保存してください。');
+      };
+
+      // ==================== 初期ロード ====================
+      async function init() {
+        var sb = document.getElementById('statusBar');
+        try {
+          var res = await Promise.all([
+            fetchJsonSmart('officers.json'),
+            fetchJsonSmart('clans.json'),
+            fetchJsonSmart('provinces.json'),
+            fetchAllScenariosSmart(),
+            fetchJsonSmart('governors.json').catch(function () { return { governors: {}, pinnedGovernors: {}, jodaiClans: {} }; }),
+            fetchJsonSmart('events.json').catch(function () { return {}; })
+          ]);
+
+          Data.officers = res[0] || [];
+          Data.clansRoot = res[1] || { clans: {}, abilities: {}, capitals: {} };
+          if (!Data.clansRoot.clans) Data.clansRoot = { clans: Data.clansRoot, abilities: {}, capitals: {} };
+          Data.clans = Data.clansRoot.clans;
+          Data.abilities = Data.clansRoot.abilities = Data.clansRoot.abilities || {};
+          Data.capitals = Data.clansRoot.capitals = Data.clansRoot.capitals || {};
+          Data.provinces = res[2] || [];
+          Data.scenarios = res[3] || [];
+          rememberScenarioOriginals();
+
+          // governors.json のトップレベルとサブキー governors を安全にマージ
+          var govLoaded = res[4] || {};
+          Data.govRaw = govLoaded;
+          if (!Data.govRaw.governors) Data.govRaw.governors = {};
+          if (!Data.govRaw.pinnedGovernors) Data.govRaw.pinnedGovernors = {};
+          // トップレベル年キーを governors サブキーへ統合
+          Object.keys(govLoaded).forEach(function (k) {
+            if (k !== 'governors' && k !== 'pinnedGovernors' && k !== 'jodaiClans' && typeof govLoaded[k] === 'object' && govLoaded[k] !== null) {
+              if (!Data.govRaw.governors[k]) Data.govRaw.governors[k] = Object.assign({}, govLoaded[k]);
+              else Object.assign(Data.govRaw.governors[k], govLoaded[k]);
+            }
+          });
+
+          Data.eventsRaw = res[5] || {};
+
+          rebuildLookupsAndAudit();
+
+          // シナリオ選択プルダウンの構築
+          var scenSel = document.getElementById('exportScenSelect');
+          var sortedScens = Data.scenarios.slice().sort(function (a, b) {
+            return (Number(a.year) || 9999) - (Number(b.year) || 9999);
+          });
+          scenSel.innerHTML = sortedScens.map(function (s) {
+            return '<option value="' + esc(s.id) + '">' + fmtYear(s.year) + '年 ' + esc(s.title || s.id) + '</option>';
+          }).join('');
+          var defScen = sortedScens.find(function (s) { return String(s.id) === '1560'; });
+          if (defScen) scenSel.value = defScen.id;
+
+          sb.innerHTML = '<span>✅ データ読み込み完了：<b>' + Data.scenarios.length + '</b> シナリオ ／ <b>' +
+            Data.officers.length.toLocaleString() + '</b> 名武将 ／ <b>' +
+            Object.keys(Data.clans).length + '</b> 大名家 ／ <b>' +
+            Data.provinces.length + '</b> 領国</span>';
+
+          document.querySelectorAll('.btn:disabled').forEach(function (b) { b.disabled = false; });
+        } catch (err) {
+          sb.innerHTML = '<span style="color:#ff8787;">❌ 読み込みエラー：' + esc(err.message) + '</span>';
+        }
+      }
+
+      // ==================== Excelエクスポート処理 ====================
+      function buildClanRows(clanIds, preMarkUnused) {
+        return clanIds.map(function (cid) {
+          var c = Data.clans[cid] || {};
+          var ab = Data.abilities[cid] || {};
+          var u = Data.clanUsage[cid] || {};
+          var capPid = Data.capitals[cid] || (Array.isArray(c.capital_pref) && c.capital_pref[0]) || '';
+          var isUnused = (u.status === 'unused');
+          var mergeTarget = SUGGESTED_MERGE_MAP[cid] || 'ronin';
+
+          return {
+            '削除フラグ': (preMarkUnused && isUnused) ? 'AUTO_DEL' : '',
+            '統合先大名ID': isUnused ? mergeTarget : '',
+            '大名ID': cid,
+            '大名家名(family)': c.family || cid,
+            '使用状況判定': u.statusLabel || '',
+            'シナリオ登場回数': u.scenCount || 0,
+            '最大版図(国数)': u.maxProvs || 0,
+            '史実イベント領土獲得数': u.eventHistCount || 0,
+            'IFイベント領土獲得数': u.eventIfCount || 0,
+            '関連イベント名': (u.eventTitles || []).join(' / '),
+            'マスタ所属武将数': u.masterOffCount || 0,
+            'シナリオ配属延べ人数': u.scenOffCount || 0,
+            'デフォルト当主名': (c.leaders && c.leaders.default) || '',
+            '本拠国ID(capitals)': capPid,
+            '本拠国名': Data.provIdToName[capPid] || capPid,
+            '領国色(color)': c.color || '#888888',
+            '家紋ID(kamon)': c.kamon || 'kamon-default',
+            '大名武勇(military)': ab.military ?? 70,
+            '大名内政(politics)': ab.politics ?? 70,
+            '大名知略(stratagem)': ab.stratagem ?? 70,
+            'AI性格(personality)': ab.personality || c.personality || 'balanced',
+            '称号・二つ名(title)': ab.title || '',
+            '固有戦術名(tactic)': c.tactic || '',
+            '固有戦術効果(tacticDesc)': c.tacticDesc || '',
+            '大名家伝・解説(desc)': c.desc || '',
+            '備考(note)': ab.note || ''
+          };
+        });
+      }
+
+      function buildClanLeaderRows(clanIds) {
+        var rows = [];
+        clanIds.forEach(function (cid) {
+          var c = Data.clans[cid] || {};
+          var leaders = c.leaders || {};
+          Object.keys(leaders).forEach(function (scenKey) {
+            rows.push({
+              '削除フラグ': '',
+              '大名ID': cid,
+              '大名家名': c.family || cid,
+              'シナリオID(またはdefault)': scenKey,
+              '当主名': leaders[scenKey] || ''
+            });
+          });
+        });
+        return rows;
+      }
+
+      function buildOfficerRows(officersList) {
+        return officersList.map(function (o) {
+          var mil = Number(o.military) || 0;
+          var pol = Number(o.politic) || 0;
+          var intel = Number(o.intel) || 0;
+          var by = o.birthYear != null ? Number(o.birthYear) : '';
+          var dy = o.deathYear != null ? Number(o.deathYear) : '';
+          var cid = o.clanId || '';
+          var defPid = o.defaultProv || '';
+
+          return {
+            '削除フラグ': '',
+            '武将ID': o.id || '',
+            '武将名': o.name || '',
+            'ふりがな': o.yomi || '',
+            '別名・異称': Array.isArray(o.aliases) ? o.aliases.join('・') : '',
+            '時代コード': o.era || '',
+            '時代区分': ERA_TO_JP[o.era] || o.era || '',
+            '基本所属大名ID': cid,
+            '基本所属大名家': Data.clanIdToName[cid] || cid,
+            '大名当主フラグ': o.isDaimyo ? 'TRUE' : 'FALSE',
+            '基本所在国ID': defPid,
+            '基本所在国名': Data.provIdToName[defPid] || defPid,
+            '生年': by,
+            '没年': dy,
+            '享年(数え)': (by !== '' && dy !== '') ? (dy - by + 1) : '',
+            '武勇': mil,
+            '内政': pol,
+            '知略': intel,
+            '総合力': mil + pol + intel,
+            '特技・二つ名': o.skill || '',
+            '人物列伝(lore)': o.lore || '',
+            '補足列伝(bio)': o.bio || '',
+            '備考(comment)': o.comment || ''
+          };
+        });
+      }
+
+      function buildFiefRows(officersList) {
+        var rows = [];
+        officersList.forEach(function (o) {
+          (o.fiefs || []).forEach(function (f) {
+            if (!f) return;
+            rows.push({
+              '削除フラグ': '',
+              '武将ID': o.id,
+              '武将名': o.name,
+              '開始年(from)': f.from ?? '',
+              '終了年(to)': f.to ?? '',
+              '領国ID': f.province || '',
+              '領国名': Data.provIdToName[f.province] || f.province || '',
+              '居城名': f.castle || ''
+            });
+          });
+        });
+        return rows;
+      }
+
+      function buildAffiliationRows(scenariosList) {
+        var rows = [];
+        var governors = (Data.govRaw && Data.govRaw.governors) || {};
+        var pinnedGovs = (Data.govRaw && Data.govRaw.pinnedGovernors) || {};
+
+        scenariosList.forEach(function (sc) {
+          var sid = String(sc.id);
+          var yr = sc.year;
+          var stitle = sc.title || '';
+          var affs = sc.officerAffiliations || {};
+          var excl = sc.excludeOfficers || [];
+          var g1 = governors[sid] || {};
+          var g2 = pinnedGovs[sid] || {};
+
+          var govByOff = {};
+          Object.keys(g1).forEach(function (pid) { if (g1[pid]) govByOff[g1[pid]] = pid; });
+          Object.keys(g2).forEach(function (pid) { if (g2[pid]) govByOff[g2[pid]] = pid; });
+
+          Object.keys(affs).forEach(function (oid) {
+            var a = affs[oid];
+            var cid = typeof a === 'string' ? a : (a && a.clanId) || '';
+            var pid = (typeof a === 'object' && (a.assignedProvId || a.defaultProv || a.location)) || govByOff[oid] || '';
+            var isDm = !!(typeof a === 'object' && (a.isDaimyo || a.isLeader));
+            var isGov = !!(govByOff[oid] || (typeof a === 'object' && a.isCastleLord));
+            var ign = !!(typeof a === 'object' && a.ignoreLifespan);
+            var roleStr = isDm ? '当主' : (isGov ? '城主' : (cid === 'ronin' ? '浪人' : '家臣'));
+
+            rows.push({
+              '削除フラグ': '',
+              'シナリオID': sid,
+              '西暦年': yr,
+              'シナリオ名': stitle,
+              '武将ID': oid,
+              '武将名': Data.offIdToName[oid] || oid,
+              '身分(当主/城主/家臣/浪人/除外)': roleStr,
+              '所属大名ID': cid,
+              '所属大名家名': Data.clanIdToName[cid] || cid,
+              '配置国ID': pid,
+              '配置国名': Data.provIdToName[pid] || pid,
+              '寿命制限無視(TRUE/FALSE)': ign ? 'TRUE' : 'FALSE'
+            });
+          });
+
+          excl.forEach(function (oid) {
+            rows.push({
+              '削除フラグ': '',
+              'シナリオID': sid,
+              '西暦年': yr,
+              'シナリオ名': stitle,
+              '武将ID': oid,
+              '武将名': Data.offIdToName[oid] || oid,
+              '身分(当主/城主/家臣/浪人/除外)': '除外',
+              '所属大名ID': '',
+              '所属大名家名': '',
+              '配置国ID': '',
+              '配置国名': '',
+              '寿命制限無視(TRUE/FALSE)': 'FALSE'
+            });
+          });
+        });
+        return rows;
+      }
+
+      // 出力1: 指定シナリオ限定出力 (軽量・高速)
+      document.getElementById('btnExportSingleScen').onclick = function () {
+        var sid = document.getElementById('exportScenSelect').value;
+        var sc = Data.scenarios.find(function (s) { return String(s.id) === String(sid); });
+        if (!sc) { alert('シナリオが見つかりません'); return; }
+
+        var relatedClanIds = new Set();
+        var relatedOffIds = new Set();
+
+        // 領主
+        Object.values(sc.owners || {}).forEach(function (cid) { if (cid && cid !== 'null') relatedClanIds.add(cid); });
+        (sc.playables || []).forEach(function (p) {
+          var cid = typeof p === 'string' ? p : (p && p.id);
+          if (cid) relatedClanIds.add(cid);
+          if (p && p.officerId) relatedOffIds.add(p.officerId);
+        });
+
+        // 配属
+        Object.keys(sc.officerAffiliations || {}).forEach(function (oid) {
+          relatedOffIds.add(oid);
+          var a = sc.officerAffiliations[oid];
+          var cid = typeof a === 'string' ? a : (a && a.clanId);
+          if (cid) relatedClanIds.add(cid);
+        });
+
+        var filteredOfficers = Data.officers.filter(function (o) {
+          return relatedOffIds.has(o.id) || (o.clanId && relatedClanIds.has(o.clanId));
+        });
+
+        var clanList = Array.from(relatedClanIds);
+        var clanRows = buildClanRows(clanList, false);
+        var leaderRows = buildClanLeaderRows(clanList);
+        var offRows = buildOfficerRows(filteredOfficers);
+        var affRows = buildAffiliationRows([sc]);
+        var fiefRows = buildFiefRows(filteredOfficers);
+
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(affRows), 'シナリオ別配属一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clanRows), '全大名一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(offRows), '全武将一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(leaderRows), '大名年代別当主');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fiefRows), '知行・居城変遷');
+
+        var filename = 'シナリオ_' + sc.id + '_' + (sc.title || '').replace(/[\/\\:*?"<>|]/g, '_') + '.xlsx';
+        XLSX.writeFile(wb, filename);
+      };
+
+      // 出力2: 全データ統合エクスポート
+      document.getElementById('btnExportAllExcel').onclick = function () {
+        var preMark = document.getElementById('chkPreMarkUnused').checked;
+        var clanList = Object.keys(Data.clans);
+        var clanRows = buildClanRows(clanList, preMark);
+        var leaderRows = buildClanLeaderRows(clanList);
+        var offRows = buildOfficerRows(Data.officers);
+        var affRows = buildAffiliationRows(Data.scenarios);
+        var fiefRows = buildFiefRows(Data.officers);
+
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clanRows), '全大名一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(leaderRows), '大名年代別当主');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(offRows), '全武将一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(affRows), 'シナリオ別配属一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fiefRows), '知行・居城変遷');
+        XLSX.writeFile(wb, '戦国天下統一伝_大名武将シナリオ統合データ_全データ.xlsx');
+      };
+
+      // 出力3: 大名のみ
+      document.getElementById('btnExportClansOnly').onclick = function () {
+        var clanList = Object.keys(Data.clans);
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildClanRows(clanList, false)), '全大名一覧');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildClanLeaderRows(clanList)), '大名年代別当主');
+        XLSX.writeFile(wb, '戦国天下統一伝_全大名マスタ.xlsx');
+      };
+
+      // 出力4: 武将のみ
+      document.getElementById('btnExportOfficersOnly').onclick = function () {
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildOfficerRows(Data.officers)), '全武将一覧');
+        XLSX.writeFile(wb, '戦国天下統一伝_全武将マスタ.xlsx');
+      };
+
+      // ==================== Excelインポート処理 ====================
+      function handleExcelFile(file) {
+        var reader = new FileReader();
+        var mode = document.querySelector('input[name="importMode"]:checked').value;
+
+        reader.onload = function (e) {
+          try {
+            var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            var logs = [];
+            var deletedClanMergeMap = {};
+
+            var summary = {
+              clansUpdated: 0, clansAdded: 0, clansDeleted: 0,
+              officersUpdated: 0, officersAdded: 0, officersDeleted: 0,
+              affiliationsUpdated: 0, affTargetScens: new Set()
+            };
+
+            // 1. 全大名一覧
+            if (wb.Sheets['全大名一覧']) {
+              var cRows = XLSX.utils.sheet_to_json(wb.Sheets['全大名一覧'], { defval: '' });
+              var nextClans = (mode === 'sheet_replace') ? {} : Object.assign({}, Data.clans);
+              var nextAbilities = (mode === 'sheet_replace') ? {} : Object.assign({}, Data.abilities);
+              var nextCapitals = (mode === 'sheet_replace') ? {} : Object.assign({}, Data.capitals);
+
+              cRows.forEach(function (r) {
+                var cid = String(r['大名ID'] || '').trim();
+                var fam = String(r['大名家名(family)'] || '').trim();
+                if (!cid && !fam) return;
+                if (isDelFlag(r['削除フラグ']) && cid !== 'ronin') {
+                  deletedClanMergeMap[cid] = String(r['統合先大名ID'] || '').trim() || 'ronin';
+                  delete nextClans[cid];
+                  delete nextAbilities[cid];
+                  delete nextCapitals[cid];
+                  summary.clansDeleted++;
+                  return;
+                }
+
+                var isNew = !Data.clans[cid];
+                var baseClan = isNew ? { leaders: {}, capital_pref: [] } : Object.assign({}, Data.clans[cid]);
+                var baseAb = Object.assign({}, Data.abilities[cid] || {});
+                var capPid = resolveProvId(r['本拠国ID(capitals)'], r['本拠国名']);
+
+                baseClan.family = fam || baseClan.family || cid;
+                baseClan.color = String(r['領国色(color)'] || baseClan.color || '#888888').trim();
+                baseClan.kamon = String(r['家紋ID(kamon)'] || baseClan.kamon || 'kamon-default').trim();
+                baseClan.tactic = String(r['固有戦術名(tactic)'] || baseClan.tactic || '').trim();
+                baseClan.tacticDesc = String(r['固有戦術効果(tacticDesc)'] || baseClan.tacticDesc || '').trim();
+                baseClan.desc = String(r['大名家伝・解説(desc)'] || baseClan.desc || '').trim();
+
+                if (!baseClan.leaders) baseClan.leaders = {};
+                var defLd = String(r['デフォルト当主名'] || '').trim();
+                if (defLd) baseClan.leaders.default = defLd;
+
+                baseAb.military = toIntOrNull(r['大名武勇(military)']) ?? 70;
+                baseAb.politics = toIntOrNull(r['大名内政(politics)']) ?? 70;
+                baseAb.stratagem = toIntOrNull(r['大名知略(stratagem)']) ?? 70;
+                baseAb.personality = String(r['AI性格(personality)'] || 'balanced').trim();
+                baseAb.title = String(r['称号・二つ名(title)'] || '').trim();
+                baseAb.note = String(r['備考(note)'] || '').trim();
+
+                nextClans[cid] = baseClan;
+                nextAbilities[cid] = baseAb;
+                if (capPid) {
+                  nextCapitals[cid] = capPid;
+                  if (!baseClan.capital_pref || !baseClan.capital_pref.length) baseClan.capital_pref = [capPid];
+                }
+                if (isNew) summary.clansAdded++; else summary.clansUpdated++;
+              });
+
+              Data.clans = Data.clansRoot.clans = nextClans;
+              Data.abilities = Data.clansRoot.abilities = nextAbilities;
+              Data.capitals = Data.clansRoot.capitals = nextCapitals;
+              logs.push('✔ 「全大名一覧」を同期（更新: ' + summary.clansUpdated + '家 / 新規: ' + summary.clansAdded + '家 / 削除: ' + summary.clansDeleted + '家）');
+            }
+
+            // 2. 大名年代別当主
+            if (wb.Sheets['大名年代別当主']) {
+              var lRows = XLSX.utils.sheet_to_json(wb.Sheets['大名年代別当主'], { defval: '' });
+              lRows.forEach(function (r) {
+                if (isDelFlag(r['削除フラグ'])) return;
+                var cid = String(r['大名ID'] || '').trim();
+                var skey = String(r['シナリオID(またはdefault)'] || '').trim();
+                var lname = String(r['当主名'] || '').trim();
+                if (cid && Data.clans[cid] && skey && lname) {
+                  if (!Data.clans[cid].leaders) Data.clans[cid].leaders = {};
+                  Data.clans[cid].leaders[skey] = lname;
+                }
+              });
+              logs.push('✔ 「大名年代別当主」を同期');
+            }
+
+            rebuildLookupsAndAudit();
+
+            // 3. 知行・居城変遷 (fiefs)
+            var fiefsByOid = {};
+            if (wb.Sheets['知行・居城変遷']) {
+              var fRows = XLSX.utils.sheet_to_json(wb.Sheets['知行・居城変遷'], { defval: '' });
+              fRows.forEach(function (r) {
+                if (isDelFlag(r['削除フラグ'])) return;
+                var oid = String(r['武将ID'] || '').trim();
+                var pid = resolveProvId(r['領国ID'], r['領国名']);
+                if (!oid || !pid) return;
+                var fe = { province: pid };
+                var fr = toIntOrNull(r['開始年(from)']);
+                var to = toIntOrNull(r['終了年(to)']);
+                if (fr !== null) fe.from = fr;
+                if (to !== null) fe.to = to;
+                var cas = String(r['居城名'] || '').trim();
+                if (cas) fe.castle = cas;
+                if (!fiefsByOid[oid]) fiefsByOid[oid] = [];
+                fiefsByOid[oid].push(fe);
+              });
+            }
+
+            // 4. 全武将一覧
+            if (wb.Sheets['全武将一覧']) {
+              var oRows = XLSX.utils.sheet_to_json(wb.Sheets['全武将一覧'], { defval: '' });
+              var origMap = new Map(Data.officers.map(function (o) { return [o.id, o]; }));
+              var nextOfficers = [];
+              var deletedOids = new Set();
+
+              oRows.forEach(function (r, idx) {
+                var oid = String(r['武将ID'] || '').trim();
+                var name = String(r['武将名'] || '').trim();
+                if (!oid && !name) return;
+                if (isDelFlag(r['削除フラグ'])) {
+                  if (oid) deletedOids.add(oid);
+                  summary.officersDeleted++;
+                  return;
+                }
+                if (!oid) oid = 'off_custom_' + (idx + 1);
+
+                var isNew = !origMap.has(oid);
+                var base = isNew ? { id: oid } : Object.assign({}, origMap.get(oid));
+
+                var rawCid = String(r['基本所属大名ID'] || '').trim();
+                var cid = resolveClanId(rawCid, r['基本所属大名家'], deletedClanMergeMap);
+                if (cid && cid !== 'ronin' && !Data.clans[cid]) {
+                  cid = deletedClanMergeMap[cid] || 'ronin';
+                }
+
+                var defPid = resolveProvId(r['基本所在国ID'], r['基本所在国名']);
+                var eraCode = String(r['時代コード'] || '').trim();
+                var eraJp = String(r['時代区分'] || '').trim();
+                if (!eraCode && JP_TO_ERA[eraJp]) eraCode = JP_TO_ERA[eraJp];
+
+                base.id = oid;
+                base.name = name || base.name || '';
+                base.clanId = cid || 'ronin';
+                base.defaultProv = defPid || base.defaultProv || '';
+                base.military = toIntOrNull(r['武勇']) ?? 50;
+                base.politic = toIntOrNull(r['内政']) ?? 50;
+                base.intel = toIntOrNull(r['知略']) ?? 50;
+                base.era = eraCode || base.era || 'sengoku';
+                base.skill = String(r['特技・二つ名'] || '').trim();
+
+                var loreVal = String(r['人物列伝(lore)'] || '').trim();
+                base.lore = loreVal;
+                delete base.current_lore;
+                delete base.orig_lore;
+
+                var by = toIntOrNull(r['生年']);
+                var dy = toIntOrNull(r['没年']);
+                if (by !== null) base.birthYear = by;
+                if (dy !== null) base.deathYear = dy;
+                base.isDaimyo = (base.clanId === 'ronin') ? false : toBool(r['大名当主フラグ']);
+
+                var yomi = String(r['ふりがな'] || '').trim();
+                if (yomi) base.yomi = yomi;
+                var al = String(r['別名・異称'] || '').trim();
+                if (al) base.aliases = al.replace(/,/g, '・').split('・').map(function (s) { return s.trim(); }).filter(Boolean);
+
+                var bio = String(r['補足列伝(bio)'] || '').trim();
+                var comm = String(r['備考(comment)'] || '').trim();
+                if (bio) base.bio = bio;
+                if (comm) base.comment = comm;
+                if (fiefsByOid[oid]) base.fiefs = fiefsByOid[oid];
+
+                nextOfficers.push(base);
+                origMap.delete(oid);
+                if (isNew) summary.officersAdded++; else summary.officersUpdated++;
+              });
+
+              // 元データに残っている武将（Excelに含まれていなかった武将）
+              origMap.forEach(function (origO, oid) {
+                if (!deletedOids.has(oid)) nextOfficers.push(origO);
+              });
+
+              Data.officers = nextOfficers;
+              logs.push('✔ 「全武将一覧」を同期（更新: ' + summary.officersUpdated.toLocaleString() + '名 / 新規: ' + summary.officersAdded + '名 / 削除: ' + summary.officersDeleted + '名）');
+            }
+
+            // 5. シナリオ別配属一覧 (対象シナリオのみを安全更新！)
+            if (wb.Sheets['シナリオ別配属一覧']) {
+              var aRows = XLSX.utils.sheet_to_json(wb.Sheets['シナリオ別配属一覧'], { defval: '' });
+              var scenById = new Map(Data.scenarios.map(function (s) { return [String(s.id), s]; }));
+              var governors = Data.govRaw.governors = Data.govRaw.governors || {};
+              var pinnedGovs = Data.govRaw.pinnedGovernors = Data.govRaw.pinnedGovernors || {};
+
+              // シートに含まれるシナリオIDを抽出
+              var sheetScenIds = new Set();
+              aRows.forEach(function (r) {
+                var sid = String(r['シナリオID'] || '').trim();
+                if (sid) sheetScenIds.add(sid);
+              });
+
+              // 対象シナリオのみ初期化（モードが完全置換の場合）または差分適用
+              sheetScenIds.forEach(function (sid) {
+                summary.affTargetScens.add(sid);
+                var sc = scenById.get(sid);
+                if (!sc) return;
+                if (mode === 'sheet_replace') {
+                  sc.officerAffiliations = {};
+                  sc.excludeOfficers = [];
+                  if (governors[sid]) governors[sid] = {};
+                  if (pinnedGovs[sid]) pinnedGovs[sid] = {};
+                } else {
+                  if (!sc.officerAffiliations) sc.officerAffiliations = {};
+                  if (!sc.excludeOfficers) sc.excludeOfficers = [];
+                }
+              });
+
+              aRows.forEach(function (r) {
+                if (isDelFlag(r['削除フラグ'])) return;
+                var sid = String(r['シナリオID'] || '').trim();
+                var sc = scenById.get(sid);
+                if (!sc) return;
+                var oid = String(r['武将ID'] || '').trim();
+                var oname = String(r['武将名'] || '').trim();
+                if (!oid && Data.offNameToId[oname]) oid = Data.offNameToId[oname];
+                if (!oid) return;
+
+                var roleStr = String(r['身分(当主/城主/家臣/浪人/除外)'] || '').trim();
+                var cid = resolveClanId(r['所属大名ID'], r['所属大名家名'], deletedClanMergeMap);
+                if (cid && cid !== 'ronin' && !Data.clans[cid]) cid = 'ronin';
+                var pid = resolveProvId(r['配置国ID'], r['配置国名']);
+                var ign = toBool(r['寿命制限無視(TRUE/FALSE)']);
+
+                if (roleStr === '除外') {
+                  if (sc.excludeOfficers.indexOf(oid) === -1) sc.excludeOfficers.push(oid);
+                  delete sc.officerAffiliations[oid];
+                  return;
+                }
+
+                if (roleStr === '浪人' || cid === 'ronin' || !cid) {
+                  cid = 'ronin';
+                  roleStr = '浪人';
+                }
+
+                var affObj = {
+                  clanId: cid,
+                  defaultProv: pid,
+                  isDaimyo: (roleStr === '当主')
+                };
+                if (roleStr === '当主' || roleStr === '城主') {
+                  affObj.assignedProvId = pid;
+                  affObj.isCastleLord = true;
+                  if (roleStr === '城主' && pid) {
+                    if (!governors[sid]) governors[sid] = {};
+                    if (!pinnedGovs[sid]) pinnedGovs[sid] = {};
+                    governors[sid][pid] = oid;
+                    pinnedGovs[sid][pid] = oid;
+                  }
+                }
+                if (ign) affObj.ignoreLifespan = true;
+
+                sc.officerAffiliations[oid] = affObj;
+                // excludeOfficers に入っていれば除去
+                var exIdx = sc.excludeOfficers.indexOf(oid);
+                if (exIdx !== -1) sc.excludeOfficers.splice(exIdx, 1);
+
+                summary.affiliationsUpdated++;
+              });
+
+              logs.push('✔ 「シナリオ別配属一覧」を同期（対象: ' + summary.affTargetScens.size + ' シナリオ / 配属: ' + summary.affiliationsUpdated.toLocaleString() + '件）');
+            }
+
+            rebuildLookupsAndAudit();
+
+            // 結果表示
+            document.getElementById('importResultArea').style.display = 'block';
+            document.getElementById('importSummaryContent').innerHTML =
+              '<div>・大名家更新：<b>' + summary.clansUpdated + '</b> 件 ／ 新規：<b>' + summary.clansAdded + '</b> 件 ／ 削除：<b>' + summary.clansDeleted + '</b> 件</div>' +
+              '<div>・武将更新：<b>' + summary.officersUpdated.toLocaleString() + '</b> 件 ／ 新規：<b>' + summary.officersAdded + '</b> 件 ／ 削除：<b>' + summary.officersDeleted + '</b> 件</div>' +
+              '<div>・配属同期：<b>' + summary.affTargetScens.size + '</b> シナリオ ／ <b>' + summary.affiliationsUpdated.toLocaleString() + '</b> 配属レコード</div>';
+
+            document.getElementById('syncLogBox').textContent = logs.join('\n');
+            alert('エクセルファイルの同期が完了しました！\n下の「data/ フォルダへ一括直接保存」または「ZIP一括ダウンロード」で保存してください。');
+          } catch (err) {
+            alert('エクセル解析エラー: ' + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      var dz = document.getElementById('dropZone');
+      var fi = document.getElementById('excelFileInput');
+      dz.onclick = function () { fi.click(); };
+      dz.ondragover = function (e) { e.preventDefault(); dz.classList.add('dragover'); };
+      dz.ondragleave = function () { dz.classList.remove('dragover'); };
+      dz.ondrop = function (e) {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]);
+      };
+      fi.onchange = function (e) {
+        if (e.target.files && e.target.files[0]) handleExcelFile(e.target.files[0]);
+      };
+
+      // ==================== 保存・エクスポート処理 ====================
+      function downloadJson(filename, obj) {
+        var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+      }
+
+      function getSaveDataPayloads() {
+        // clans.json
+        Data.clansRoot.clans = Data.clans;
+        Data.clansRoot.abilities = Data.abilities;
+        Data.clansRoot.capitals = Data.capitals;
+
+        // governors.json: トップレベルキーにも governors サブキーの各シナリオ内容を完全同期
+        var govOut = Object.assign({}, Data.govRaw);
+        if (Data.govRaw.governors) {
+          Object.keys(Data.govRaw.governors).forEach(function (sid) {
+            govOut[sid] = Data.govRaw.governors[sid];
+          });
+        }
+
+        return {
+          'clans.json': Data.clansRoot,
+          'officers.json': Data.officers,
+          'scenarios_meta.json': buildScenariosMeta(),
+          'governors.json': govOut
+        };
+      }
+
+      document.getElementById('btnDownloadClans').onclick = function () { downloadJson('clans.json', getSaveDataPayloads()['clans.json']); };
+      document.getElementById('btnDownloadOfficers').onclick = function () { downloadJson('officers.json', getSaveDataPayloads()['officers.json']); };
+      document.getElementById('btnDownloadScenarios').onclick = async function () {
+        var entries = scenarioFileEntries(true);
+        if (!entries.length) { alert('変更されたシナリオはありません。'); return; }
+        var zip = new JSZip();
+        entries.forEach(function (e) { zip.file(e.name, e.text); });
+        var blob = await zip.generateAsync({ type: 'blob' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'scenarios.zip';
+        a.click();
+      };
+      document.getElementById('btnDownloadGovernors').onclick = function () { downloadJson('governors.json', getSaveDataPayloads()['governors.json']); };
+
+      // ZIP一括保存
+      async function downloadAllAsZip() {
+        var payloads = getSaveDataPayloads();
+        var zip = new JSZip();
+        Object.keys(payloads).forEach(function (fname) {
+          zip.file(fname, JSON.stringify(payloads[fname], null, 2));
+        });
+        scenarioFileEntries(false).forEach(function (e) { zip.file(e.name, e.text); });
+        var content = await zip.generateAsync({ type: 'blob' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(content);
+        a.download = 'tenka_data_pack.zip';
+        a.click();
+      }
+      document.getElementById('btnDownloadZip').onclick = downloadAllAsZip;
+      document.getElementById('btnDownloadZipAfterImport').onclick = downloadAllAsZip;
+
+      // フォルダ一括直接上書き保存 (File System Access API)
+      async function directWriteDirectory() {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          alert('お使いのブラウザはフォルダ直接書き込みに未対応です。「全JSONをZIPで一括ダウンロード」をご利用ください。');
+          return;
+        }
+        try {
+          var dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          var payloads = getSaveDataPayloads();
+
+          for (var fname of Object.keys(payloads)) {
+            var fileHandle = await dirHandle.getFileHandle(fname, { create: true });
+            var writable = await fileHandle.createWritable();
+            await writable.write(JSON.stringify(payloads[fname], null, 2));
+            await writable.close();
+          }
+          // シナリオは data/scenarios/<id>.json へ、変更があったものだけ書き出す
+          var scenDir = await dirHandle.getDirectoryHandle('scenarios', { create: true });
+          var scenEntries = scenarioFileEntries(true);
+          for (var k = 0; k < scenEntries.length; k++) {
+            var sh = await scenDir.getFileHandle(scenEntries[k].id + '.json', { create: true });
+            var sw = await sh.createWritable();
+            await sw.write(scenEntries[k].text);
+            await sw.close();
+          }
+          rememberScenarioOriginals();
+
+          alert('✔ data/ フォルダに保存しました（clans, officers, governors, scenarios_meta ＋ 変更したシナリオ ' + scenEntries.length + ' 本）');
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            alert('保存に失敗しました: ' + err.message);
+          }
+        }
+      }
+      document.getElementById('btnDirectWriteDir').onclick = directWriteDirectory;
+      document.getElementById('btnConfirmWriteDir').onclick = directWriteDirectory;
+
+      // 起動
+      init();
+    })();
+  </script>
+</body>
+</html>

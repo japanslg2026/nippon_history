@@ -1,0 +1,49 @@
+/* Extracted from japan_slg.html bottom responsive/layout styles */
+
+/* id="pcGameDrawerDock" */
+/* ==== ゲームのパソコン画面（2026-11-07） ==== */
+@media (min-width: 769px) {
+  #game-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  /* 地図左上：＋ − ⟲ 🏠 と 領国・外交・兵力・石高 を1つの箱に水平に並べる */
+  .map-controls-group.unified-map-toolbar {
+    position: absolute; top: 10px; left: 10px; z-index: 16;
+    display: flex !important; flex-direction: row !important; align-items: center; gap: 4px;
+    background: rgba(18, 12, 8, 0.9); border: 1px solid var(--border-gold); border-radius: 6px;
+    padding: 3px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+  .unified-map-toolbar .map-ctrl-btn,
+  .unified-map-toolbar .map-heat-btn { width: 34px !important; height: 34px !important; min-height: 34px !important; margin: 0 !important; }
+  .unified-map-toolbar .map-heat-filter {
+    display: flex; gap: 4px; margin-left: 3px; padding: 0 0 0 6px !important;
+    background: none !important; border: none !important; border-left: 1px solid rgba(212, 175, 55, 0.4) !important;
+    border-radius: 0 !important; box-shadow: none !important;
+  }
+  /* 季節進行ドック：右パネルが出ている間はパネルの最下部に固定して溶け込ませる */
+  .main-layout.drawer-open > .bottom-action-dock {
+    right: 0 !important; bottom: 0 !important;
+    width: 416px !important; max-width: calc(44vw / var(--ui-zoom, 1)) !important; box-sizing: border-box;
+    background: rgba(16, 11, 8, 0.98) !important;
+    border: none !important; border-top: 1px solid var(--border-gold) !important; border-left: 2px solid var(--border-gold) !important;
+    border-radius: 0 !important; box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.55) !important;
+    padding: 8px 10px 10px !important;
+  }
+  .main-layout.drawer-open > .side-panel { padding-bottom: calc(var(--game-dock-h, 140px) + 6px) !important; }
+}
+
+/* id="spGameMapBoxSquare" */
+/* スマホ：地図の背景ボックスは画面の横幅いっぱいの正方形（2026-11-15） */
+@media (max-width: 768px) {
+  html body #mapWrapper.map-wrapper {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}

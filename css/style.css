@@ -1,3 +1,6 @@
+.jb-title-sp, .jb-txt-sp, .jb-close-sp, .jb-play-badge-sp { display: none; }
+.jb-title-pc, .jb-txt-pc, .jb-close-pc, .jb-play-badge-pc { display: inline; }
+
 :root {
     --gold: #d4af37;
     --gold-bright: #ffd700;
@@ -19,7 +22,13 @@
     --green: #27ae60;
     --purple: #8e44ad;
     --font-base: 12pt; /* 文字は12ポイント(16px)基準 */
+    --font-mincho: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', 'HGS明朝E', 'MS P明朝', 'Noto Serif JP', serif;
+    --font-data: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+    /* 画面全体の表示倍率（2026-11-20: 0.9 から追加で約10%縮小 → 0.81）。vh/vw は calc(… / var(--ui-zoom)) で画面いっぱいを保つ */
+    --ui-zoom: 0.81;
   }
+
+  html { zoom: var(--ui-zoom); }
 
   * {
     box-sizing: border-box;
@@ -31,7 +40,7 @@
   /* 24インチ画面 (1920x1080) にスクロールなく1画面で収容 */
   html, body {
     width: 100%;
-    height: 100vh;
+    height: calc(100vh / var(--ui-zoom, 1));
     overflow: hidden;
   }
 
@@ -51,11 +60,11 @@
   }
 
   #game-container {
-    width: 100vw;
-    max-width: 1920px;
-    height: 100vh;
-    margin: 0 auto;
-    padding: 4px 6px;
+    width: 100%;
+    max-width: none;
+    height: calc(100vh / var(--ui-zoom, 1));
+    margin: 0;
+    padding: 4px 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -137,6 +146,56 @@
     box-shadow: 0 0 8px rgba(255,215,0,0.5);
   }
 
+  .header-mobile-quick-actions {
+    display: none;
+  }
+
+  .btn-label-full,
+  .btn-preset-full {
+    display: inline;
+  }
+  .btn-label-short,
+  .btn-preset-short {
+    display: none !important;
+  }
+
+  /* スマホ専用モーダル要素はPC版では完全に非表示 */
+  .modal-mobile-sort-bar,
+  .fac-mobile-leader-name,
+  .prov-mobile-castle-name,
+  .prov-td-mobile-card,
+  .prov-td-mobile-officer,
+  .off-td-mobile-card,
+  .off-td-mobile-meta,
+  .off-td-mobile-stats,
+  .appoint-td-mobile-card,
+  .appoint-td-mobile-stats,
+  .prov-off-td-mobile-stats,
+  .prov-officers-mobile-sub,
+  .prov-officers-mobile-count {
+    display: none !important;
+  }
+
+  /* PC版（幅769px以上）：スマホ専用委任プルダウンおよび城解説ピクトグラムボタンを完全に非表示 */
+  @media (min-width: 769px) {
+    .mobile-govern-policy-wrap,
+    .btn-castle-lore {
+      display: none !important;
+    }
+  }
+
+  .prov-panel-title-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prov-panel-title-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .header-controls {
     display: flex;
     align-items: center;
@@ -161,6 +220,20 @@
     background: linear-gradient(180deg, #5a3824 0%, #362015 100%);
     border-color: var(--gold-bright);
     color: var(--gold-bright);
+  }
+
+  /* 観戦モード時のヘッダーボタン切り替え（一行増やさず「見守り」と「停止・途中参加」を入れ替え） */
+  body.spectator-mode #spectatorToggleBtn {
+    display: none !important;
+  }
+  body:not(.spectator-mode) #spectatorAutoPlayPauseBtn,
+  body:not(.spectator-mode) #spectatorSelectDaimyoBtn {
+    display: none !important;
+  }
+  .header-btn.hidden,
+  #spectatorBanner,
+  .spectator-banner {
+    display: none !important;
   }
 
   .sound-btn {
@@ -192,6 +265,16 @@
     box-shadow: 0 0 12px rgba(231, 76, 60, 0.6);
     display: none;
     flex-shrink: 0;
+  }
+  .coalition-banner .coalition-text-short {
+    display: none;
+  }
+
+  .appoint-footer-btn-group .btn-label-short,
+  .ending-ctrl-bar .btn-label-short,
+  .ending-close-btn .btn-label-short,
+  .victory-btn-group .btn-label-short {
+    display: none;
   }
 
   /* 勢力ステータスバー (大名名折り返し対応・1列目拡張・7分割) */
@@ -339,7 +422,7 @@
     width: 100%;
     height: 100%;
     cursor: grab;
-    background: radial-gradient(circle at 60% 40%, #152238 0%, #080c14 85%);
+    background: transparent;
   }
   .sengoku-svg-map:active {
     cursor: grabbing;
@@ -394,8 +477,11 @@
 
   /* 領国SVGパスのスタイル */
   .prov-path {
-    stroke: #1a120c;
-    stroke-width: 1.2px;
+    stroke: rgba(20,14,8,0.55);
+    stroke-width: 0.6px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
     transition: fill 0.25s, stroke 0.2s, filter 0.2s;
     cursor: pointer;
   }
@@ -410,7 +496,7 @@
   /* 自国領（プレイヤー所有領国）：最前面に押し出され、大名家・家紋の固有色で輪郭を鮮明に表示（見づらい光彩は一切なし） */
   .prov-path.player-prov {
     stroke: var(--player-clan-color, #ffd700);
-    stroke-width: 1.3px;
+    stroke-width: 0.9px;
     stroke-linejoin: round;
     stroke-linecap: round;
     paint-order: fill stroke;
@@ -421,40 +507,38 @@
   /* 自国領のホバー時：光彩なしで輪郭を少し太く明示 */
   .prov-path.player-prov:hover {
     stroke: var(--player-clan-color, #ffd700);
-    stroke-width: 1.8px;
+    stroke-width: 1.2px;
     filter: none !important;
   }
 
-  /* 自国領の選択時：選択された国が明確に分かるよう太く際立たせる（3.2px）（光彩なし） */
+  /* 自国領の選択時：登録領国色をはっきり明るくした色をJSが当てる（3.2px）（光彩なし） */
   .prov-path.player-prov.selected {
-    stroke: var(--player-clan-color, #ffd700) !important;
-    stroke-width: 3.2px !important;
+    stroke-width: 1.8px !important;
     filter: none !important;
   }
 
   /* 他国領（敵国・中立領国）：自国領の輪郭を阻害しない落ち着いた境界線 */
   .prov-path.enemy-prov {
-    stroke: #1a1008;
-    stroke-width: 1.0px;
+    stroke: rgba(26,16,8,0.55);
+    stroke-width: 0.6px;
     filter: none !important;
   }
   .prov-path.enemy-prov:hover {
     stroke: #553e2a;
-    stroke-width: 1.4px;
+    stroke-width: 1.0px;
     filter: none !important;
   }
 
-  /* 他国領の選択（軍情偵察時）：選択された国が明確に分かるよう太めの黄金実線枠（3.0px）（光彩なし） */
+  /* 他国領の選択（軍情偵察時）：登録領国色をはっきり明るくした色をJSが当てる（3.0px）（光彩なし） */
   .prov-path.enemy-prov.selected {
-    stroke: #d4af37 !important;
-    stroke-width: 3.0px !important;
+    stroke-width: 1.8px !important;
     filter: none !important;
   }
 
   /* 出陣可能目標：赤い発光やアニメーションは完全撤廃し、控えめな点線枠のみで示す（赤ハイライト撲滅） */
   .prov-path.attack-target {
     stroke: #96816a;
-    stroke-width: 1.6px;
+    stroke-width: 1.1px;
     stroke-dasharray: 4, 3;
     filter: none !important;
   }
@@ -466,12 +550,12 @@
   }
   .prov-badge-group use {
     pointer-events: none !important;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+    filter: none; /* 家紋の周りの黒い影は付けない（2026-11-07） */
     transition: filter 0.2s;
   }
-  /* 自国領の家紋バッジには上品な金色グローを付与 */
+  /* 自国領の家紋バッジも金色の縁取り・光彩を省略してすっきりと表示 */
   .prov-badge-group.player-badge use {
-    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 6px rgba(255, 215, 0, 0.75));
+    filter: none;
   }
 
   /* 右サイドパネル (上下圧縮・24インチFHDノー見切れ設計) */
@@ -545,6 +629,10 @@
     font-weight: bold;
     color: var(--gold-bright);
   }
+  .prov-stat-row .val.is-max {
+    color: #00e676;
+    text-shadow: 0 0 6px rgba(0, 230, 118, 0.45);
+  }
 
   /* 厳選4大コマンドボタン (上下圧縮) */
   .cmd-panel {
@@ -553,7 +641,9 @@
 
   .commands-grid {
     display: grid;
+    grid-template-columns: 1fr;
     gap: 4px;
+    margin-top: 4px;
   }
 
   .cmd-btn {
@@ -569,6 +659,7 @@
     gap: 1px;
     transition: all 0.2s;
     text-align: center;
+    padding: 4px 10px;
   }
   .cmd-btn:hover:not(:disabled) {
     background: linear-gradient(180deg, #442d20 0%, #291a12 100%);
@@ -579,6 +670,38 @@
   .cmd-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+
+  .cmd-btn-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 1px;
+  }
+  .cmd-title {
+    font-size: 11.5pt;
+    font-weight: bold;
+    color: inherit;
+  }
+  .cmd-cost {
+    font-size: 10.5pt;
+  }
+  .cmd-sub-desc {
+    font-size: 10pt;
+    color: #ccc;
+    text-align: left;
+    width: 100%;
+    line-height: 1.15;
+  }
+
+  /* 下部コントロールバー（PCでは縦並び） */
+  .bottom-action-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 5px;
+    flex-shrink: 0;
   }
 
   /* ターン進行ボタン */
@@ -615,6 +738,7 @@
   }
 
   .cmd-panel > .panel-title,
+  .cmd-panel > .bottom-action-dock,
   .cmd-panel > #nextTurnBtn,
   .cmd-panel > .autoplay-panel {
     flex-shrink: 0;
@@ -654,31 +778,42 @@
     color: #ff9999;
   }
 
-  /* モーダルオーバーレイ */
+  /* モーダルオーバーレイ（[24位] 軽量化・高速テンポアニメーション） */
   .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.82);
-    backdrop-filter: blur(4px);
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
     padding: 12px;
+    animation: modalFastFade 0.12s cubic-bezier(0, 0, 0.2, 1);
   }
   .modal-overlay.hidden {
     display: none !important;
+  }
+
+  @keyframes modalFastFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes modalCardFastPop {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: scale(1); }
   }
 
   /* 全画面シネマティック・エンドロールシアター */
   #endingRollModal {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
     background: #070403 !important;
     z-index: 99999 !important;
     display: flex;
@@ -704,16 +839,18 @@
     padding: 16px;
     width: 100%;
     max-width: 900px;
-    max-height: 94vh;
+    max-height: calc(94vh / var(--ui-zoom, 1));
     overflow-y: auto;
     font-size: 12pt;
     line-height: 1.6;
+    animation: modalCardFastPop 0.12s cubic-bezier(0, 0, 0.2, 1);
+    will-change: transform, opacity;
   }
 
   #startModal .modal-card {
-    width: 96vw;
+    width: calc(96vw / var(--ui-zoom, 1));
     max-width: 1760px;
-    max-height: 94vh;
+    max-height: calc(94vh / var(--ui-zoom, 1));
     padding: 10px 20px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -751,7 +888,7 @@
 
   #scenarioIntroModal .modal-card {
     max-width: 920px;
-    max-height: 92vh;
+    max-height: calc(92vh / var(--ui-zoom, 1));
   }
 
   .modal-title {
@@ -771,30 +908,138 @@
     gap: 6px;
   }
 
-  .scenario-btn {
-    background: #1c140e;
+  /* 時代別タブ */
+  .scenario-era-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 2px 6px 2px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  }
+  .era-tab-btn {
+    background: rgba(28, 20, 14, 0.85);
     border: 1px solid #553e2a;
-    color: #ccc;
-    padding: 6px 4px;
+    color: #c0b090;
+    font-size: 11pt;
+    padding: 4px 10px;
     border-radius: 4px;
-    font-size: 12pt;
     cursor: pointer;
-    text-align: center;
+    white-space: nowrap;
+    transition: all 0.2s ease;
     font-family: inherit;
-    line-height: 1.35;
-    transition: all 0.2s;
   }
-  .scenario-btn:hover {
-    border-color: var(--gold);
+  .era-tab-btn:hover {
+    border-color: var(--gold-bright);
     color: #fff;
-    background: #2a1b12;
+    background: rgba(50, 32, 20, 0.9);
   }
-  .scenario-btn.selected {
+  .era-tab-btn.active {
     background: linear-gradient(180deg, #442a1b, #2a1910);
-    border: 2px solid var(--gold-bright);
+    border-color: var(--gold-bright);
     color: var(--gold-bright);
     font-weight: bold;
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+  }
+
+  /* シナリオセレクターコンテナ */
+  .scenario-selector-container {
+    max-height: 195px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid rgba(85, 62, 42, 0.6);
+    border-radius: 6px;
+    background: rgba(15, 10, 8, 0.6);
+    padding: 5px;
+    margin-bottom: 6px;
+    scrollbar-color: var(--gold) #1c140e;
+  }
+  .scenario-selector-container::-webkit-scrollbar {
+    width: 7px;
+  }
+  .scenario-selector-container::-webkit-scrollbar-track {
+    background: #1c140e;
+    border-radius: 3px;
+  }
+  .scenario-selector-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold-dim));
+    border-radius: 3px;
+  }
+
+  /* シナリオボタングリッド */
+  .scenario-selector-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    gap: 4px;
+  }
+
+  /* シナリオボタン */
+  .scenario-btn {
+    background: rgba(28, 20, 14, 0.95);
+    border: 1px solid #553e2a;
+    border-radius: 4px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s ease;
+    min-height: 50px;
+    box-sizing: border-box;
+  }
+  .scenario-btn:hover {
+    border-color: var(--gold-bright) !important;
+    color: #fff;
+    background: rgba(50, 32, 20, 0.95) !important;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.45);
+    transform: translateY(-1px);
+  }
+  .scenario-btn.selected {
+    background: linear-gradient(180deg, #442817, #26160d) !important;
+    border: 2px solid var(--gold-bright) !important;
+    color: var(--gold-bright);
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+  }
+  .scenario-btn .scen-badge {
+    font-size: 10pt;
+    color: #f39c12;
+    font-family: sans-serif;
+    letter-spacing: 0.5px;
+  }
+  .scenario-btn.selected .scen-badge {
+    color: #ffd700;
+    font-weight: bold;
+  }
+  .scenario-btn .scen-title {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #eee;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    letter-spacing: -0.2px;
+  }
+  .scenario-btn.selected .scen-title {
+    color: #ffd700;
+  }
+  .scenario-btn .scen-sub {
+    font-size: 10pt;
+    color: #aaa;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .scenario-btn.selected .scen-sub {
+    color: #ffddaa;
   }
 
   .scenario-desc-box {
@@ -936,6 +1181,27 @@
     white-space: nowrap;
     margin-top: 1px;
   }
+  .daimyo-clan-row {
+    font-size: 11pt;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2px;
+    gap: 4px;
+  }
+  /* 勢力選択カードの家名は省略せず折り返す */
+  .daimyo-clan-name {
+    color: #ddd;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11pt;
+    line-height: 1.25;
+    white-space: normal;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
   .daimyo-diff {
     font-size: 12pt;
     color: #ff9988;
@@ -990,6 +1256,8 @@
     border-radius: 6px;
     padding: 14px 18px;
     margin-bottom: 14px;
+    max-height: calc(48vh / var(--ui-zoom, 1));
+    overflow-y: auto;
   }
   .event-change-notice {
     background: linear-gradient(90deg, rgba(192,57,43,0.35), rgba(0,0,0,0.6));
@@ -1000,6 +1268,7 @@
     color: #ffcccc;
     font-weight: bold;
     margin-bottom: 14px;
+    text-align: left;
   }
   .event-auto-pause-note {
     margin: 0 0 12px 0;
@@ -1016,7 +1285,7 @@
   }
   #historyEventModal .modal-card {
     max-width: 820px;
-    max-height: 88vh;
+    max-height: calc(88vh / var(--ui-zoom, 1));
     overflow-y: auto;
     background: linear-gradient(180deg, #20130d 0%, #100805 100%);
     border: 2px solid var(--gold-bright);
@@ -1302,8 +1571,8 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(6px);
     display: flex;
@@ -1321,9 +1590,9 @@
     border-radius: 10px;
     box-shadow: 0 10px 50px rgba(0,0,0,0.95), 0 0 30px rgba(212,175,55,0.3);
     padding: 16px 22px;
-    width: 95vw;
+    width: calc(95vw / var(--ui-zoom, 1));
     max-width: 980px;
-    max-height: 92vh;
+    max-height: calc(92vh / var(--ui-zoom, 1));
     overflow-y: auto;
     font-size: 12pt;
     line-height: 1.6;
@@ -1748,10 +2017,15 @@
   }
 
   .heir-selection-popup .swal2-confirm {
-    padding: 9px 24px !important;
+    min-height: 44px !important;
+    padding: 10px 24px 12px !important;
     font-size: 11pt !important;
     font-weight: bold !important;
     letter-spacing: 1px !important;
+    line-height: 1.4 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     box-shadow: 0 2px 6px rgba(0,0,0,0.5) !important;
   }
 
@@ -2030,92 +2304,214 @@
 
     #game-container {
       height: auto;
-      min-height: 100dvh;
+      min-height: calc(100dvh / var(--ui-zoom, 1));
       max-width: 100%;
       overflow: visible;
-      /* 画面下に固定する季節進行バーの裏に、本文が隠れない余白 */
-      padding: 0 0 calc(180px + env(safe-area-inset-bottom));
+      /* 画面下に固定するフローティングアクションバーの裏に、本文が隠れない余白 */
+      padding: 0 0 calc(76px + env(safe-area-inset-bottom));
       gap: 6px;
     }
 
-    /* --- 上部：タイトルは固定。操作ボタンは初期状態で折りたたみ --- */
+    /* --- 上部：タイトルバー ＆ 1行クイックアクションピクトグラム(📖/⚙️/🏯) --- */
     header {
       height: auto;
-      min-height: 48px;
+      min-height: 40px;
       position: sticky;
       top: 0;
       z-index: 40;
-      flex-wrap: wrap;
-      align-items: stretch;
-      padding: 8px;
-      gap: 8px;
-    }
-
-    .title-group {
-      width: 100%;
-      flex-wrap: wrap;
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      padding: 4px 8px;
       gap: 6px;
     }
 
+    .title-group {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px 6px !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      flex-wrap: nowrap !important;
+    }
+
     h1 {
-      font-size: 14pt;
-      letter-spacing: 0;
+      font-size: 10.5pt !important;
+      letter-spacing: -0.3px;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      flex-shrink: 1 !important;
     }
 
-    .mobile-accordion-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border-gold);
-      background: linear-gradient(180deg, #442a1b 0%, #25160e 100%);
-      color: var(--gold-bright);
-      font-family: inherit;
-      font-size: 12pt;
-      font-weight: bold;
-      cursor: pointer;
+    .season-info {
+      font-size: 13.5pt !important;
+      font-weight: bold !important;
+      padding: 0 7px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      border-radius: 4px !important;
+      background: rgba(28, 18, 12, 0.85) !important;
+      border: 1px solid var(--border-gold) !important;
+      color: var(--gold-bright) !important;
+      letter-spacing: 0.5px !important;
+    }
+    .season-info svg,
+    .season-info i {
+      width: 18px !important;
+      height: 18px !important;
+      flex-shrink: 0 !important;
     }
 
-    /* 操作メニューはスマホ初期状態で閉じる。is-open のときだけ開く */
+    .diff-badge-header {
+      font-size: 8.5pt !important;
+      padding: 1px 4px !important;
+      min-height: 22px !important;
+      white-space: nowrap !important;
+    }
+
+    /* 天候ボックス・BGM設定ボタン・戦況年代記バーをスマホで省略 */
+    #weatherDisplay,
+    .weather-badge,
+    #bgmToggleBtn,
+    .bgm-badge-header,
+    #headerChronicleWrap,
+    .chronicle-wide-bar {
+      display: none !important;
+    }
+
+    /* 一番上の全記録一覧(📖)・操作メニュー(⚙️)・勢力情勢(🏯)ボタングループ(1行表示) */
+    .header-mobile-quick-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      flex-shrink: 0 !important;
+    }
+
+    .mobile-quick-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 36px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      min-width: 36px !important;
+      padding: 0 !important;
+      border-radius: 4px !important;
+      border: 1px solid var(--border-gold) !important;
+      background: linear-gradient(180deg, #3d2516 0%, #20130a 100%) !important;
+      color: var(--gold-bright) !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45) !important;
+      transition: all 0.15s ease !important;
+      box-sizing: border-box !important;
+    }
+
+    .mobile-quick-btn:active {
+      transform: scale(0.95) !important;
+      background: linear-gradient(180deg, #50301a 0%, #2a1a0f 100%) !important;
+    }
+
+    .mobile-quick-btn .btn-text {
+      display: none !important;
+    }
+
+    .mobile-quick-btn .btn-icon {
+      font-size: 13.5pt !important;
+      line-height: 1 !important;
+    }
+
+    /* 操作メニュー：スマホでは画面両端いっぱいに広げた 2行×4列（上下幅圧縮）レイアウトで表示 */
     .header-controls {
       display: none;
       width: 100%;
     }
 
     .header-controls.is-open {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 4px 3px !important;
+      padding: 5px 4px !important;
+      background: rgba(18, 12, 8, 0.97) !important;
+      border: 1px solid #5a3d24 !important;
+      border-radius: 6px !important;
+      margin-top: 4px !important;
+      margin-left: -4px !important;
+      margin-right: -4px !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75) !important;
+      width: calc(100% + 8px) !important;
+      flex: 1 1 calc(100% + 8px) !important;
+      box-sizing: border-box !important;
+    }
+
+    body.spectator-mode .header-controls.is-open {
+      grid-template-columns: repeat(3, 1fr) !important;
     }
 
     .header-btn,
-    .sound-btn,
-    .bgm-badge-header {
-      min-height: 44px;
-      min-width: 44px;
-      padding: 8px 10px;
-      justify-content: center;
-      white-space: normal;
-      text-align: center;
+    .sound-btn {
+      min-height: 30px !important;
+      height: 30px !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      padding: 1px 2px !important;
+      justify-content: center !important;
+      align-items: center !important;
+      white-space: nowrap !important;
+      text-align: center !important;
+      font-size: 9.5pt !important;
+      font-weight: bold !important;
+      border-radius: 4px !important;
+      gap: 3px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
     }
 
+    .header-btn svg,
+    .header-btn i {
+      width: 13px !important;
+      height: 13px !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* スマホ表示時は要約テキストへ切替 */
+    .btn-label-full {
+      display: none !important;
+    }
+    .btn-label-short {
+      display: inline !important;
+    }
+
+    .sound-btn {
+      font-size: 9.5pt !important;
+      font-weight: bold !important;
+      gap: 2px !important;
+    }
+    #soundIcon {
+      font-size: 10pt !important;
+      line-height: 1 !important;
+    }
+    #soundText {
+      font-size: 9pt !important;
+      letter-spacing: -0.5px !important;
+    }
+
+    /* スマホ表示時は音量調節スライドバーを非表示にして2行×4列のボタンのみ表示 */
+    .header-controls .volume-slider,
     .volume-slider {
-      grid-column: 1 / -1;
-      width: 100%;
-      height: 44px;
+      display: none !important;
     }
 
-    .chronicle-wide-bar {
-      height: auto;
-      min-height: 44px;
-      flex-wrap: wrap;
-      padding: 6px 8px;
-    }
-
-    /* 勢力状況（金・兵糧・兵力）は初期非表示。ボタンで開く */
+    /* 勢力情報（金・兵糧・兵力・当主等）のスマホ要約表示 */
     .clan-bar {
       display: none;
       height: auto;
@@ -2123,33 +2519,92 @@
     }
 
     .clan-bar.is-open {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      height: auto;
-      max-height: 46dvh;
-      overflow-y: auto;
-      padding: 8px;
-      scroll-margin-top: 160px;
-      scroll-margin-bottom: 190px;
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important; /* 2行×3列 */
+      gap: 5px !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 6px 6px !important;
+      background: rgba(18, 12, 8, 0.95) !important;
+      border: 1px solid var(--border-gold) !important;
+      border-radius: 6px !important;
+      margin-bottom: 6px !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6) !important;
     }
 
-    .clan-bar.is-open .stat-card {
-      height: auto;
-      max-height: none;
-      min-height: 64px;
-      padding: 8px;
-    }
-
-    /* 大名名カードだけは1行いっぱいに広げる */
+    /* 自大名カード（家紋・家名・氏名・能力値）は最上部で1行全幅表示（残す） */
     .clan-bar.is-open .stat-card:first-child {
-      grid-column: 1 / -1;
+      grid-column: 1 / -1 !important;
+      min-height: 38px !important;
+      height: auto !important;
+      padding: 3px 8px !important;
+      background: linear-gradient(90deg, rgba(50, 32, 20, 0.95), rgba(25, 16, 10, 0.95)) !important;
+      border: 1px solid var(--border-gold) !important;
+      border-radius: 4px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5) !important;
     }
 
-    .stat-card .label,
-    .stat-card .value,
-    .stat-card .sub-value {
-      white-space: normal;
+    /* 内政型などの性格バッジのみスマホでは省略 */
+    .clan-bar.is-open #statPersonalityBadge {
+      display: none !important;
+    }
+
+    /* 覇道進捗から総動員兵力までの6ボックス（2行×3列：シンプル＆スマートデザイン） */
+    .clan-bar.is-open .stat-card {
+      min-height: 44px !important;
+      height: auto !important;
+      padding: 4px 2px !important;
+      border-radius: 4px !important;
+      background: linear-gradient(180deg, rgba(35, 23, 16, 0.92) 0%, rgba(18, 12, 8, 0.95) 100%) !important;
+      border: 1px solid rgba(212, 175, 55, 0.35) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      gap: 2px !important;
+      text-align: center !important;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .clan-bar.is-open .stat-card .label {
+      font-size: 7.8pt !important;
+      color: #c4b69d !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      letter-spacing: -0.2px !important;
+    }
+
+    .clan-bar.is-open .stat-card .label i,
+    .clan-bar.is-open .stat-card .label svg {
+      width: 11px !important;
+      height: 11px !important;
+      opacity: 0.85 !important;
+    }
+
+    .clan-bar.is-open .stat-card .value {
+      font-size: 10.5pt !important;
+      font-weight: bold !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      line-height: 1.15 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    }
+
+    /* 補足説明（夏・冬に商業運上、天下統一まで等）はスマホで省略し要約 */
+    .clan-bar.is-open .stat-card .sub-value,
+    .clan-bar.is-open .stat-card .stat-label-sub,
+    .clan-bar.is-open .prob-bar-track,
+    .clan-bar.is-open .ap-tokens-wrap {
+      display: none !important;
     }
 
     /* --- 中央：地図を大きく。その下に領国軍情と軍令を縦積み --- */
@@ -2164,42 +2619,88 @@
 
     .map-wrapper {
       width: 100%;
-      /* 上部の見出しと下部の固定バーに隠れない高さにする */
-      height: calc(100dvh - 490px);
-      min-height: 260px;
+      /* 縦の幅を25%ほど縮小 (50dvh -> 38dvh) */
+      height: calc(38dvh / var(--ui-zoom, 1)) !important;
+      min-height: 210px !important;
       flex: none;
-      /* 縦スワイプはページ送り、横スワイプは地図移動に使う */
-      touch-action: pan-y;
+      /* 地図上の縦ドラッグをページスクロールに渡さない */
+      touch-action: none;
     }
 
     .sengoku-svg-map {
-      touch-action: pan-y;
+      touch-action: none;
+    }
+
+    /* スマホ地図操作：左上に[＋] [−] [⟲] の3ボタンを横並び配置 */
+    .map-controls-group {
+      position: absolute !important;
+      top: 6px !important;
+      left: 6px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 4px !important;
+      z-index: 15 !important;
     }
 
     .map-ctrl-btn {
-      width: 44px;
-      height: 44px;
-      font-size: 18pt;
+      width: 32px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      font-size: 14pt !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 4px !important;
     }
 
-    .map-controls-group {
-      gap: 8px;
+    /* スマホ地図：リセットボタンの右隣にピクトグラム計4ボタン([🏯] [🤝] [⚔️] [🌾])を横並び配置 */
+    .map-heat-panel {
+      position: absolute !important;
+      top: 6px !important;
+      left: calc(32px * 3 + 6px + 8px) !important;
+      right: auto !important;
+      z-index: 15 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 4px !important;
+      pointer-events: none !important;
+      flex-wrap: nowrap !important;
+      overflow: visible !important;
+      margin: 0 !important;
     }
 
-    .map-legend {
-      top: auto;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      font-size: 10pt;
+    .map-heat-filter {
+      pointer-events: auto !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 4px !important;
+      padding: 0 !important;
+      background: none !important;
+      border: none !important;
+      flex-shrink: 0 !important;
     }
 
-    .legend-desktop {
-      display: none;
+    .map-heat-btn {
+      width: 32px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 4px !important;
     }
 
-    .legend-mobile {
-      display: inline;
+    .map-heat-btn .heat-icon {
+      font-size: 12.5pt !important;
+      line-height: 1 !important;
+    }
+
+    /* 地図の中の各大名家の領国色などの凡例はスマホでは省略 */
+    .map-heat-legend {
+      display: none !important;
     }
 
     .side-panel {
@@ -2215,47 +2716,332 @@
       overflow: visible;
     }
 
+    /* --- 領国軍情：タイトルバーのレイアウト調整 ＆ 委任プルダウンを幅1/4で文字の右隣に移動 --- */
+    .prov-panel .panel-title {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    .prov-panel-title-left {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+
+    .prov-panel-title-left > span:first-child {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* 委任プルダウンメニュー：幅1/4にして領国軍情の文字の右隣に移動。四字以内に要約表示 */
+    .mobile-govern-policy-wrap {
+      display: inline-flex !important;
+      width: 25% !important;
+      min-width: 66px !important;
+      max-width: 92px !important;
+      flex-shrink: 0 !important;
+      align-items: center !important;
+    }
+
+    .mobile-govern-policy-wrap.is-hidden {
+      display: none !important;
+    }
+
+    .mobile-govern-select {
+      width: 100% !important;
+      height: 22px !important;
+      background: #1c130d !important;
+      color: #ffd700 !important;
+      border: 1px solid #775533 !important;
+      padding: 0 1px !important;
+      border-radius: 3px !important;
+      font-family: inherit !important;
+      font-size: 10pt !important;
+      font-weight: bold !important;
+      cursor: pointer !important;
+      outline: none !important;
+    }
+
+    .prov-panel-title-right {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      justify-content: flex-end !important;
+      flex-shrink: 1 !important;
+      min-width: 0 !important;
+    }
+
+    #selectedProvBadge {
+      flex-shrink: 1 !important;
+      text-align: right !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      font-size: 11pt !important;
+      min-width: 0 !important;
+    }
+
+    /* 城の解説ピクトグラムボタン（スマホ専用） */
+    .btn-castle-lore {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      background: linear-gradient(180deg, #3d2a1b 0%, #201309 100%) !important;
+      color: #ffd700 !important;
+      border: 1px solid #8e6d3a !important;
+      border-radius: 4px !important;
+      padding: 1px 4px !important;
+      font-size: 11pt !important;
+      line-height: 1.1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+      user-select: none !important;
+      touch-action: manipulation !important;
+      transition: transform 0.1s ease, background 0.15s ease !important;
+    }
+
+    .btn-castle-lore:active {
+      transform: scale(0.92) !important;
+      background: #25160e !important;
+    }
+
+    .btn-castle-lore.is-hidden {
+      display: none !important;
+    }
+
+    /* 城郭解説モーダルカード（スマホ用コンパクト設計） */
+    .castle-lore-modal-card {
+      width: calc(90vw / var(--ui-zoom, 1)) !important;
+      max-width: 440px !important;
+      max-height: calc(85dvh / var(--ui-zoom, 1)) !important;
+      background: linear-gradient(180deg, #24160e 0%, #150d08 100%) !important;
+      border: 2px solid var(--gold) !important;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.95), 0 0 20px rgba(212, 175, 55, 0.35) !important;
+      border-radius: 8px !important;
+      padding: 14px 16px !important;
+      box-sizing: border-box !important;
+      margin: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    /* 本拠親政を「本拠」に2文字削減 */
+    .honkyo-shinsei-sub {
+      display: none !important;
+    }
+
+    /* 武将一覧ボタン：ピクトグラムの後ろに在国数を丸数字で付記 */
+    .btn-view-prov-officers .prov-officers-text,
+    .btn-view-prov-officers .prov-officers-count {
+      display: none !important;
+    }
+
+    .prov-officers-mobile-count {
+      display: inline-block !important;
+      font-size: 11pt !important;
+      color: #ffd700 !important;
+      margin-left: 2px !important;
+      line-height: 1 !important;
+      font-weight: bold !important;
+      vertical-align: middle !important;
+    }
+
+    .btn-view-prov-officers {
+      padding: 2px 6px !important;
+      min-width: 34px !important;
+      justify-content: center !important;
+      align-items: center !important;
+      display: inline-flex !important;
+    }
+
+    /* 城の説明非表示 */
+    .castle-lore-box {
+      display: none !important;
+    }
+
+    /* スマホでは provDetailBox 内の委任行（prov-govern-policy-row）は非表示（タイトルバーへ移動したため上下幅を圧縮） */
+    .prov-govern-policy-row {
+      display: none !important;
+    }
+
+    /* --- 軍令発令所：3行×2列のボタン配置（各ボタンは1行要約スタイル） --- */
     .cmd-panel > .commands-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 5px !important;
       flex: none;
       min-height: 0;
       overflow: visible;
+      margin-top: 4px !important;
     }
 
     .cmd-btn {
-      min-height: 44px;
-      padding: 10px 12px;
+      min-height: 38px !important;
+      height: auto !important;
+      padding: 4px 6px !important;
+      border-radius: 4px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      box-sizing: border-box !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important;
+      transition: transform 0.1s ease, box-shadow 0.15s ease !important;
     }
 
-    /* --- 下部固定：季節を進めるボタンと速度スライダー（親指で操作） --- */
-    #nextTurnBtn {
+    .cmd-btn:active:not(:disabled) {
+      transform: scale(0.98) !important;
+    }
+
+    .cmd-btn-main {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 4px !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+
+    .cmd-title {
+      font-size: 10pt !important;
+      font-weight: bold !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      margin: 0 !important;
+    }
+
+    .cmd-icon {
+      font-size: 11pt !important;
+    }
+
+    /* スマホでは括弧内の長文補足は非表示にし、簡潔明瞭なボタン名にする */
+    .cmd-sub-bracket {
+      display: none !important;
+    }
+
+    /* スマホでは2行目の詳細文は非表示にし、1行にすっきり収める */
+    .cmd-sub-desc {
+      display: none !important;
+    }
+
+    .cmd-cost {
+      font-size: 8.5pt !important;
+      font-weight: normal !important;
+      background: rgba(0,0,0,0.45) !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      padding: 1px 5px !important;
+      border-radius: 3px !important;
+      display: inline-block !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      margin: 0 !important;
+    }
+
+    /* --- 下部固定：洗練された和風フローティング・アクションドック --- */
+    .bottom-action-dock {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(120px + env(safe-area-inset-bottom));
+      left: 8px;
+      right: 8px;
+      bottom: calc(6px + env(safe-area-inset-bottom));
       z-index: 50;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      background: rgba(22, 14, 10, 0.94);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: 0 4px 22px rgba(0,0,0,0.85), 0 0 12px rgba(212,175,55,0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-sizing: border-box;
+      height: 56px;
+    }
+
+    /* 季節を進めるボタン：主役として堂々と押しやすい幅・高さ */
+    #nextTurnBtn {
+      position: static;
+      flex: 1 1 auto;
       width: auto;
       margin: 0;
-      border-radius: 0;
-      min-height: 48px;
+      min-height: 44px;
+      height: 44px;
+      border-radius: 6px;
+      font-size: 11.5pt;
+      font-weight: bold;
+      padding: 4px 10px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(184, 36, 36, 0.5);
     }
 
+    #nextTurnBtn .turn-btn-sub {
+      display: none; /* スマホでは副文言を隠してスッキリ */
+    }
+
+    /* オート進行パネル：ドック内のコンパクトなトグルへ */
     .autoplay-panel {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
+      position: static;
+      flex: 0 0 auto;
+      width: auto;
       margin: 0;
+      border: none;
       border-radius: 0;
-      min-height: calc(120px + env(safe-area-inset-bottom));
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+      height: 44px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      overflow: visible;
+    }
+
+    .autoplay-header {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .autoplay-title {
+      display: none; /* スマホではラベル文字を省きトグルボタンのみ配置 */
     }
 
     .autoplay-toggle-btn {
       min-height: 44px;
-      min-width: 72px;
-      height: auto;
-      padding: 8px 14px;
+      height: 44px;
+      min-width: 62px;
+      padding: 4px 10px;
+      font-size: 10.5pt;
+      font-weight: bold;
+      border-radius: 6px;
+      border: 1px solid #775533;
+      background: linear-gradient(180deg, #332218, #1a110c);
+      color: #ffd700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .autoplay-speed-row {
+      display: none; /* ドックを圧迫しないようスライダーはスマホ固定バーでは非表示 */
     }
 
     /* スライダーの当たりを指サイズ（44px相当）にする */
@@ -2298,7 +3084,7 @@
       border: 2px solid #5d4037;
     }
 
-    /* モーダル内の横並びを、画面幅に収まる列数へ */
+    /* モーダル内のレイアウトをスマホ全画面最適化 */
     .modal-overlay {
       padding: 0;
       align-items: stretch;
@@ -2307,27 +3093,75 @@
     .modal-card,
     #startModal .modal-card,
     .daimyo-popup-card {
-      width: 100vw;
-      max-width: 100vw;
-      max-height: 100dvh;
+      width: calc(100vw / var(--ui-zoom, 1));
+      max-width: calc(100vw / var(--ui-zoom, 1));
+      max-height: calc(100dvh / var(--ui-zoom, 1));
       border-radius: 0;
       padding: 12px;
+      overflow-y: auto;
+    }
+
+    /* 時代別クイック切替タブのスマホ省略 */
+    .scenario-era-tabs {
+      display: none !important;
+    }
+
+    /* シナリオ選択ボックス：上下幅を広げ、スクロールしやすく */
+    .scenario-selector-container {
+      max-height: calc(48dvh / var(--ui-zoom, 1));
+      overflow-y: auto;
     }
 
     .scenario-selector-group,
-    .diff-selector-group,
     #formationOptionGroup {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
     }
 
-    .scenario-btn,
-    .diff-option-btn,
-    .daimyo-card,
+    .scenario-btn {
+      padding: 6px 8px !important;
+      min-height: 48px !important;
+    }
+
+    /* 難易度選択：初級・中級・上級・修羅を1行で表示 */
+    .diff-selector-wrapper {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 6px !important;
+    }
+
+    .diff-selector-label {
+      font-size: 10pt !important;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .diff-selector-group {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 4px !important;
+      flex: 1;
+    }
+
+    .diff-option-btn {
+      min-height: 34px !important;
+      padding: 4px 2px !important;
+      font-size: 10pt !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .diff-btn-sub {
+      display: none !important;
+    }
+
     .battle-btn,
     .duel-btn,
     .jb-btn,
-    .jb-se-btn,
-    .daimyo-popup-start-btn {
+    .jb-se-btn {
       min-height: 44px;
     }
 
@@ -2336,19 +3170,122 @@
       height: 44px;
     }
 
+    /* 大名一覧＆カード：武力・内政・智略の能力表示を省略し上下幅を圧縮 */
+    .daimyo-card-stats {
+      display: none !important;
+    }
+
+    .daimyo-card {
+      min-height: auto !important;
+      padding: 3px 6px !important;
+    }
+
+    .daimyo-card .daimyo-name {
+      font-size: 10.5pt !important;
+      margin-bottom: 2px !important;
+    }
+
+    .daimyo-card .daimyo-clan-row {
+      margin-bottom: 0 !important;
+      font-size: 9.5pt !important;
+    }
+
     .daimyo-grid {
       grid-template-columns: 1fr;
       max-height: none;
+      gap: 4px !important;
+      padding: 2px 4px !important;
+    }
+
+    /* 大名詳細ポップアップ：能力値を3列で折り返し、本文を縦積みに */
+    .daimyo-popup-header {
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .daimyo-popup-stats {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 6px !important;
     }
 
-    /* 自軍と敵軍の2画面は縦に積む */
+    /* 大名詳細ポップアップ：内政型等の統治気質ボックスを省略し、奥義説明を左右全幅表示 */
+    #popupPersonality {
+      display: none !important;
+    }
+
+    .daimyo-popup-personality-tactic-row {
+      display: block !important;
+      margin-bottom: 10px !important;
+    }
+
+    .daimyo-popup-tactic,
+    #popupTactic {
+      width: 100% !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      flex: 1 1 100% !important;
+    }
+
+    .daimyo-popup-body-grid {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    .daimyo-popup-footer-actions {
+      flex-direction: column-reverse !important;
+      gap: 8px !important;
+      width: 100%;
+    }
+
+    .daimyo-popup-start-btn {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 48px;
+      font-size: 12pt !important;
+      margin: 0 !important;
+    }
+
+    .daimyo-popup-cancel-btn {
+      width: 100% !important;
+      min-height: 40px;
+    }
+
+    /* --- 戦闘・攻城戦：細長いボタンを撲滅し、2列タイル＋全幅撤退へ --- */
     .battle-stage,
-    .siege-meters,
+    .siege-meters {
+      grid-template-columns: 1fr !important;
+      gap: 8px;
+    }
+
     .battle-actions,
+    .siege-actions {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 6px !important;
+    }
+
+    .battle-actions > button:last-child,
+    .siege-actions > button:last-child {
+      grid-column: 1 / -1 !important;
+    }
+
+    .battle-btn {
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11pt;
+    }
+
+    .battle-btn .sub {
+      font-size: 9.5pt;
+      line-height: 1.2;
+    }
+
     .duel-actions {
       grid-template-columns: 1fr !important;
     }
@@ -2357,10 +3294,25 @@
       flex-direction: column;
     }
 
+    /* 自動セーブ再開バナー：年・季節・大名名と再開ボタンのみに整理 */
     #resumeSaveBanner {
       flex-direction: column !important;
       align-items: stretch !important;
       gap: 8px;
+    }
+
+    #resumeSaveBanner .resume-save-title {
+      display: none !important;
+    }
+
+    #resumeSaveBanner .resume-sub-info {
+      display: none !important;
+    }
+
+    #resumeSaveSummary {
+      font-size: 11pt !important;
+      text-align: center;
+      line-height: 1.4;
     }
 
     #resumeSaveBtn {
@@ -2368,17 +3320,3037 @@
       min-height: 44px;
     }
 
+    /* シナリオ説明文のスマホ省略 */
+    .scenario-intro-desc {
+      display: none !important;
+    }
+
+    /* 歴史シナリオ選択の補足（カッコ）のスマホ省略 */
+    .scenario-select-sub {
+      display: none !important;
+    }
+
+    /* 選択可能大名一覧の補足（カッコ）と右側大名選択バッジのスマホ省略 */
+    .daimyo-list-sub {
+      display: none !important;
+    }
+
+    #selectedDaimyoBadge {
+      display: none !important;
+    }
+
     .order-result-toast {
       white-space: normal;
-      max-width: calc(100vw - 24px);
+      max-width: calc(calc(100vw / var(--ui-zoom, 1)) - 24px);
       text-align: center;
     }
 
     .jb-track-grid {
       grid-template-columns: 1fr;
     }
+
+    /* モーダル下部の決定・中止ボタン：押しやすい2等分ボタンへ */
+    .modal-footer-btns {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: stretch !important;
+      gap: 8px !important;
+      width: 100%;
+    }
+
+    .modal-footer-btns > button {
+      flex: 1 1 50% !important;
+      min-height: 44px !important;
+      font-size: 11.5pt !important;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* 歴史イベント選択ボタン：縦積みにし全幅でタップしやすく */
+    .event-choice-actions {
+      flex-direction: column !important;
+      gap: 8px !important;
+      width: 100%;
+    }
+
+    .event-choice-actions > button {
+      max-width: 100% !important;
+      min-height: 44px !important;
+      width: 100%;
+    }
+
+    /* 領国軍情の武将一覧・城主交代ボタンのタッチ領域拡大 */
+    .btn-view-prov-officers {
+      min-height: 28px;
+      padding: 2px 6px;
+      font-size: 11pt;
+    }
+
+    #btnAppointGovernor {
+      min-height: 28px;
+      padding: 3px 10px;
+    }
+
+    /* ==========================================================================
+       スマホ用：勢力一覧、領国一覧、武将一覧、領国一括委任の最適化デザイン
+       ========================================================================== */
+
+    /* --- 共通モーダル外枠・ヘッダー・タブ --- */
+    .custom-modal-content {
+      width: calc(96vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(96vw / var(--ui-zoom, 1)) !important;
+      height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      border-radius: 6px !important;
+    }
+
+    .modal-header-bar {
+      padding: 8px 12px !important;
+    }
+
+    .modal-title-text {
+      font-size: 13pt !important;
+    }
+
+    .modal-subtitle-text {
+      display: none !important;
+    }
+
+    .modal-control-bar {
+      padding: 6px 8px !important;
+      gap: 6px !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+
+    .modal-tabs-wrap {
+      display: flex !important;
+      gap: 4px !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      width: 100% !important;
+      padding-bottom: 2px !important;
+    }
+
+    .modal-tabs-wrap > button {
+      padding: 5px 8px !important;
+      font-size: 9.5pt !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+      text-align: center !important;
+      border-radius: 4px !important;
+    }
+
+    .modal-search-wrap {
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    .modal-search-label {
+      font-size: 10pt !important;
+      white-space: nowrap !important;
+    }
+
+    .modal-search-wrap input {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      padding: 4px 8px !important;
+      font-size: 10pt !important;
+      box-sizing: border-box !important;
+    }
+
+    .modal-table-scroll {
+      padding: 4px 6px !important;
+    }
+
+    .modal-footer-bar {
+      padding: 8px 12px !important;
+      gap: 6px !important;
+      flex-wrap: wrap !important;
+    }
+
+    .modal-footer-info {
+      font-size: 9.5pt !important;
+      line-height: 1.35 !important;
+      flex: 1 1 100% !important;
+    }
+
+    .modal-footer-close-btn {
+      width: 100% !important;
+      min-height: 38px !important;
+      margin-top: 4px !important;
+      font-size: 11pt !important;
+    }
+
+    /* --- モーダル用スマホソートバー共通スタイル --- */
+    .modal-mobile-sort-bar {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 6px 8px !important;
+      background: rgba(0, 0, 0, 0.35) !important;
+      border-bottom: 1px dashed #5a4638 !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    .modal-mobile-sort-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-sort-label {
+      font-size: 9.5pt !important;
+      color: #aaa !important;
+      white-space: nowrap !important;
+      margin-right: 2px !important;
+      flex-shrink: 0 !important;
+    }
+
+    .mobile-sort-btn {
+      background: #2b1d14 !important;
+      color: #e0d8c3 !important;
+      border: 1px solid #664422 !important;
+      border-radius: 4px !important;
+      padding: 3px 8px !important;
+      font-size: 9pt !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      flex: 0 0 auto !important;
+      min-height: 28px !important;
+      font-family: inherit !important;
+      transition: all 0.15s ease !important;
+    }
+
+    .mobile-sort-btn:active {
+      transform: scale(0.96) !important;
+    }
+
+    .mobile-sort-btn.active {
+      background: linear-gradient(180deg, #922b21, #78281f) !important;
+      color: #fff !important;
+      border-color: #d4af37 !important;
+      font-weight: bold !important;
+      box-shadow: 0 0 6px rgba(212, 175, 55, 0.4) !important;
+    }
+
+    /* --- 1. 武将一覧（#officerListModal）：スマホ用カード化 --- */
+    .officer-list-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+
+    /* ==========================================================================
+       スマホ用モーダル共通ソートバー
+       ========================================================================== */
+    .modal-mobile-sort-bar {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      padding: 6px 12px !important;
+      background: rgba(22, 14, 9, 0.96) !important;
+      border-bottom: 1px solid #5a3d24 !important;
+      overflow-x: auto !important;
+      white-space: nowrap !important;
+      -webkit-overflow-scrolling: touch !important;
+      flex-shrink: 0 !important;
+    }
+    .modal-mobile-sort-bar::-webkit-scrollbar {
+      display: none !important;
+    }
+    .mobile-sort-label {
+      font-size: 9.5pt !important;
+      color: var(--gold-bright) !important;
+      font-weight: bold !important;
+      flex-shrink: 0 !important;
+      margin-right: 2px !important;
+    }
+    .mobile-sort-btn {
+      background: #2b1c12 !important;
+      border: 1px solid #664422 !important;
+      color: #ddd !important;
+      padding: 3px 9px !important;
+      border-radius: 4px !important;
+      font-size: 9.5pt !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+      line-height: 1.3 !important;
+      transition: all 0.15s ease !important;
+    }
+    .mobile-sort-btn.active {
+      background: linear-gradient(180deg, #8a6a28, #5a4018) !important;
+      border-color: var(--gold-bright) !important;
+      color: #fff !important;
+      font-weight: bold !important;
+      box-shadow: 0 0 6px rgba(255, 215, 0, 0.4) !important;
+    }
+
+    /* ==========================================================================
+       1. 武将一覧（#officerListModal）：3行カード化＆ソート
+       ========================================================================== */
+    .officer-list-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    .officer-list-table thead {
+      display: none !important;
+    }
+    .officer-list-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .officer-table-row {
+      display: block !important;
+      padding: 7px 10px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+      transition: background 0.15s ease !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    .officer-table-row:active {
+      background: rgba(55, 38, 26, 0.98) !important;
+    }
+    .officer-table-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    /* 旧個別カラムtdはスマホでは全て非表示 */
+    .off-td-name,
+    .off-td-role,
+    .off-td-base,
+    .off-td-clan,
+    .off-td-age,
+    .off-td-mil,
+    .off-td-pol,
+    .off-td-int,
+    .off-td-action,
+    .off-td-mobile-meta,
+    .off-td-mobile-stats {
+      display: none !important;
+    }
+
+    /* スマホ専用2行カードを表示 */
+    .off-td-mobile-card {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 1行目: 武将名・年齢（左） ＆ 能力値: 武・内・知（右） */
+    .off-mcard-row1 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .off-mcard-left {
+      display: flex !important;
+      align-items: baseline !important;
+      gap: 6px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .off-mcard-name {
+      font-size: 11.5pt !important;
+      font-weight: bold !important;
+      color: #ffffff !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .off-mcard-age {
+      font-size: 9.5pt !important;
+      color: #bbb !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    .off-mcard-stats {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      font-size: 9pt !important;
+      flex-shrink: 0 !important;
+      background: rgba(0, 0, 0, 0.35) !important;
+      border: 1px solid #4a3420 !important;
+      border-radius: 4px !important;
+      padding: 2px 6px !important;
+      white-space: nowrap !important;
+    }
+    .off-mcard-stats .stat-mil b { color: #ff6b6b !important; }
+    .off-mcard-stats .stat-pol b { color: #5dade2 !important; }
+    .off-mcard-stats .stat-int b { color: #a3e4d7 !important; }
+
+    /* 2行目: 身分・拠点・所属（左） ＆ 登用ボタン（右） */
+    .off-mcard-row2 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+      font-size: 9pt !important;
+      color: #ccc !important;
+    }
+    .off-mcard-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .off-mcard-role {
+      flex-shrink: 0 !important;
+      font-size: 8.5pt !important;
+    }
+    .off-mcard-base {
+      flex-shrink: 1 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      color: #85c1e9 !important;
+      white-space: nowrap !important;
+    }
+    .off-mcard-clan {
+      flex-shrink: 1 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      color: #aaa !important;
+      white-space: nowrap !important;
+    }
+    .off-mcard-action {
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+    }
+    .off-mcard-action .btn-recruit-ronin-row {
+      min-height: 22px !important;
+      height: 22px !important;
+      padding: 1px 8px !important;
+      font-size: 8.5pt !important;
+      font-weight: bold !important;
+    }
+
+    /* フッター説明文をスマホでは省略 */
+    .officer-footer-bar {
+      padding: 6px 12px !important;
+      justify-content: flex-end !important;
+    }
+    .officer-footer-bar .modal-footer-info {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. 領国一覧（#provinceListModal）：3行カードレイアウト
+       ========================================================================== */
+    .province-list-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    .province-list-table thead {
+      display: none !important;
+    }
+    .province-list-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .province-table-row {
+      display: block !important;
+      padding: 7px 10px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    .province-table-row:active {
+      background: rgba(55, 38, 26, 0.98) !important;
+    }
+    .province-table-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    /* 旧個別カラムtdはスマホでは全て非表示 */
+    .prov-td-name,
+    .prov-td-castle,
+    .prov-td-region,
+    .prov-td-owner,
+    .prov-td-mobile-officer,
+    .prov-td-gov,
+    .prov-td-mil,
+    .prov-td-pol,
+    .prov-td-strat,
+    .prov-td-troops,
+    .prov-td-defense,
+    .prov-td-morale,
+    .prov-td-kokudaka,
+    .prov-td-commerce,
+    .prov-td-order {
+      display: none !important;
+    }
+
+    /* スマホ専用3行カードを表示 */
+    .prov-td-mobile-card {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 1行目: 国名・城名（左） ＆ 所属大名家（右） */
+    .prov-mcard-row1 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .prov-mcard-left {
+      display: flex !important;
+      align-items: baseline !important;
+      gap: 6px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .prov-mcard-name {
+      font-size: 11.5pt !important;
+      font-weight: bold !important;
+      color: #fff !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .prov-mcard-castle {
+      font-size: 9.5pt !important;
+      color: #ddd !important;
+      font-weight: normal !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    .prov-mcard-owner {
+      font-size: 8.5pt !important;
+      padding: 1px 6px !important;
+      border-radius: 3px !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* 2行目: 城主役職・名前（左） ＆ 能力値（右） */
+    .prov-mcard-row2 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+      background: rgba(0, 0, 0, 0.4) !important;
+      border: 1px solid #4a3420 !important;
+      border-radius: 4px !important;
+      padding: 2px 6px !important;
+      box-sizing: border-box !important;
+    }
+    .prov-mcard-gov {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .prov-mcard-badge {
+      font-size: 8.5pt !important;
+      flex-shrink: 0 !important;
+    }
+    .prov-mcard-govname {
+      color: #fff !important;
+      font-size: 10pt !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .prov-mcard-stats {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      font-size: 9pt !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    .prov-mcard-stats .stat-mil b { color: #ff6b6b !important; }
+    .prov-mcard-stats .stat-pol b { color: #5dade2 !important; }
+    .prov-mcard-stats .stat-strat b { color: #a3e4d7 !important; }
+
+    /* 3行目: 軍事・経済データ（1行横並び） */
+    .prov-mcard-row3 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+      font-size: 8.5pt !important;
+      color: #bbb !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+    }
+    .prov-mcard-mil-data,
+    .prov-mcard-eco-data {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      white-space: nowrap !important;
+    }
+    .mdata-item {
+      color: #aaa !important;
+      font-size: 8.5pt !important;
+    }
+    .mdata-item b {
+      color: #fff !important;
+      font-size: 8.5pt !important;
+      margin-left: 2px !important;
+    }
+    .prov-mcard-mil-data .mdata-item:first-child b { color: #ffaaaa !important; }
+    .prov-mcard-eco-data .mdata-item:first-child b { color: #ffd700 !important; }
+
+    /* フッター説明文をスマホでは省略 */
+    .province-footer-bar {
+      padding: 6px 12px !important;
+      justify-content: flex-end !important;
+    }
+    .province-footer-bar .modal-footer-info {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. 勢力一覧（#factionListModal）：3行カード化＆4ボックス非表示
+       ========================================================================== */
+    /* 上の大名名・行動力・同盟国・軍資金の4つのボックスを省略非表示 */
+    .faction-my-info-bar {
+      display: none !important;
+    }
+
+    .faction-list-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    .faction-list-table thead {
+      display: none !important;
+    }
+    .faction-list-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .faction-table-row {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr auto !important;
+      gap: 3px 6px !important;
+      padding: 7px 10px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+    }
+    .faction-table-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+    /* 1行目: 家名 (当主名) ＋ 外交ボタン */
+    .fac-td-clan {
+      grid-column: 1 / 3 !important;
+      grid-row: 1 !important;
+      font-size: 11.5pt !important;
+      font-weight: bold !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .fac-mobile-leader-name {
+      display: inline !important;
+      font-size: 10pt !important;
+      color: var(--gold-bright) !important;
+      margin-left: 4px !important;
+      font-weight: normal !important;
+    }
+    .fac-td-leader {
+      display: none !important;
+    }
+    .fac-td-action {
+      grid-column: 3 / 4 !important;
+      grid-row: 1 !important;
+      justify-self: end !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .btn-break-alliance-row,
+    .btn-form-alliance-row {
+      min-height: 26px !important;
+      height: 26px !important;
+      padding: 2px 8px !important;
+      font-size: 9.5pt !important;
+    }
+    /* 2行目: 本拠地 (居城) ＋ 領国数 */
+    .fac-td-base {
+      grid-column: 1 / 3 !important;
+      grid-row: 2 !important;
+      font-size: 9.5pt !important;
+      color: #ddd !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .fac-td-base::before { content: "🏯 "; }
+    .fac-td-provs {
+      grid-column: 3 / 4 !important;
+      grid-row: 2 !important;
+      justify-self: end !important;
+      font-size: 9.5pt !important;
+      color: #aaa !important;
+      white-space: nowrap !important;
+    }
+    .fac-td-provs::before { content: "領国: "; }
+    .fac-td-allies {
+      display: none !important;
+    }
+    /* 3行目: 総石高 ｜ 総兵力 ｜ 武将数 */
+    .fac-td-rice {
+      grid-column: 1 / 2 !important;
+      grid-row: 3 !important;
+      font-size: 9.5pt !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+    }
+    .fac-td-rice::before { content: "🌾 "; }
+    .fac-td-troops {
+      grid-column: 2 / 3 !important;
+      grid-row: 3 !important;
+      font-size: 9.5pt !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+    }
+    .fac-td-troops::before { content: "⚔️ "; }
+    .fac-td-officers {
+      grid-column: 3 / 4 !important;
+      grid-row: 3 !important;
+      font-size: 9.5pt !important;
+      justify-self: end !important;
+      white-space: nowrap !important;
+    }
+    .fac-td-officers::before { content: "👥 "; }
+    .fac-footer-note {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       4. 領国一括委任（#governModal）：カード化最適化
+       ========================================================================== */
+    .govern-modal-card {
+      width: calc(96vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(96vw / var(--ui-zoom, 1)) !important;
+      max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      padding: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border-radius: 6px !important;
+    }
+    /* 説明書きはスマホでは省略 */
+    .modal-desc-govern {
+      display: none !important;
+    }
+    .govern-preset-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 4px !important;
+      margin-bottom: 6px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .govern-preset-btn {
+      padding: 6px 3px !important;
+      font-size: 8.5pt !important;
+      min-height: 36px !important;
+      line-height: 1.2 !important;
+      text-align: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .btn-preset-full {
+      display: none !important;
+    }
+    .btn-preset-short {
+      display: inline-block !important;
+      font-size: 8.5pt !important;
+      font-weight: bold !important;
+      white-space: nowrap !important;
+    }
+    /* 自動切替ルール：プルダウン見切れ防止 */
+    .govern-autorule-bar { flex-direction: column !important; align-items: stretch !important; padding: 6px 8px !important; gap: 5px !important; min-width: 0 !important; box-sizing: border-box !important; }
+    .govern-autorule-bar > div { display: flex !important; flex-wrap: wrap !important; min-width: 0 !important; width: 100% !important; gap: 2px 6px !important; }
+    .govern-autorule-bar span { font-size: 9pt !important; white-space: normal !important; }
+    #selectAutoFrontierPolicy { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; font-size: 10pt !important; padding: 6px 6px !important; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+    .govern-batch-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 5px !important;
+      padding: 5px 8px !important;
+      margin-bottom: 6px !important;
+    }
+    .govern-batch-left {
+      font-size: 9.5pt !important;
+    }
+    .govern-batch-label {
+      font-size: 9pt !important;
+    }
+    .govern-batch-btns {
+      display: flex !important;
+      gap: 3px !important;
+      width: 100% !important;
+    }
+    .govern-batch-btns > button {
+      flex: 1 1 auto !important;
+      padding: 4px 2px !important;
+      font-size: 8.5pt !important;
+      text-align: center !important;
+      min-height: 28px !important;
+    }
+    .govern-table-scroll {
+      flex: 1 1 auto !important;
+      max-height: calc(48dvh / var(--ui-zoom, 1)) !important;
+      overflow-y: auto !important;
+    }
+    .govern-prov-table thead {
+      display: none !important;
+    }
+    .govern-prov-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+    }
+    /* 領国カード: 3行で整然と表示 */
+    .govern-prov-row {
+      display: grid !important;
+      grid-template-columns: auto 1fr auto !important;
+      row-gap: 4px !important;
+      column-gap: 6px !important;
+      padding: 7px 9px !important;
+      background: rgba(26, 17, 10, 0.95) !important;
+      border: 1px solid #5a3d24 !important;
+      border-radius: 6px !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      align-items: center !important;
+    }
+    .govern-prov-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+    /* 1行目: 選 + 領国名(城名) + 位置バッジ */
+    .gov-td-check {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .gov-td-name {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      font-size: 11pt !important;
+      font-weight: bold !important;
+      color: #fff !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .gov-castle-name {
+      font-size: 9.5pt !important;
+      color: #aaa !important;
+      font-weight: normal !important;
+      margin-left: 4px !important;
+    }
+    .gov-td-pos {
+      grid-column: 3 !important;
+      grid-row: 1 !important;
+      justify-self: end !important;
+      font-size: 9pt !important;
+    }
+    /* 2行目: 兵力 + 経済 */
+    .gov-td-troops {
+      grid-column: 1 / 3 !important;
+      grid-row: 2 !important;
+      font-size: 9pt !important;
+      color: #ffaaaa !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .gov-td-troops::before { content: "⚔️ 兵: "; color: #aaa; }
+    .gov-td-eco {
+      grid-column: 3 !important;
+      grid-row: 2 !important;
+      justify-self: end !important;
+      font-size: 9pt !important;
+      color: #ffd700 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .gov-td-eco::before { content: "🌾/💰: "; color: #aaa; }
+    /* 3行目: セレクトボックス */
+    .gov-td-select {
+      grid-column: 1 / 4 !important;
+      grid-row: 3 !important;
+      width: 100% !important;
+      margin-top: 1px !important;
+    }
+    .govern-row-select {
+      width: 100% !important;
+      min-height: 30px !important;
+      font-size: 9pt !important;
+      padding: 3px 6px !important;
+      box-sizing: border-box !important;
+    }
+    .govern-footer-bar {
+      margin-top: 6px !important;
+    }
+    #closeGovernModalBtn {
+      width: 100% !important;
+      min-height: 38px !important;
+      font-size: 11pt !important;
+      padding: 6px 12px !important;
+    }
+
+    /* ==========================================================================
+       5. 城主交代の任命画面（#governorAppointModal）：3行カード化＆ソート
+       ========================================================================== */
+    .appoint-list-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    .appoint-list-table thead {
+      display: none !important;
+    }
+    .appoint-list-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .appoint-table-row {
+      display: block !important;
+      padding: 7px 10px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+      cursor: pointer !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    .appoint-table-row:active {
+      background: rgba(55, 38, 26, 0.98) !important;
+    }
+    .appoint-table-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    /* 旧個別カラムtdはスマホでは全て非表示 */
+    .appoint-td-name,
+    .appoint-td-role,
+    .appoint-td-base,
+    .appoint-td-age,
+    .appoint-td-mil,
+    .appoint-td-pol,
+    .appoint-td-int,
+    .appoint-td-action,
+    .appoint-td-mobile-stats {
+      display: none !important;
+    }
+
+    /* スマホ専用2行カードを表示 */
+    .appoint-td-mobile-card {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 1行目: 武将名・年齢（左） ＆ 能力値（右） */
+    .appoint-mcard-row1 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    .appoint-mcard-left {
+      display: flex !important;
+      align-items: baseline !important;
+      gap: 6px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .appoint-mcard-name {
+      font-size: 11.5pt !important;
+      font-weight: bold !important;
+      color: #ffffff !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .appoint-mcard-age {
+      font-size: 9.5pt !important;
+      color: #bbb !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    .appoint-mcard-stats {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      font-size: 9pt !important;
+      flex-shrink: 0 !important;
+      background: rgba(0, 0, 0, 0.35) !important;
+      border: 1px solid #4a3420 !important;
+      border-radius: 4px !important;
+      padding: 2px 6px !important;
+      white-space: nowrap !important;
+    }
+    .appoint-mcard-stats .stat-mil b { color: #ff6b6b !important; }
+    .appoint-mcard-stats .stat-pol b { color: #5dade2 !important; }
+    .appoint-mcard-stats .stat-int b { color: #a3e4d7 !important; }
+
+    /* 2行目: 身分・拠点（左） ＆ 任命ボタン（右） */
+    .appoint-mcard-row2 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      width: 100% !important;
+      font-size: 9pt !important;
+      color: #ccc !important;
+    }
+    .appoint-mcard-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      flex: 1 1 auto !important;
+    }
+    .appoint-mcard-role {
+      flex-shrink: 0 !important;
+      font-size: 8.5pt !important;
+    }
+    .appoint-mcard-base {
+      flex-shrink: 1 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      color: #85c1e9 !important;
+      white-space: nowrap !important;
+    }
+    .appoint-mcard-action {
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+    }
+    .appoint-mcard-action .btn-select-gov {
+      min-height: 24px !important;
+      height: 24px !important;
+      padding: 1px 10px !important;
+      font-size: 8.5pt !important;
+      font-weight: bold !important;
+    }
+
+    .appoint-current-status {
+      font-size: 9.5pt !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+    .appoint-current-status button {
+      min-height: 26px !important;
+      padding: 2px 8px !important;
+      font-size: 9pt !important;
+    }
+    .appoint-footer-bar {
+      padding: 6px 10px !important;
+      justify-content: flex-end !important;
+    }
+    .appoint-footer-bar .modal-footer-info {
+      display: none !important;
+    }
+    .appoint-footer-btn-group {
+      display: flex !important;
+      gap: 8px !important;
+      width: 100% !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+    }
+    .appoint-footer-btn-group .btn-label-full {
+      display: none !important;
+    }
+    .appoint-footer-btn-group .btn-label-short {
+      display: inline !important;
+    }
+    .appoint-footer-bar button {
+      min-height: 32px !important;
+      height: 32px !important;
+      padding: 0 14px !important;
+      font-size: 9.5pt !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      border-radius: 4px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      letter-spacing: 0.5px !important;
+    }
+
+    /* 一括城主任命モーダル（#batchGovernorModal）のスマホ最適化 */
+    #batchGovernorModal > div {
+      width: calc(96vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(96vw / var(--ui-zoom, 1)) !important;
+      height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+    }
+    #batchGovernorModal .modal-header-bar span,
+    #batchGovernorModal > div > div:first-child span {
+      display: none !important;
+    }
+    #batchGovernorModal table {
+      display: block !important;
+      width: 100% !important;
+    }
+    #batchGovernorModal thead {
+      display: none !important;
+    }
+    #batchGovernorModal tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    #batchGovernorModal tbody tr {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 3px !important;
+      padding: 6px 8px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+    }
+    #batchGovernorModal tbody td {
+      border: none !important;
+      padding: 0 !important;
+    }
+    #batchGovernorModal .batch-gov-select {
+      width: 100% !important;
+      min-height: 32px !important;
+      font-size: 9.5pt !important;
+      padding: 3px 6px !important;
+      box-sizing: border-box !important;
+    }
+    #batchGovernorModal > div > div:last-child {
+      padding: 8px 10px !important;
+      gap: 6px !important;
+    }
+    #batchGovernorModal button {
+      min-height: 32px !important;
+      padding: 4px 10px !important;
+      font-size: 9pt !important;
+    }
+
+    /* ==========================================================================
+       6. 領国詳細：在国武将一覧（#provinceOfficersModal）：カード化＆スマホ最適化
+       ========================================================================== */
+    .prov-officers-modal-content {
+      width: calc(96vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(96vw / var(--ui-zoom, 1)) !important;
+      height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+      border-radius: 6px !important;
+    }
+
+    .prov-officers-header-bar {
+      padding: 8px 12px !important;
+    }
+
+    .prov-officers-title-text {
+      font-size: 13pt !important;
+      display: flex !important;
+      align-items: baseline !important;
+      flex-wrap: wrap !important;
+      gap: 4px !important;
+    }
+
+    .prov-officers-castle-tag {
+      font-size: 10pt !important;
+      margin-left: 0 !important;
+      color: #bbb !important;
+      font-weight: normal !important;
+    }
+
+    .prov-officers-subtitle-text {
+      display: none !important;
+    }
+
+    .prov-officers-mobile-sub {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      font-size: 9.5pt !important;
+      color: #aaa !important;
+      margin-top: 3px !important;
+    }
+
+    .prov-officers-mobile-owner strong,
+    .prov-officers-mobile-count strong {
+      font-weight: bold;
+    }
+
+    .prov-officers-control-bar {
+      padding: 6px 8px !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 6px !important;
+    }
+
+    .prov-officers-actions {
+      width: 100% !important;
+    }
+
+    .btn-prov-officers-appoint {
+      width: 100% !important;
+      min-height: 36px !important;
+      font-size: 11pt !important;
+      text-align: center !important;
+      padding: 6px 10px !important;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4) !important;
+      justify-content: center !important;
+    }
+
+    .prov-officers-search-wrap {
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    .prov-officers-search-wrap input {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      padding: 5px 8px !important;
+      font-size: 10pt !important;
+      box-sizing: border-box !important;
+      height: 32px !important;
+    }
+
+    .prov-officers-table-scroll {
+      padding: 6px 8px !important;
+    }
+
+    /* --- テーブルのカード化 --- */
+    .prov-officers-table {
+      display: block !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+
+    .prov-officers-table thead {
+      display: none !important;
+    }
+
+    .prov-officers-table tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 7px !important;
+      width: 100% !important;
+    }
+
+    .prov-officers-empty-row {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    .prov-officers-empty-row td {
+      display: block !important;
+      width: 100% !important;
+      padding: 30px 10px !important;
+      box-sizing: border-box !important;
+    }
+
+    .prov-officer-table-row {
+      display: grid !important;
+      grid-template-columns: 1fr auto !important;
+      row-gap: 5px !important;
+      column-gap: 8px !important;
+      padding: 10px 12px !important;
+      background: rgba(28, 19, 13, 0.94) !important;
+      border: 1px solid #5a4025 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+      transition: background 0.15s ease, border-color 0.15s ease !important;
+      position: relative !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      cursor: pointer !important;
+      align-items: center !important;
+    }
+
+    .prov-officer-table-row:active {
+      background: rgba(55, 38, 26, 0.98) !important;
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3) !important;
+    }
+
+    .prov-officer-table-row td {
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    /* 1行目: 武将名（左） ＆ 身分バッジ（右） */
+    .prov-off-td-name {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      font-size: 13pt !important;
+      font-weight: bold !important;
+      color: #ffffff !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .prov-off-td-role {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      justify-self: end !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    /* 2行目: 所属（左） ＆ 年齢・生没年（右） */
+    .prov-off-td-clan {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      font-size: 9.5pt !important;
+      color: #d5dbdb !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    .prov-off-td-clan::before {
+      content: "旗印: ";
+      color: #888;
+      font-size: 8.5pt;
+      margin-right: 2px;
+    }
+
+    .prov-off-td-age {
+      grid-column: 2 !important;
+      grid-row: 2 !important;
+      justify-self: end !important;
+      font-size: 9.5pt !important;
+      color: #ccc !important;
+      white-space: nowrap !important;
+    }
+    .prov-off-td-age::before {
+      content: "齢: ";
+      color: #888;
+      font-size: 8.5pt;
+      margin-right: 2px;
+    }
+
+    /* 個別の武勇・内政・知略セルはスマホでは非表示 */
+    .prov-officer-table-row .prov-off-td-mil,
+    .prov-officer-table-row .prov-off-td-pol,
+    .prov-officer-table-row .prov-off-td-int {
+      display: none !important;
+    }
+
+    /* 3行目: 能力値バー（全幅・横並びバッジ） */
+    .prov-off-td-mobile-stats {
+      grid-column: 1 / -1 !important;
+      grid-row: 3 !important;
+      display: block !important;
+      margin: 2px 0 0 0 !important;
+    }
+
+    .prov-off-mobile-stats-line {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+
+    .prov-off-mobile-stats-line .stat-badge {
+      flex: 1 1 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 3px 6px !important;
+      border-radius: 4px !important;
+      background: rgba(0, 0, 0, 0.45) !important;
+      border: 1px solid #4a3420 !important;
+      font-size: 9.5pt !important;
+      white-space: nowrap !important;
+    }
+
+    .prov-off-mobile-stats-line .stat-mil b { color: #ff7675; }
+    .prov-off-mobile-stats-line .stat-pol b { color: #74b9ff; }
+    .prov-off-mobile-stats-line .stat-int b { color: #55efc4; }
+
+    /* 4行目: 略歴・特徴（全幅） */
+    .prov-off-td-comment {
+      grid-column: 1 / -1 !important;
+      grid-row: 4 !important;
+      display: -webkit-box !important;
+      -webkit-box-orient: vertical !important;
+      -webkit-line-clamp: 2 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: normal !important;
+      font-size: 9pt !important;
+      color: #c8b9ab !important;
+      line-height: 1.4 !important;
+      margin-top: 1px !important;
+      padding-top: 4px !important;
+      border-top: 1px dashed rgba(90, 70, 56, 0.4) !important;
+      max-width: 100% !important;
+    }
+
+    /* フッター */
+    .prov-officers-footer-bar {
+      padding: 8px 12px !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+
+    .prov-officers-footer-info {
+      font-size: 9pt !important;
+      line-height: 1.35 !important;
+      flex: 1 1 100% !important;
+      color: #aaa !important;
+    }
+
+    #btnProvOfficersCloseFooter {
+      width: 100% !important;
+      min-height: 38px !important;
+      font-size: 11pt !important;
+      margin-top: 2px !important;
+    }
+
+    /* ==========================================================================
+       スマホ用：アラート表示の軽量・スマート・簡単表示（文字見切れ完全防止）
+       ========================================================================== */
+    /* SweetAlert2 全体のコンテナ背景（画面上部へ配置し、暗転を大幅に軽減） */
+    .swal2-container.swal2-backdrop-show {
+      background: rgba(0, 0, 0, 0.25) !important;
+      padding: 10px 8px !important;
+      align-items: flex-start !important;
+      padding-top: 12px !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+    }
+    .swal2-container.swal2-toast-shown {
+      background: transparent !important;
+      pointer-events: none !important;
+      align-items: flex-start !important;
+      padding-top: 10px !important;
+    }
+
+    /* ポップアップ本体（文字見切れを防ぎつつスリム＆スマートに収容） */
+    .swal2-popup {
+      width: min(calc(92vw / var(--ui-zoom, 1)), 360px) !important;
+      max-width: calc(92vw / var(--ui-zoom, 1)) !important;
+      min-width: 230px !important;
+      padding: 8px 12px 10px !important;
+      border-radius: 6px !important;
+      border: 1px solid var(--border-gold) !important;
+      background: linear-gradient(180deg, #2b1c14 0%, #170f0a 100%) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85) !important;
+      font-size: 9pt !important;
+      pointer-events: auto !important;
+      box-sizing: border-box !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      white-space: normal !important;
+    }
+
+    /* アイコン（22pxの超小型スマートアイコン） */
+    .swal2-icon {
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      margin: 2px auto 4px !important;
+      border-width: 1.5px !important;
+      transform: scale(0.55) !important;
+      transform-origin: center center !important;
+    }
+
+    /* タイトル（文字見切れ防止・折り返し対応） */
+    .swal2-title {
+      font-size: 10.5pt !important;
+      color: var(--gold-bright) !important;
+      margin: 0 0 4px 0 !important;
+      padding: 0 !important;
+      line-height: 1.35 !important;
+      font-weight: bold !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      white-space: normal !important;
+      text-align: center !important;
+    }
+
+    /* メッセージ本文（文字見切れ防止・十分な高さ・スクロール可能） */
+    .swal2-html-container {
+      font-size: 8.8pt !important;
+      color: #f2e6d0 !important;
+      margin: 0 0 6px 0 !important;
+      padding: 0 2px !important;
+      line-height: 1.4 !important;
+      max-height: calc(55vh / var(--ui-zoom, 1)) !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      white-space: normal !important;
+    }
+
+    /* ボタンエリア（コンパクトに配置・文字折り返し防止） */
+    .swal2-actions {
+      margin: 4px 0 0 0 !important;
+      gap: 6px !important;
+      width: 100% !important;
+      justify-content: center !important;
+    }
+
+    .swal2-actions button {
+      min-height: 28px !important;
+      height: 28px !important;
+      padding: 0 16px !important;
+      font-size: 8.8pt !important;
+      border-radius: 4px !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* タイマープログレスバー */
+    .swal2-timer-progress-bar {
+      background: var(--gold) !important;
+      height: 2px !important;
+    }
+
+    /* 包囲網警報バナー（スマホ時は短縮1行テキストで簡潔表示・文字見切れ防止） */
+    .coalition-banner {
+      font-size: 8.5pt !important;
+      padding: 3px 8px !important;
+      line-height: 1.3 !important;
+      margin: 2px 4px !important;
+      border-radius: 4px !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
+      max-width: calc(calc(100vw / var(--ui-zoom, 1)) - 8px) !important;
+    }
+    .coalition-banner .coalition-text-full {
+      display: none !important;
+    }
+    .coalition-banner .coalition-text-short {
+      display: inline !important;
+    }
+
+    /* ==========================================================================
+       スマホ画面：アラート表示（敵襲撃退・軍令結果全般）の簡潔表示
+       左側のタイトル表示のみ残し、右側の内訳メッセージはすべて省略
+       ========================================================================== */
+    .order-result-toast {
+      top: 40px !important;
+      left: 50% !important;
+      transform: translateX(-50%) translateY(-15px) !important;
+      width: auto !important;
+      max-width: max-content !important;
+      min-width: 0 !important;
+      padding: 4px 14px !important;
+      font-size: 9.5pt !important;
+      border-radius: 20px !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.75) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important;
+    }
+    .order-result-toast.show {
+      transform: translateX(-50%) translateY(0) !important;
+    }
+    .order-result-toast.hide {
+      transform: translateX(-50%) translateY(-15px) !important;
+    }
+
+    /* 右側の内訳（メッセージ・境界線）はスマホではすべて省略し左側タイトルのみ残す */
+    .order-result-toast .order-result-msg {
+      display: none !important;
+    }
+    .order-result-toast .order-result-title {
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 9.5pt !important;
+      white-space: nowrap !important;
+    }
+
+    /* ==========================================================================
+       スマホ用：エンディング・統一結果の記録の簡潔表示（文字折り返し完全防止）
+       ========================================================================== */
+    .ending-ctrl-bar .btn-label-full,
+    .ending-close-btn .btn-label-full,
+    .victory-btn-group .btn-label-full {
+      display: none !important;
+    }
+    .ending-ctrl-bar .btn-label-short,
+    .ending-close-btn .btn-label-short,
+    .victory-btn-group .btn-label-short {
+      display: inline !important;
+    }
+
+    /* エンドロール画面の操作コントロールバー（右上） */
+    .ending-ctrl-bar {
+      top: 10px !important;
+      right: 10px !important;
+      gap: 6px !important;
+    }
+    .ending-ctrl-bar button {
+      padding: 4px 10px !important;
+      font-size: 8.5pt !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      border-radius: 16px !important;
+      letter-spacing: 0.3px !important;
+    }
+
+    /* エンドロール終幕の統一記録遷移ボタン */
+    #endingCloseFinalBtn {
+      padding: 8px 20px !important;
+      font-size: 11pt !important;
+      white-space: nowrap !important;
+      letter-spacing: 1px !important;
+      max-width: calc(90vw / var(--ui-zoom, 1)) !important;
+      box-sizing: border-box !important;
+    }
+
+    /* エンドロールスクロールバー非表示 */
+    #endingRollContainer {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    #endingRollContainer::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    /* 天下統一達成モーダル（#victoryModal）のスマホ最適化：スクロールバー廃止・全展開表示＆下部ボタンを文章終了後の最下部に配置 */
+    #victoryModal.hidden {
+      display: none !important;
+    }
+    #victoryModal:not(.hidden) {
+      display: block !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: calc(100vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+      height: calc(100dvh / var(--ui-zoom, 1)) !important;
+      max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+      background: rgba(0, 0, 0, 0.92) !important;
+    }
+    #victoryModal::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    #victoryModal .modal-card {
+      width: calc(100vw / var(--ui-zoom, 1)) !important;
+      max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+      min-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+      height: auto !important;
+      max-height: none !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)) 8px !important;
+      box-sizing: border-box !important;
+      overflow: visible !important;
+      position: relative !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    #victoryModal .modal-card::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    #victoryMainTitle {
+      font-size: 13pt !important;
+      line-height: 1.3 !important;
+      margin-bottom: 3px !important;
+    }
+    #victorySubTitle, #victoryStatsSummary {
+      font-size: 8.5pt !important;
+      line-height: 1.3 !important;
+    }
+    #victoryDaimyoName {
+      font-size: 12pt !important;
+    }
+
+    /* 統一記録テキストエリア：内部スクロールバーを排除し全体を展開表示 */
+    #victoryChronicleText {
+      flex: 0 0 auto !important;
+      min-height: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      overflow-y: visible !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      font-size: 8.8pt !important;
+      line-height: 1.45 !important;
+      padding: 8px 10px 12px 10px !important;
+      margin-bottom: 10px !important;
+    }
+    #victoryChronicleText::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    #victoryChronicleText > div:nth-child(2) {
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+    }
+
+    /* 下部ボタン（「📜 エンドロール」「🔄 新たな覇道」）：統一結果の記録の文章が終わった後、一番下に表示 */
+    .victory-btn-group {
+      position: static !important;
+      flex-shrink: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-top: 1px solid rgba(212, 175, 55, 0.4) !important;
+      box-shadow: none !important;
+      padding: 10px 4px 4px 4px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 8px !important;
+      justify-content: center !important;
+      align-items: center !important;
+      margin: auto 0 0 0 !important;
+    }
+    .victory-btn-group button,
+    #victoryWatchRollBtn,
+    #victoryRestartBtn {
+      min-width: 0 !important;
+      width: auto !important;
+      flex: 1 1 0 !important;
+      max-width: calc(50% - 4px) !important;
+      padding: 9px 4px !important;
+      font-size: 9pt !important;
+      font-weight: bold !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      border-radius: 4px !important;
+      box-sizing: border-box !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      letter-spacing: 0 !important;
+      margin: 0 !important;
+    }
   }
 
 
 
 
+
+
+/* ---- 地図表示モード切替（左上隅・＋ボタンの右隣にピクトグラム、その右隣に凡例） ---- */
+.map-heat-panel {
+  position: absolute;
+  top: 10px;
+  left: 48px;
+  z-index: 12;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.map-heat-filter {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+  background: rgba(18, 12, 8, 0.88);
+  border: 1px solid var(--border-gold);
+  border-radius: 6px;
+  padding: 3px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+.map-heat-btn {
+  background: rgba(40, 28, 18, 0.9);
+  border: 1px solid #6a5338;
+  color: #d8c8a8;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+.map-heat-btn .heat-icon {
+  font-size: 13.5pt;
+  line-height: 1;
+}
+.map-heat-btn:hover {
+  border-color: var(--gold-bright);
+  color: #fff;
+  transform: scale(1.06);
+}
+.map-heat-btn.active {
+  background: linear-gradient(180deg, #8a6a28, #5a4018);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+  transform: scale(1.06);
+}
+.map-heat-legend {
+  pointer-events: auto;
+  background: rgba(12, 10, 8, 0.88);
+  border: 1px solid #554433;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 9.5pt;
+  color: #ddd0b8;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 280px;
+  justify-content: flex-start;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+}
+.map-heat-legend .heat-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,0.35);
+  margin-right: 2px;
+  vertical-align: -1px;
+}
+.map-heat-legend .heat-grad,
+.map-heat-legend .heat-grad-troops {
+  display: inline-block;
+  width: 80px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(127, 219, 255, 0.35);
+  background: linear-gradient(90deg, #0e2233, #135e72, #1abc9c, #7fdbff);
+  box-shadow: 0 0 6px rgba(26, 188, 156, 0.35);
+}
+.map-heat-legend .heat-grad-rice {
+  width: 80px;
+  border-color: rgba(255, 233, 160, 0.35);
+  background: linear-gradient(90deg, #1c1408, #6b4e12, #c9a227, #ffe9a0);
+  box-shadow: 0 0 6px rgba(201, 162, 39, 0.35);
+}
+.map-heat-legend .heat-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 9pt;
+}
+.map-heat-legend .heat-num-troops { color: #9fe8ff; }
+.map-heat-legend .heat-num-rice { color: #ffe39a; }
+.map-heat-legend .heat-note {
+  color: #cfc0a0;
+}
+
+@keyframes newsEyecatchSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================================
+   戦国天下統一伝 オープニングムービー（信長の野望 武将風雲録風）スタイル定義
+   ============================================================================ */
+
+/* 初期選択画面 右上オープニングボタン */
+.opening-movie-top-btn {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #421008 0%, #220804 50%, #120402 100%);
+  border: 1.5px solid #d4af37;
+  border-radius: 20px;
+  color: #fff4d0;
+  font-size: 11pt;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.2);
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 20;
+  letter-spacing: 0.05em;
+  font-family: inherit;
+}
+
+.opening-movie-top-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  background: linear-gradient(135deg, #66180c 0%, #3a0d06 50%, #1a0502 100%);
+  border-color: #ffd700;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.75), inset 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+.opening-movie-top-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.opening-movie-top-btn .opening-btn-icon {
+  font-size: 13pt;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.8));
+}
+
+.opening-movie-top-btn .opening-btn-badge {
+  background: linear-gradient(180deg, #d32f2f, #8b0000);
+  color: #fff;
+  font-size: 8.5pt;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid #ff7961;
+  box-shadow: 0 0 6px rgba(211, 47, 47, 0.6);
+  letter-spacing: 0;
+}
+
+/* オープニングムービー コントロールボタン群 */
+.opening-ctrl-btn {
+  background: rgba(20, 12, 8, 0.85);
+  color: #ffd700;
+  border: 1px solid #8c734b;
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 11pt;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.opening-ctrl-btn:hover {
+  background: rgba(45, 26, 16, 0.95);
+  border-color: #ffd700;
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+.opening-skip-btn {
+  background: linear-gradient(180deg, #b71c1c, #7f0000);
+  color: #ffffff;
+  border-color: #ff8a80;
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(215, 40, 40, 0.5);
+}
+
+.opening-skip-btn:hover {
+  background: linear-gradient(180deg, #d32f2f, #990000);
+  border-color: #ffffff;
+  box-shadow: 0 0 20px rgba(255, 80, 80, 0.8);
+}
+
+/* モバイル対応 */
+@media (max-width: 768px) {
+  .opening-movie-top-btn {
+    top: 10px;
+    right: 12px;
+    padding: 4px 10px;
+    font-size: 9.5pt;
+    gap: 4px;
+  }
+  .opening-movie-top-btn .opening-btn-icon {
+    font-size: 11pt;
+  }
+  .opening-movie-top-btn .opening-btn-badge {
+    font-size: 7.5pt;
+    padding: 0 4px;
+  }
+  .opening-ctrl-bar {
+    top: 12px !important;
+    right: 12px !important;
+    gap: 6px !important;
+  }
+  .opening-ctrl-btn {
+    padding: 4px 10px;
+    font-size: 9pt;
+  }
+}
+
+
+/* ==== オープニングムービー：シネマ調コントロール（2026-10 改修） ==== */
+#openingMovieModal .opening-ctrl-bar { opacity: 0.55; transition: opacity 0.3s ease; }
+#openingMovieModal:hover .opening-ctrl-bar, #openingMovieModal .opening-ctrl-bar:focus-within { opacity: 1; }
+#openingMovieModal .opening-ctrl-btn {
+  background: rgba(10, 6, 4, 0.55);
+  color: #e6d3a6;
+  border: 1px solid rgba(214, 180, 110, 0.35);
+  border-radius: 3px;
+  padding: 5px 14px;
+  font-size: 10.5pt;
+  letter-spacing: 0.08em;
+  box-shadow: none;
+  backdrop-filter: blur(2px);
+}
+#openingMovieModal .opening-ctrl-btn:hover { background: rgba(40, 22, 12, 0.85); border-color: #d6b46e; color: #fff; }
+#openingMovieModal .opening-skip-btn { background: rgba(120, 20, 16, 0.7); border-color: rgba(240, 160, 140, 0.5); color: #fff; font-weight: normal; }
+#openingMovieModal .opening-skip-btn:hover { background: rgba(160, 28, 22, 0.9); }
+
+/* ==== 初期選択画面：記録読込ボタン（左上）と題字（2026-10 UI改修） ==== */
+.load-record-top-btn {
+  position: absolute; top: 14px; left: 20px; z-index: 20;
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
+  background: linear-gradient(135deg, #1b3a52 0%, #10222f 60%, #08131b 100%);
+  border: 1.5px solid #d4af37; border-radius: 20px; color: #fff4d0;
+  font-size: 11pt; font-weight: bold; font-family: inherit; letter-spacing: 0.05em; cursor: pointer;
+  box-shadow: 0 0 14px rgba(93, 173, 226, 0.35), inset 0 0 8px rgba(255, 215, 0, 0.15);
+  transition: all 0.25s ease;
+}
+.load-record-top-btn:hover { transform: translateY(-2px); border-color: #ffd700; color: #fff; }
+.load-record-top-btn .opening-btn-icon { font-size: 13pt; }
+#startModal .start-game-title { padding: 0 150px; letter-spacing: 0.12em; }
+@media (max-width: 768px) {
+  .load-record-top-btn, #startModal .opening-movie-top-btn { top: 10px; min-height: 44px; padding: 4px 12px; font-size: 10.5pt; }
+  .load-record-top-btn { left: 12px; }
+  #startModal .start-game-title { padding: 52px 0 0 0; font-size: 15pt !important; }
+}
+
+/* ==== 天下戦況の再開（記録・読込）ダイアログ：スマートフォン最適化 ==== */
+@media (max-width: 600px) {
+  #saveLoadModal { align-items: stretch; padding: 0; }
+  #saveLoadModal .saveload-card {
+    width: calc(100vw / var(--ui-zoom, 1)) !important; max-width: calc(100vw / var(--ui-zoom, 1)) !important; height: calc(100dvh / var(--ui-zoom, 1)); max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) !important; border-radius: 0; overflow: hidden;
+  }
+  #saveLoadModal .modal-title { flex-shrink: 0; }
+  #saveLoadModal #saveLoadModalTitle { font-size: 13pt; }
+  #saveLoadModal #closeSaveLoadModalBtn { min-width: 44px; min-height: 44px; font-size: 20pt !important; }
+  #saveLoadModal #tabSaveModeBtn, #saveLoadModal #tabLoadModeBtn, #saveLoadModal #tabExportImportBtn {
+    min-height: 44px; font-size: 10.5pt !important; padding: 4px 6px !important; line-height: 1.25;
+  }
+  #saveLoadModal #saveLoadSlotsContainer, #saveLoadModal #saveLoadJsonContainer {
+    max-height: none !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overflow-x: hidden;
+  }
+  #saveLoadModal #saveLoadSlotsContainer > div > div:first-child { min-width: 0 !important; flex-basis: 100% !important; }
+  #saveLoadModal #saveLoadSlotsContainer > div > div:last-child { width: 100%; }
+  #saveLoadModal #saveLoadSlotsContainer > div > div:first-child div { font-size: 11pt !important; line-height: 1.5; overflow-wrap: anywhere; }
+  #saveLoadModal button.turn-btn { min-height: 44px; font-size: 11pt !important; }
+  #saveLoadModal #saveLoadSlotsContainer button.turn-btn { flex: 1 1 auto; }
+  #saveLoadModal #saveLoadJsonContainer button.turn-btn { width: 100% !important; }
+  #saveLoadModal #saveLoadJsonContainer div { font-size: 11pt !important; overflow-wrap: anywhere; }
+  #saveLoadModal textarea { font-size: 12pt !important; }
+  #saveLoadModal .resume-latest-card button { width: 100% !important; }
+}
+/* 記録・読込ダイアログ：非表示タブの領域を確実に隠す（以前は保存枠とJSON入出力が同時に表示されていた） */
+#saveLoadModal .hidden { display: none !important; }
+@media (max-width: 600px) { #saveLoadModal .load-file-card button { width: 100% !important; } }
+@media (max-width: 600px) {
+  #saveLoadModal .saveload-card > div:last-child { flex-shrink: 0; gap: 8px; }
+  #saveLoadModal .saveload-card > div:last-child button { white-space: nowrap; flex-shrink: 0; min-width: 88px; }
+  #saveLoadModal .saveload-card > div:last-child > *:first-child { font-size: 10pt !important; }
+}
+@media (max-width: 600px) {
+  #saveLoadModal #closeSaveLoadModalBtn2 { white-space: nowrap; flex-shrink: 0; min-width: 88px; min-height: 44px; }
+  #saveLoadModal #saveLoadModalFooterNote { font-size: 10pt !important; min-width: 0; }
+  #saveLoadModal #saveLoadModalFooterNote { flex: 1 1 auto; margin-right: 8px; }
+}
+
+/* ==== 初期選択画面ヘッダー（ui_fixed2）：記録読込とオープニングを右上に並べ、区切り線と重ならないようにする ==== */
+#startModal .start-header-actions { position: absolute; top: 14px; right: 20px; display: flex; gap: 8px; align-items: center; z-index: 20; }
+#startModal .start-header-actions .load-record-top-btn,
+#startModal .start-header-actions .opening-movie-top-btn { position: static; top: auto; left: auto; right: auto; }
+#startModal .start-game-title { padding: 6px 300px 10px 300px !important; min-height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 1100px) { #startModal .start-game-title { padding: 6px 290px 10px 0 !important; justify-content: flex-start; } }
+@media (max-width: 768px) {
+  #startModal .start-header-actions { top: 10px; right: 12px; left: 12px; justify-content: flex-end; }
+  #startModal .start-header-actions .load-record-top-btn,
+  #startModal .start-header-actions .opening-movie-top-btn { min-height: 44px; padding: 4px 12px; font-size: 10.5pt; }
+  #startModal .start-game-title { padding: 62px 0 8px 0 !important; justify-content: center; font-size: 15pt !important; }
+}
+
+/* ui_fixed2: 統一記録の4ボタンを横一列に */
+#victoryModal .victory-btn-group { flex-wrap: nowrap !important; gap: 10px !important; }
+#victoryModal .victory-btn-group button { flex: 1 1 0 !important; min-width: 0 !important; max-width: 300px; padding-left: 10px !important; padding-right: 10px !important; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 768px) {
+  #victoryModal .victory-btn-group { gap: 4px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  #victoryModal .victory-btn-group button,
+  #victoryModal #victoryWatchRollBtn,
+  #victoryModal #victoryRestartBtn { flex: 1 1 0 !important; max-width: 25% !important; padding: 8px 2px !important; font-size: 8pt !important; }
+}
+
+/* ui_fixed3: 年表示（和暦併記）を折り返さない */
+#seasonDisplay, #seasonDisplay .season-year-text { white-space: nowrap; }
+#seasonDisplay { flex-shrink: 0; }
+#seasonDisplay .era-paren { font-size: inherit; letter-spacing: normal; }
+@media (min-width: 769px) and (max-width: 1440px) { #seasonDisplay { padding-left: 6px !important; padding-right: 6px !important; gap: 4px !important; } #seasonDisplay .season-year-text { font-size: 0.92em; } }
+/* ui_fixed5: 元号を同じ大きさにした分、隣の要素を1行に整える（デスクトップ幅） */
+@media (min-width: 769px) and (max-width: 1440px) {
+  header .title-group h1 { white-space: nowrap; flex-shrink: 0; font-size: 13pt; }
+  header #diffBadgeDisplay { white-space: nowrap; flex-shrink: 0; }
+  header #weatherDisplay .weather-label { display: none; }
+  header .title-group { gap: 6px !important; flex-shrink: 0; }
+  header #weatherDisplay { white-space: nowrap; min-width: 84px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+  header #bgmToggleBtn { min-width: 70px; max-width: 96px; flex-shrink: 1; overflow: hidden; padding-left: 6px !important; padding-right: 6px !important; }
+  header #bgmTitleBadge { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* スマホではヘッダーの難易度表示を省略 */
+@media (max-width: 768px) { header #diffBadgeDisplay { display: none !important; } }
+
+
+/* ==========================================================================
+   スマホ音響最適化：自動再生アンロック導線＆軽量音源モード
+   ========================================================================== */
+.audio-unlock-banner {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100005;
+  background: linear-gradient(135deg, rgba(38, 20, 10, 0.96) 0%, rgba(18, 9, 4, 0.96) 100%);
+  border: 1.5px solid var(--gold, #d4af37);
+  border-radius: 30px;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.45);
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  animation: audioUnlockPulse 2.4s infinite ease-in-out;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+@keyframes audioUnlockPulse {
+  0%, 100% {
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.4);
+    border-color: rgba(212, 175, 55, 0.8);
+  }
+  50% {
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 220, 100, 0.75);
+    border-color: #ffd700;
+  }
+}
+.audio-unlock-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f7e7c4;
+  font-size: 11pt;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.audio-unlock-icon {
+  font-size: 15pt;
+  line-height: 1;
+}
+.audio-unlock-btn {
+  background: linear-gradient(180deg, #d4af37 0%, #9a7b2c 100%);
+  color: #150a04;
+  border: 1px solid #ffe599;
+  border-radius: 16px;
+  padding: 4px 14px;
+  font-size: 10.5pt;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s, background 0.2s;
+}
+.audio-unlock-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(180deg, #ffdf7a 0%, #b89539 100%);
+}
+
+.audio-eco-btn {
+  font-size: 11pt;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.audio-eco-btn.active {
+  border-color: #2ecc71 !important;
+  color: #2ecc71 !important;
+  background: rgba(46, 204, 113, 0.15) !important;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.35);
+}
+.audio-eco-btn.inactive {
+  border-color: var(--border-gold) !important;
+  color: #f0db99 !important;
+  background: rgba(40, 25, 15, 0.8) !important;
+}
+
+
+/* ==========================================================================
+   スマートフォン操作用 画面レイアウト包括最適化（幅768px以下限定）
+   ※ PC環境（幅769px以上）のレイアウト・表示・グリッドには一切影響しない
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. ヘッダー・ノッチ・セーフエリア */
+  #headerAudioEcoBtn {
+    display: none !important; /* PC用ヘッダーボタンは隠し、クイックアクションの葉っぱアイコンに集約 */
+  }
+
+  .header-mobile-quick-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  #headerAudioEcoBtnMobile.active {
+    background: linear-gradient(180deg, #1e6338 0%, #11361f 100%) !important;
+    border-color: #2ecc71 !important;
+    color: #2ecc71 !important;
+    box-shadow: 0 0 8px rgba(46, 204, 113, 0.4) !important;
+  }
+
+  /* 2. 出陣侵攻モーダル (#deployModal) のスマホ最適化 */
+  #deployModal .modal-card {
+    padding: 14px !important;
+    max-height: calc(96dvh / var(--ui-zoom, 1)) !important;
+  }
+  #deployModal select#deployDstSelect {
+    width: 100% !important;
+    min-height: 40px !important;
+    margin-top: 5px !important;
+    box-sizing: border-box !important;
+  }
+  #deployModal #formationOptionGroup {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+  #deployModal .diff-option-btn {
+    min-height: 42px !important;
+    font-size: 10.5pt !important;
+  }
+  #deployModal .modal-footer-btns {
+    display: flex !important;
+    gap: 8px !important;
+    margin-top: 14px !important;
+  }
+  #deployModal .modal-footer-btns button {
+    flex: 1 1 50% !important;
+    min-height: 44px !important;
+  }
+
+  /* 3. 野戦決戦モーダル (#battleModal) のスマホ最適化 */
+  #battleModal .modal-card {
+    padding: 12px !important;
+    max-height: calc(96dvh / var(--ui-zoom, 1)) !important;
+  }
+  #battleModal .battle-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #battleModal .battle-army-card {
+    padding: 8px 10px !important;
+  }
+  #battleModal .battle-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+  #battleModal .battle-actions > button:last-child {
+    grid-column: 1 / -1 !important;
+  }
+  #battleModal .battle-btn {
+    min-height: 48px !important;
+    padding: 6px 4px !important;
+  }
+  #battleModal .battle-log {
+    max-height: 110px !important;
+    font-size: 10.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 4. 攻城戦包囲モーダル (#siegeModal) のスマホ最適化 */
+  #siegeModal .modal-card {
+    padding: 12px !important;
+    max-height: calc(96dvh / var(--ui-zoom, 1)) !important;
+  }
+  #siegeModal .siege-stage > div[style*="grid-template-columns: 1fr 1fr 1fr"],
+  #siegeModal .siege-stage > div[style*="repeat(3"] {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  #siegeModal .siege-actions,
+  #siegeModal .battle-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+  #siegeModal .siege-actions > button:last-child,
+  #siegeModal .battle-actions > button:last-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* 5. 響宴録モーダル (#musicJukeboxModal) のスマホ全画面最適化 */
+  .jb-title-pc, .jb-txt-pc, .jb-close-pc, .jb-play-badge-pc, .jb-play-text-pc { display: none !important; }
+  .jb-title-sp, .jb-txt-sp, .jb-close-sp, .jb-play-badge-sp { display: inline !important; }
+
+  #musicJukeboxModal .modal-card {
+    width: calc(100vw / var(--ui-zoom, 1)) !important;
+    max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+    height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+    border-radius: 0 !important;
+  }
+  #musicJukeboxModal .modal-title {
+    padding-bottom: 6px !important;
+  }
+  #musicJukeboxModal .modal-title .jb-title-sp {
+    font-size: 12.5pt !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  /* プレイヤーカード（上部） */
+  #musicJukeboxModal .jukebox-player-card {
+    padding: 10px 10px !important;
+    gap: 8px !important;
+  }
+  #musicJukeboxModal .jukebox-player-card > div:first-child {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #musicJukeboxModal .jukebox-player-card > div:first-child > div:last-child {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+  #musicJukeboxModal #jbTrackTitle {
+    font-size: 13.5pt !important;
+    line-height: 1.25 !important;
+  }
+  #musicJukeboxModal #jbTrackGenre {
+    font-size: 9.5pt !important;
+    color: #e5dac9 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.35 !important;
+  }
+  #musicJukeboxModal #jbTrackDesc {
+    font-size: 9pt !important;
+    line-height: 1.45 !important;
+    padding: 6px 8px !important;
+  }
+
+  /* 操作ボタン（前・再生・次） */
+  #musicJukeboxModal .jb-btn {
+    min-height: 36px !important;
+    font-size: 10pt !important;
+    padding: 4px 10px !important;
+    gap: 3px !important;
+  }
+
+  /* 音量スライダーの丸ツマミ（thumb）サイズ適正化 */
+  #musicJukeboxModal input[type="range"] {
+    height: 26px !important;
+    min-height: 26px !important;
+    width: 68px !important;
+  }
+  #musicJukeboxModal input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px !important;
+  }
+  #musicJukeboxModal input[type="range"]::-webkit-slider-thumb {
+    width: 18px !important;
+    height: 18px !important;
+    margin-top: -7px !important;
+    border-radius: 50% !important;
+    background: #ffd700 !important;
+    border: 1.5px solid #5d4037 !important;
+  }
+  #musicJukeboxModal input[type="range"]::-moz-range-thumb {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 50% !important;
+    background: #ffd700 !important;
+    border: 1.5px solid #5d4037 !important;
+  }
+
+  /* コントロールバー：効果音チェックボックスを下に改行 */
+  #musicJukeboxModal .jb-vol-controls-bar {
+    gap: 8px !important;
+    padding-top: 6px !important;
+  }
+  #musicJukeboxModal .jb-vol-sliders-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px 12px !important;
+    width: 100% !important;
+  }
+  #musicJukeboxModal .jb-vol-label {
+    font-size: 10pt !important;
+    gap: 4px !important;
+  }
+  /* 効果音のオンオフチェックボックスは下に改行されて表示 */
+  #musicJukeboxModal .jb-se-check-label {
+    flex-basis: 100% !important;
+    width: 100% !important;
+    font-size: 10pt !important;
+    margin-top: 2px !important;
+  }
+  #musicJukeboxModal .jb-vol-options-row {
+    width: 100% !important;
+    font-size: 10pt !important;
+  }
+
+  /* 楽曲選曲リスト：レイアウト改善・副題説明文の見切れ防止 */
+  #musicJukeboxModal #jbTrackListContainer {
+    max-height: calc(38dvh / var(--ui-zoom, 1)) !important;
+    gap: 8px !important;
+  }
+  #musicJukeboxModal .jb-category-group {
+    padding: 6px 8px !important;
+  }
+  #musicJukeboxModal .jb-category-title {
+    font-size: 10pt !important;
+    margin-bottom: 4px !important;
+  }
+  #musicJukeboxModal .jb-track-grid {
+    grid-template-columns: 1fr !important;
+    gap: 5px !important;
+  }
+  #musicJukeboxModal .jb-track-card {
+    padding: 6px 8px !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  #musicJukeboxModal .jb-track-card-name {
+    font-size: 10.5pt !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  #musicJukeboxModal .jb-track-card-genre {
+    font-size: 9pt !important;
+    color: #ded6c8 !important;
+    white-space: normal !important; /* 副題・説明文の見切れを完全根絶 */
+    word-break: break-word !important;
+    line-height: 1.35 !important;
+    margin-top: 2px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  #musicJukeboxModal .jb-track-play-badge {
+    flex: 0 0 auto !important;
+    font-size: 11pt !important;
+    padding: 3px 6px !important;
+    border-radius: 4px !important;
+    background: rgba(212,175,55,0.15) !important;
+    border: 1px solid rgba(212,175,55,0.3) !important;
+  }
+
+  /* 効果音 (SE) 試聴ボード：文字のはみ出し見切れ防止・折り返し */
+  #musicJukeboxModal .jb-se-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #musicJukeboxModal .jb-se-btn {
+    min-height: 42px !important;
+    height: auto !important;
+    font-size: 8.5pt !important;
+    padding: 4px 4px !important;
+    white-space: normal !important; /* はみ出し・見切れ根絶！折り返し適用 */
+    word-break: break-word !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  /* フッター：右下の閉じるボタンは「閉じる」文字を削除し×印に */
+  #musicJukeboxModal .jb-modal-footer {
+    padding-top: 6px !important;
+    margin-top: 4px !important;
+    gap: 8px !important;
+  }
+  #musicJukeboxModal .jb-footer-note {
+    font-size: 8pt !important;
+    line-height: 1.3 !important;
+    flex: 1 1 auto !important;
+  }
+  #musicJukeboxModal .jb-close-btn {
+    flex: 0 0 auto !important;
+    min-width: 44px !important;
+    height: 38px !important;
+    padding: 0 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #musicJukeboxModal .jb-close-sp {
+    font-size: 15pt !important;
+    font-weight: bold !important;
+    line-height: 1 !important;
+  }
+
+  /* 6. 歴史大イベントモーダル (#historicalEventModal, #historyEventModal) のスマホ最適化 */
+  #historicalEventModal .modal-card,
+  #historyEventModal .modal-card {
+    width: calc(95vw / var(--ui-zoom, 1)) !important;
+    max-width: calc(95vw / var(--ui-zoom, 1)) !important;
+    max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+    padding: 12px !important;
+  }
+  #historyEventModal .history-choices-container {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    max-height: calc(52dvh / var(--ui-zoom, 1)) !important;
+    overflow-y: auto !important;
+  }
+  #historyEventModal .history-choice-card {
+    padding: 10px !important;
+  }
+  #historyEventModal .history-choice-card button {
+    min-height: 44px !important;
+    font-size: 11pt !important;
+  }
+
+  /* 7. 途中参戦大名選択モーダル (#spectatorDaimyoModal) のスマホ最適化 */
+  #spectatorDaimyoModal .modal-card {
+    width: calc(96vw / var(--ui-zoom, 1)) !important;
+    max-width: calc(96vw / var(--ui-zoom, 1)) !important;
+    max-height: calc(94dvh / var(--ui-zoom, 1)) !important;
+    padding: 12px !important;
+  }
+  #spectatorDaimyoModal #spectatorDaimyoGrid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+    max-height: calc(60dvh / var(--ui-zoom, 1)) !important;
+  }
+  #spectatorDaimyoModal .spectator-daimyo-card {
+    padding: 6px 8px !important;
+    min-height: 54px !important;
+  }
+
+  /* 8. 領国軍情 & 軍令発令所 タッチフィードバック強化 */
+  .cmd-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cmd-btn:active:not(:disabled) {
+    transform: scale(0.97) !important;
+    background: linear-gradient(180deg, #503525 0%, #291a12 100%) !important;
+  }
+  .btn-view-prov-officers:active,
+  .btn-castle-lore:active,
+  .map-ctrl-btn:active,
+  .map-heat-btn:active {
+    transform: scale(0.92) !important;
+  }
+}
+
+
+/* ==========================================================================
+   勢力一覧 同盟国ポップオーバー & モバイルバッジ
+   ========================================================================== */
+.btn-open-faction-allies {
+  transition: all 0.15s ease-in-out;
+}
+.btn-open-faction-allies:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+.btn-allies-more-pill:hover {
+  background: rgba(46, 204, 113, 0.4) !important;
+}
+@media (max-width: 768px) {
+  .fac-mobile-allies-badge {
+    display: inline-block !important;
+  }
+}
+/* 反覇道包囲網：PC画面では見出し行に「包囲網」3文字ボックスで表示し1行節約（スマホは従来バナーのまま） */
+.coalition-header-badge { display: none; }
+@media (min-width: 769px) {
+  #coalitionBanner { display: none !important; }
+  .coalition-header-badge {
+    align-items: center; padding: 1px 5px; font-size: 16px; font-weight: bold; line-height: 1.3;
+    color: #fff; background: linear-gradient(90deg, #7b1113, #b82424); border: 1px solid #ff7777;
+    border-radius: 4px; box-shadow: 0 0 8px rgba(231, 76, 60, 0.6); white-space: nowrap; flex-shrink: 0; cursor: help;
+  }
+}
+@media (max-width: 768px) { .coalition-header-badge { display: none !important; } }
+/* 包囲網ボックス表示中のみ、PCヘッダーを少し詰めてボタン文字の折り返しを防ぐ */
+@media (min-width: 769px) {
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) .title-group { gap: 5px !important; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) h1 { letter-spacing: 0; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) .header-controls { gap: 3px; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) .header-btn { padding-left: 5px; padding-right: 5px; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) .sound-btn { padding-left: 5px; padding-right: 5px; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) .volume-slider { width: 50px; }
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) #seasonDisplay,
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) #weatherDisplay,
+  header:has(#coalitionHeaderBadge[style*="inline-flex"]) #diffBadgeDisplay { padding-left: 4px !important; padding-right: 4px !important; min-width: 0 !important; }
+}
+
+
+/* ==== スマホ：勢力ステータス（城ボタンで開く）を圧縮表示（PC表示は変更なし） ==== */
+.lbl-sp { display: none; }
+@media (max-width: 768px) {
+  .lbl-sp { display: inline !important; }
+  .clan-bar.is-open .lbl-pc,
+  .prov-panel .lbl-pc,
+  .cmd-panel .lbl-pc { display: none !important; }
+  /* 2026-11-09: スマホ国軍情では領主名右の能力値（武・内・謀）を省略 */
+  .prov-panel .prov-owner-ab { display: none !important; }
+
+  /* 覇道進捗〜総動員兵力の6ボックス：各ボックスを1行（ラベルの右に数値） */
+  .clan-bar.is-open .stat-card:not(:first-child) {
+    flex-direction: row !important;
+    min-height: 26px !important;
+    padding: 2px 4px !important;
+    gap: 4px !important;
+  }
+  .clan-bar.is-open .stat-card:not(:first-child) .label {
+    font-size: 9pt !important;
+    letter-spacing: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .clan-bar.is-open .stat-card:not(:first-child) .value {
+    font-size: 10.5pt !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* 大名カード：家紋・家名・当主氏名・能力値を1行に */
+  .clan-bar.is-open .stat-card:first-child { gap: 6px !important; min-height: 32px !important; }
+  .clan-bar.is-open #headerKamonSvg { width: 28px !important; height: 28px !important; }
+  .clan-bar.is-open .id-col {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .clan-bar.is-open .id-row { display: contents !important; }
+  .clan-bar.is-open #statClan {
+    order: 1; flex: 0 1 auto; min-width: 0; font-size: 11pt !important;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .clan-bar.is-open #statDaimyo {
+    order: 2; flex: 0 1 auto; min-width: 0; font-size: 11pt !important;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .clan-bar.is-open #statAbilities {
+    order: 3; flex: 0 0 auto; margin-left: auto; font-size: 10.5pt !important; white-space: nowrap;
+  }
+}
+/* === 2026-11-01 fix: スマホ軍令発令所 右列ボタン(内政/調略/兵力移動)の右端見切れ対策 === */
+@media (max-width: 768px) {
+  .cmd-panel { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; overflow-x: hidden !important; }
+  .cmd-panel > .commands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  .cmd-panel .cmd-btn { min-width: 0 !important; width: 100% !important; max-width: 100% !important; overflow: hidden !important; padding: 4px 5px !important; }
+  .cmd-panel .cmd-btn-main { min-width: 0 !important; gap: 3px !important; }
+  .cmd-panel .cmd-title { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; font-size: 9.5pt !important; }
+  .cmd-panel .cmd-cost { flex: 0 1 auto !important; min-width: 0 !important; max-width: 52% !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 8pt !important; padding: 1px 3px !important; }
+}
+/* スマホ委任プルダウン: 閉じた状態はアイコンのみ、開いたリストは全文字 */
+@media (max-width: 768px) {
+  .mobile-govern-policy-wrap {
+    position: relative !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 22px !important;
+    justify-content: center !important;
+    background: #1c130d !important;
+    border: 1px solid #775533 !important;
+    border-radius: 3px !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-govern-icon {
+    font-size: 12pt !important;
+    line-height: 1 !important;
+    pointer-events: none !important;
+  }
+  .mobile-govern-policy-wrap .mobile-govern-select {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  .mobile-govern-policy-wrap .mobile-govern-select option {
+    color: #ffd700;
+    background: #1c130d;
+  }
+}
+
+/* 世継ぎ選択：スマホで家督継承ボタンが見切れないように (heirfix) */
+@media (max-width: 768px), (max-height: 700px) {
+  .swal2-container:has(.heir-selection-popup) {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(16px, calc(env(safe-area-inset-bottom) + 12px)) 8px !important;
+    align-items: center !important;
+    overflow-y: auto !important;
+  }
+  .heir-selection-popup {
+    width: calc(calc(100vw / var(--ui-zoom, 1)) - 16px) !important;
+    max-height: calc(calc(100dvh / var(--ui-zoom, 1)) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom)) 12px !important;
+    box-sizing: border-box !important;
+    margin: auto !important;
+  }
+  .heir-selection-popup .swal2-html-container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .heir-selection-popup .swal2-actions {
+    flex: 0 0 auto !important;
+    margin: 8px auto 0 auto !important;
+    padding-bottom: 4px !important;
+    width: 100% !important;
+  }
+  .heir-selection-popup .swal2-confirm {
+    max-width: 100% !important;
+    min-height: 46px !important;
+    white-space: normal !important;
+    line-height: 1.4 !important;
+    padding: 10px 16px 12px !important;
+    font-size: 10.5pt !important;
+  }
+}
+
+/* ── 地図の背景：日本史勢力図（index.html）と同じ背景に統一（2026-11-07） ── */
+.map-wrapper {
+  background: #070a0d url('../assets/images/map_ocean_bg.jpg') center center / cover no-repeat;
+}
+.map-wrapper > .sengoku-svg-map {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.map-wrapper > .map-controls-group,
+.map-wrapper > .map-heat-panel { z-index: 10; }
+
+/* ==========================================================================
+   歴史明朝体 × 等幅ゴシック数値タイポグラフィ統一 ＆ 統合スライドドロワーUI
+   ========================================================================== */
+body {
+  font-family: var(--font-mincho);
+}
+
+/* 歴史の風格を出す部分（見出し・大名名・年号・勅許や合戦の演出）：力強い明朝体＋広めの字間 */
+header h1,
+.panel-title,
+.modal-title,
+#statClan,
+#statDaimyo,
+#seasonDisplay,
+.scen-title,
+.daimyo-card .name,
+.daimyo-card .clan-title,
+.fighter-name,
+#siegeCastleName,
+.event-banner-title,
+.imperial-title,
+.victory-title {
+  font-family: var(--font-mincho) !important;
+  letter-spacing: 0.06em;
+}
+
+/* データ・操作部分（兵力・石高・金・米・AP・オート進行秒数・合戦数値）：視認性の高いゴシック体＋Tabular Figures */
+.stat-card .value,
+.stat-card .sub-value,
+#statProbability,
+#statProvinces,
+#statAp,
+#statGold,
+#statRice,
+#statTroops,
+#statAbilities,
+#autoPlaySpeedVal,
+.autoplay-speed-row,
+.cmd-cost,
+.cmd-sub-desc,
+.prov-stat-val,
+.prov-detail-grid .val,
+.province-detail b,
+.province-detail strong.num,
+#battleLog,
+#siegePlayerTroopsBadge,
+#siegePlayerTroopsText,
+#siegeWallText,
+#siegeEnemyTroopsText,
+#siegeMoraleText,
+.fighter-troops,
+.fighter-morale,
+#deployMaxTroops,
+#deployTroopCount,
+.govern-prov-table td,
+.prov-officers-table td {
+  font-family: var(--font-data) !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.01em;
+}
+
+/* 地図操作ボタン群：＋ / − / ⟲ の右隣に 🏠（自国本拠拡大）を横並び配置 */
+.map-controls-group {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 5px;
+}
+.map-ctrl-btn.map-home-btn {
+  font-size: 12.5pt;
+}
+
+/* ドロワー共通パーツ */
+.drawer-sheet-grabber {
+  display: none;
+}
+.btn-close-prov-drawer {
+  background: rgba(35, 24, 16, 0.9);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-bright);
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-size: 11pt;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  transition: background 0.18s, color 0.18s;
+}
+.btn-close-prov-drawer:hover {
+  background: var(--gold);
+  color: #120c08;
+}
+.drawer-castle-lore {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(18, 13, 9, 0.78);
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  color: #efe4d2;
+}
+.drawer-castle-gimmick {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(212, 175, 55, 0.35);
+  color: #ffd700;
+  font-size: 10pt;
+}
+
+/* PC画面：未選択時は右ドロワーを隠し地図を全面表示、領国クリックで右端からスライドイン */
+@media (min-width: 769px) {
+  .main-layout {
+    position: relative;
+    display: block !important;
+  }
+  .main-layout > .map-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+  .main-layout > .side-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 416px;
+    max-width: calc(44vw / var(--ui-zoom, 1));
+    z-index: 25;
+    background: rgba(16, 11, 8, 0.96);
+    border-left: 2px solid var(--border-gold);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.78);
+    padding: 6px;
+    transform: translateX(104%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .main-layout.drawer-open > .side-panel,
+  .main-layout > .side-panel.is-open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* 季節進行＆オート進行ドックは未選択時も地図右下に常時表示し、ドロワー展開時は左へスライド */
+  .main-layout > .bottom-action-dock {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    width: 340px;
+    z-index: 26;
+    background: rgba(20, 14, 10, 0.94);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    padding: 6px 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .main-layout.drawer-open > .bottom-action-dock {
+    right: 430px;
+  }
+}
+
+/* スマートフォン画面：領国・城郭軍情パネルを地図直下に常時表示（ボトムシート方式の廃止） */
+@media (max-width: 768px) {
+  .drawer-sheet-grabber,
+  .btn-close-prov-drawer {
+    display: none !important;
+  }
+  .main-layout > .side-panel {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    max-height: none !important;
+    height: auto !important;
+    z-index: 10 !important;
+    background: linear-gradient(180deg, rgba(26, 18, 12, 0.98), rgba(14, 10, 7, 0.99)) !important;
+    border: 1px solid var(--border-gold) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75) !important;
+    padding: 6px 8px 12px !important;
+    margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: none !important;
+    overflow-y: visible !important;
+  }
+  .main-layout.drawer-open > .side-panel,
+  .main-layout > .side-panel.is-open {
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
+html.sl-phone .drawer-sheet-grabber,
+html.sl-phone .btn-close-prov-drawer {
+  display: none !important;
+}
+html.sl-phone .main-layout > .side-panel {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-height: none !important;
+  height: auto !important;
+  z-index: 10 !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* === 2026-11-09 スマホ画面の表示簡略化 === */
+.pict-pc { display: inline; }
+@media (max-width: 768px) {
+  /* 大名情報：家名・当主名の右の能力値（武・内・知）を省略 */
+  #statAbilities, .clan-bar.is-open #statAbilities { display: none !important; }
+  /* 進捗〜兵の6ボックス：ピクトグラムを削除 */
+  .clan-bar .stat-card .label > i[data-lucide],
+  .clan-bar .stat-card .label > svg { display: none !important; }
+  /* 軍令発令所：6コマンドのピクトグラムを削除し、右側の説明は見切れないように表示 */
+  .cmd-panel .cmd-icon { display: none !important; }
+  .cmd-panel .cmd-cost { max-width: none !important; flex: 0 0 auto !important; text-overflow: clip !important; }
+  /* 勢力一覧・同盟諸国録：盟友の前のピクトグラム、同盟相手の当主名を省略 */
+  .pict-pc, .ally-ruler-pc { display: none !important; }
+  /* 名鑑のタブ（武将／大名） */
+  .mk-tab .lbl-pc { display: none !important; }
+  /* 地図ボタン：⟲ の右に 🏠 を表示し、表示切替4ボタンはその右へ */
+  .map-ctrl-btn.map-home-btn { display: flex !important; }
+  .map-heat-panel { left: calc(32px * 4 + 4px * 3 + 6px + 8px) !important; }
+}

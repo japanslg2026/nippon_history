@@ -1,0 +1,298 @@
+/* Extracted from index.html inline patches (after pcClearHighlightAutoHide.css) */
+
+/* id="spCompactSelectionDetails" */
+/* スマホ: 選択した領国の要約を1行にし、詳細は必要な時だけ開く。 */
+.officer-list-title-sp { display: none; }
+@media (max-width: 1100px) {
+  /* 年代選択・スライダーの直後から大名概要を始め、間の余白をなくす。 */
+  .workspace {
+    align-content: start !important;
+    grid-auto-rows: max-content !important;
+  }
+  .right-sidebar {
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+  /* シナリオ説明も、下の3つの詳細ボックスと同じカード寸法・装飾にそろえる。 */
+  #mapScenBox,
+  #mapScenBox:not(.is-expanded) {
+    width: calc(100% - 4px) !important;
+    max-width: calc(100% - 4px) !important;
+    margin: 0 2px !important;
+    padding: 6px 8px !important;
+    background: rgba(32, 22, 14, 0.92) !important;
+    border: 1px solid var(--border-gold) !important;
+    border-left: 1px solid var(--border-gold) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+  }
+  .right-sidebar #mapDaimyoBox {
+    margin-top: 0 !important;
+    padding: 6px 8px !important;
+    background: rgba(32, 22, 14, 0.92) !important;
+    border: 1px solid var(--border-gold) !important;
+    border-radius: 8px !important;
+  }
+
+  #mapDaimyoBox .daimyo-top-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #mapDaimyoBox .daimyo-identity-group {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+  #mapDaimyoBox .daimyo-family-name,
+  #mapDaimyoBox .daimyo-leader {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #mapDaimyoBox .daimyo-more-btn {
+    margin-left: auto !important;
+  }
+  /* 支配国数・石高・兵力は下矢印を押した時だけ、当主名の下に展開する。 */
+  #mapDaimyoBox .daimyo-metrics-group {
+    display: none !important;
+    order: 2 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+  }
+  #mapDaimyoBox.is-expanded .daimyo-metrics-group {
+    display: flex !important;
+  }
+  /* 展開時は、国力の要約と大名家の説明を視覚的に区切る。 */
+  #mapDaimyoBox.is-expanded .daimyo-extra {
+    margin-top: 8px !important;
+    line-height: 1.5 !important;
+  }
+  #castleDetailContent .castle-governor { display: none !important; }
+
+  #officersSection .officer-list-title-pc,
+  #provOfficerCountBadge { display: none !important; }
+  #officersSection .officer-list-title-sp {
+    display: inline !important;
+    white-space: nowrap;
+  }
+}
+
+/* スマホ：地図背景ボックスを画面の横幅いっぱいの正方形にし、国選択時は現在の4:3の上下幅を保つ（2026-11-15）。 */
+@media (max-width: 768px) {
+  .map-stage { flex: 0 0 auto !important; }
+  .map-viewport-wrap {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  body.atlas-drawer-open .map-viewport-wrap {
+    aspect-ratio: 4 / 3 !important;
+  }
+}
+
+/* id="spBoxNoBorderTapExpand" */
+/* スマホ：シナリオ説明・大名説明・城と国の説明・この国の武将一覧のボックスは枠線なし（2026-11-14） */
+@media (max-width: 768px) {
+  html body #mapScenBox,
+  html body #mapScenBox:not(.is-expanded),
+  html body #mapScenBox.is-expanded,
+  html body #mapDaimyoBox,
+  html body #mapDaimyoBox:not(.is-expanded),
+  html body #mapDaimyoBox.is-expanded,
+  html body #castleSection,
+  html body #castleSection:not(.is-expanded),
+  html body #castleSection.is-expanded,
+  html body #officersSection,
+  html body #officersSection:not(.is-expanded),
+  html body #officersSection.is-expanded {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* id="spDaimyoCastleMerge" */
+/* スマホ：大名説明と国・城の説明を1つのボックスに統合（省略表示はそのまま、展開は一括）（2026-11-14） */
+@media (max-width: 768px) {
+  html body #mapDaimyoBox, html body #mapDaimyoBox.is-expanded, html body #mapDaimyoBox:not(.is-expanded) {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    padding-bottom: 2px !important;
+  }
+  html body #castleSection, html body #castleSection.is-expanded, html body #castleSection:not(.is-expanded) {
+    margin-top: -8px !important; /* 縦並びの間隔(8px)を詰めて1つのボックスに見せる */
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+    padding-top: 2px !important;
+  }
+  /* 展開時は、家の説明と城の説明の間を少しあけ、区切り線を入れる */
+  html body #mapDaimyoBox.is-expanded .daimyo-extra {
+    margin-bottom: 6px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.45) !important;
+  }
+  /* 展開時は、城の名前の行と城の説明の間を詰める */
+  html body #castleSection #castleExpandedContent.is-expanded { margin-top: 2px !important; }
+  html body #castleSection #castleExpandedContent.is-expanded #castleLoreBox { margin-top: 0 !important; }
+  /* 展開時の支配国数・総石高・兵力は、3つまとめて1つのボックスに表示 */
+  html body #mapDaimyoBox.is-expanded .daimyo-metrics-group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    border: none !important; /* 枠線なし */
+    border-radius: 4px !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+    padding: 3px 0 !important;
+  }
+  html body #mapDaimyoBox.is-expanded .daimyo-metrics-group .metric-chip {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+  }
+  html body #mapDaimyoBox.is-expanded .daimyo-metrics-group .metric-chip + .metric-chip {
+    border-left: 1px solid rgba(212, 175, 55, 0.35) !important; /* 項目の間は細い仕切り */
+  }
+  /* 国名の後ろの「／ 居城：」は省略（国名のすぐ後に城名） */
+  html body #castleSection .castle-title-wrap > .castle-prov-name + span:not(.castle-name-sub) { display: none !important; }
+  html body #castleSection .castle-title-wrap > .castle-name-sub { margin-left: 6px !important; }
+  /* 展開時の石高・駐留兵力は、城の名前の次の行（城の説明より上）に表示 */
+  html body #castleSection #castleExpandedContent.is-expanded { display: flex !important; flex-direction: column !important; }
+  html body #castleSection #castleExpandedContent.is-expanded > .stat-pills-in-exp { order: -1 !important; margin: 0 0 6px 0 !important; }
+  /* 展開時の石高・駐留兵力は1つの帯にまとめ、枠線なし（大名側の帯とそろえる） */
+  html body #castleSection #castleExpandedContent.is-expanded > .stat-pills-in-exp {
+    gap: 0 !important;
+    border: none !important;
+    border-radius: 4px !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+    padding: 3px 0 !important;
+  }
+  html body #castleSection #castleExpandedContent.is-expanded > .stat-pills-in-exp > .stat-pill {
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    padding: 0 10px !important;
+  }
+  html body #castleSection #castleExpandedContent.is-expanded > .stat-pills-in-exp > .stat-pill + .stat-pill {
+    border-left: 1px solid rgba(212, 175, 55, 0.35) !important; /* 項目の間は細い仕切り */
+  }
+  /* 大名家の名前の左の、国の色を表す小さな丸は省略 */
+  html body #mapDaimyoBox .daimyo-identity-group > span:has(+ .daimyo-family-name) { display: none !important; }
+  /* 展開ボタンは大名側の1つにまとめる */
+  html body #castleSection .btn-toggle-lore { display: none !important; }
+}
+
+/* id="spYearBelowNav" */
+/* スマホ：年号表示は、ゲームへ進むなどのピクトグラムの行の下に表示（2026-11-14） */
+@media (max-width: 768px) {
+  html body .top-header > .brand-box { order: 1 !important; }
+  html body .top-header > .top-nav { order: 2 !important; }
+  html body .top-header > .header-scenario-indicator { order: 3 !important; border: none !important; box-shadow: none !important; outline: none !important; } /* 年号ボックスは枠線なし */
+}
+
+/* id="spMergedCollapsedGap" */
+/* スマホ：展開前の大名と国の説明は、大名の行と国の行の間を少しあける（2026-11-14） */
+@media (max-width: 768px) {
+  html body #mapDaimyoBox:not(.is-expanded) { padding-bottom: 6px !important; }
+}
+
+/* id="spOfficersInline" */
+/* スマホ：この国の武将一覧は、別のモーダルではなく同じ画面の下に展開（2026-11-14） */
+@media (max-width: 768px) {
+  html body #officersSection.is-expanded > #provOfficersList {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin-top: 6px !important;
+  }
+  html body #officersSection #btnSpProvOfficers[aria-expanded="true"]::before { transform: rotate(225deg) !important; }
+}
+
+/* id="spYearBelowScen" */
+/* スマホ：年号表示はシナリオ説明のボックスの下に表示（2026-11-14） */
+@media (max-width: 768px) {
+  html body #headerScenarioBadge.sp-moved {
+    border: none !important;
+    box-shadow: none !important;
+    margin-top: 4px !important;
+    margin-bottom: 6px !important; /* 下の区切り線との間を少しあける */
+    order: 99 !important; /* シナリオ説明の行より後ろ */
+    justify-content: flex-start !important; /* 左端寄せ */
+    padding-left: 10px !important; /* シナリオ名の文字の左端にそろえる */
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* id="spScenYearCompact" */
+/* スマホ：シナリオ名称と年号のボックスの上下幅を縮める（2026-11-15） */
+@media (max-width: 768px) {
+  html body .map-left-overlay-stack {
+    padding: 2px 6px 1px !important;
+    gap: 1px !important;
+  }
+  html body #mapScenBox,
+  html body #mapScenBox:not(.is-expanded) {
+    padding: 2px 8px !important;
+    line-height: 1.25 !important;
+  }
+  html body #mapScenBox.is-expanded {
+    padding: 4px 8px !important;
+  }
+  html body #mapScenBox.is-expanded .overlay-box-header {
+    row-gap: 1px !important;
+    column-gap: 6px !important;
+  }
+  html body #mapScenBox.is-expanded .overlay-box-title {
+    line-height: 1.2 !important;
+  }
+  html body #mapScenBox.is-expanded .overlay-box-sub {
+    margin-top: 0 !important;
+    line-height: 1.25 !important;
+  }
+  html body #mapScenBox:not(.is-expanded) .overlay-box-title {
+    line-height: 1.2 !important;
+  }
+  html body #mapScenBox .sp-more-btn {
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+  }
+  html body #mapScenBox .sp-more-btn::before {
+    width: 7px !important;
+    height: 7px !important;
+  }
+  html body #headerScenarioBadge.sp-moved {
+    margin-top: 1px !important;
+    margin-bottom: 2px !important;
+    padding: 1px 8px 1px 10px !important;
+    min-height: 0 !important;
+    line-height: 1.2 !important;
+  }
+  html body #headerScenarioBadge.sp-moved .header-scen-year {
+    font-size: 11pt !important;
+    line-height: 1.2 !important;
+  }
+  html body #headerScenarioBadge.sp-moved .header-scen-gengo {
+    font-size: 10.5pt !important;
+    padding: 0 6px !important;
+    line-height: 1.2 !important;
+  }
+}

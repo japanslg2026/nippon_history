@@ -1,0 +1,1682 @@
+@import url('https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@800&display=swap');
+/* 初期選択画面 フルウィンドウレイアウト (StartScreenLayout.js) */
+body.sl-start-open { overflow: hidden !important; }
+#gameOverview { margin: 6px 10px; color: #e3d5bc; font-size: 14px; line-height: 1.5; }
+#startModal.sl-active { padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; background: #0f0d0b !important; overflow: hidden !important; }
+#startModal.sl-active > .modal-card {
+  width: calc(100vw / var(--ui-zoom, 1)) !important; height: calc(100vh / var(--ui-zoom, 1)) !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 0 14px 14px !important; box-sizing: border-box; overflow: hidden !important;
+  display: flex; flex-direction: column; position: relative;
+  background: radial-gradient(ellipse at 30% 0%, #1f1a14 0%, #121010 60%) !important;
+  --sl-line: rgba(212, 175, 55, 0.22); --sl-line-strong: rgba(232, 196, 90, 0.55); --sl-text: #ece3cf; --sl-mute: #a59a86; --sl-gold: #e7c565;
+}
+#startModal.sl-active .sl-hidden-legacy { display: none !important; }
+#startModal.sl-active .start-game-title {
+  flex: 0 0 auto; min-height: 56px !important; padding: 0 !important; margin: 0 !important;
+  justify-content: flex-start !important; font-size: 17pt !important; letter-spacing: .16em; color: var(--sl-gold) !important;
+}
+#startModal.sl-active .start-header-actions { top: 10px !important; right: 14px !important; left: auto !important; }
+#startModal.sl-active .start-header-actions button { border-width: 1px !important; border-radius: 8px !important; }
+.sl-root {
+  flex: 1 1 auto; min-height: 0; display: grid; gap: 10px;
+  grid-template-columns: minmax(220px, 15%) minmax(260px, 20%) 1fr;
+  grid-template-rows: minmax(0, 42fr) minmax(0, 58fr);
+  grid-template-areas: "scen daimyo desc" "scen daimyo map";
+}
+.sl-panel {
+  min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--sl-line); border-radius: 10px; background: rgba(22, 19, 16, 0.86);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset;
+}
+.sl-scen { grid-area: scen; } .sl-daimyo { grid-area: daimyo; } .sl-desc { grid-area: desc; } .sl-map { grid-area: map; }
+.sl-head {
+  flex: 0 0 auto; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px;
+  border-bottom: 1px solid var(--sl-line); color: var(--sl-gold); font-weight: bold; font-size: 11.5pt; letter-spacing: .08em;
+}
+.sl-head small { color: var(--sl-mute); font-weight: normal; letter-spacing: 0; font-size: 9.5pt; margin-left: auto; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.sl-body, #startModal.sl-active #scenarioEraTabs { scrollbar-width: thin; scrollbar-color: rgba(212,175,55,.35) transparent; }
+.sl-body::-webkit-scrollbar { width: 6px; } .sl-body::-webkit-scrollbar-thumb { background: rgba(212,175,55,.3); border-radius: 3px; }
+
+/* シナリオ一覧 */
+#startModal.sl-active #scenarioEraTabs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 10px; margin: 0 !important; border-bottom: 1px solid var(--sl-line); }
+#startModal.sl-active .era-tab-btn { font-size: 9pt !important; padding: 3px 4px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; border: 1px solid var(--sl-line) !important; border-radius: 999px !important; background: transparent !important; color: var(--sl-mute) !important; box-shadow: none !important; margin: 0 !important; }
+#startModal.sl-active .era-tab-btn.active { color: #1a140c !important; background: var(--sl-gold) !important; border-color: var(--sl-gold) !important; }
+#startModal.sl-active .scenario-selector-container { max-height: none !important; height: auto !important; overflow: visible !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+#startModal.sl-active .scenario-selector-group { display: flex !important; flex-direction: column; gap: 0 !important; grid-template-columns: none !important; padding: 4px 0 !important; }
+#startModal.sl-active .scenario-btn {
+  display: grid !important; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  width: 100% !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 6px 12px !important;
+  border: 0 !important; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; transform: none !important; color: var(--sl-text) !important; transition: background .15s, border-color .15s;
+}
+#startModal.sl-active .scenario-btn:hover { background: rgba(212,175,55,0.07) !important; }
+#startModal.sl-active .scenario-btn.selected { background: linear-gradient(90deg, rgba(212,175,55,0.2), rgba(212,175,55,0.04)) !important; border-left-color: var(--sl-gold) !important; }
+#startModal.sl-active .scenario-btn .scen-badge { grid-row: 1 / span 2; background: none !important; color: var(--sl-gold) !important; font-size: 9.5pt !important; padding: 0 !important; border: 0 !important; text-align: right; font-variant-numeric: tabular-nums; }
+#startModal.sl-active .scenario-btn .scen-title { font-size: 11pt !important; color: var(--sl-text) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#startModal.sl-active .scenario-btn .scen-sub { font-size: 9pt !important; color: var(--sl-mute) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 大名一覧 */
+#startModal.sl-active #selectedDaimyoBadge { margin: 8px 10px 0; padding: 5px 10px !important; font-size: 10pt !important; border: 1px solid var(--sl-line) !important; border-radius: 8px !important; background: rgba(0,0,0,0.25) !important; color: var(--sl-gold) !important; }
+#startModal.sl-active #daimyoGrid { display: flex !important; flex-direction: column; gap: 0 !important; max-height: none !important; overflow: visible !important; padding: 4px 0 !important; }
+#startModal.sl-active .daimyo-card {
+  margin: 0 !important; padding: 7px 12px !important; min-height: 0 !important; height: auto !important; width: auto !important;
+  border: 0 !important; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; transform: none !important; transition: background .15s;
+}
+#startModal.sl-active .daimyo-card:hover { background: rgba(212,175,55,0.07) !important; }
+#startModal.sl-active .daimyo-card.selected { background: linear-gradient(90deg, rgba(212,175,55,0.22), rgba(212,175,55,0.04)) !important; border-left-color: var(--sl-gold) !important; }
+#startModal.sl-active .daimyo-card .daimyo-name { font-size: 11.5pt !important; color: var(--sl-text) !important; }
+#startModal.sl-active .daimyo-card .daimyo-prov-badge { background: none !important; border: 1px solid var(--sl-line) !important; border-radius: 999px !important; color: var(--sl-gold) !important; font-size: 9pt !important; padding: 0 7px !important; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row { font-size: 9.5pt !important; color: var(--sl-mute) !important; margin-top: 2px; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row span:last-child { background: none !important; border-radius: 999px !important; font-size: 8.5pt !important; padding: 0 6px !important; }
+#startModal.sl-active .daimyo-card .daimyo-card-stats { background: none !important; font-size: 9.5pt !important; padding: 0 !important; margin-top: 2px; justify-content: flex-start !important; gap: 12px; }
+.sl-foot { flex: 0 0 auto; border-top: 1px solid var(--sl-line); padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+#startModal.sl-active .diff-selector-wrapper { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; display: block !important; }
+#startModal.sl-active .diff-selector-label { display: block; font-size: 9.5pt !important; color: var(--sl-mute) !important; margin-bottom: 4px; }
+#startModal.sl-active .diff-selector-group { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; }
+#startModal.sl-active .diff-option-btn { padding: 4px 0 !important; font-size: 9.5pt !important; border: 1px solid var(--sl-line) !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important; color: var(--sl-text) !important; }
+#startModal.sl-active .diff-option-btn .diff-btn-sub { display: none !important; }
+#startModal.sl-active .diff-option-btn.selected { border-color: var(--sl-gold) !important; background: rgba(212,175,55,0.18) !important; color: var(--sl-gold) !important; }
+.sl-start-btn { width: 100%; padding: 9px 0; font-size: 12pt; font-weight: bold; letter-spacing: .2em; color: #1a140c; background: linear-gradient(180deg, #f0d27a, #c9a240); border: 1px solid #f3dc92; border-radius: 8px; cursor: pointer; transition: filter .15s; font-family: inherit; }
+.sl-start-btn:hover { filter: brightness(1.1); }
+
+/* シナリオ解説 */
+#startModal.sl-active #scenarioDescBox { background: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 10px 16px !important; font-size: 11pt !important; line-height: 1.65 !important; color: var(--sl-text); }
+#startModal.sl-active #scenarioDescBox > div { font-size: 11pt !important; }
+#startModal.sl-active #scenarioDescBox > div:first-child { border-bottom: 1px solid var(--sl-line) !important; padding-bottom: 6px !important; margin-bottom: 8px !important; }
+#startModal.sl-active #scenarioDescBox > div:first-child strong { font-size: 13pt !important; }
+#startModal.sl-active #scenarioDescBox > div[style*="border-left"] { border-left: 2px solid var(--sl-line-strong) !important; background: rgba(255,255,255,0.03) !important; border-radius: 0 6px 6px 0 !important; padding: 6px 10px !important; }
+#startModal.sl-active rt, #startModal.sl-active rp { display: none !important; }
+
+/* 地図 */
+.sl-map-body { position: relative; overflow: hidden !important; display: flex; }
+.sl-svgmap { width: 100%; height: 100%; display: block; background: #070a0d url('../assets/images/map_ocean_bg.jpg') center center / cover no-repeat; }
+.sl-prov { stroke: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; fill-opacity: .92; paint-order: fill stroke; transition: fill-opacity .2s, filter .2s; }
+.sl-prov:hover { fill-opacity: 1; filter: brightness(1.22); }
+.sl-svgmap.has-sel .sl-prov { fill-opacity: .38; }
+.sl-svgmap.has-sel .sl-prov:hover { fill-opacity: .7; }
+.sl-svgmap.has-sel .sl-prov.sel { fill-opacity: 1; stroke: none; filter: brightness(1.15); }
+.sl-seams { pointer-events: none; }
+.sl-seams .sl-seam-line { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.sl-svgmap.has-sel .sl-seams .sl-seam-line.sel { filter: brightness(1.15); }
+.sl-borders { pointer-events: none; }
+.sl-borders .sl-border-line, .sl-borders .sl-coastline, .sl-borders .sl-coast-line { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.sl-map-info { display: inline-flex; align-items: center; gap: 6px; }
+.sl-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); }
+.sl-tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .12s; background: rgba(16,14,12,.94); border: 1px solid var(--sl-line-strong); border-radius: 6px; padding: 5px 9px; font-size: 10pt; color: var(--sl-text); display: flex; flex-direction: column; gap: 2px; white-space: nowrap; z-index: 5; }
+.sl-tip span { color: var(--sl-mute); display: flex; align-items: center; gap: 5px; }
+.sl-tip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+@media (max-width: 1500px) {
+  .sl-root { grid-template-columns: minmax(200px, 17%) minmax(230px, 21%) 1fr; }
+  #startModal.sl-active .scenario-btn { grid-template-columns: 56px 1fr; padding: 5px 10px !important; }
+  #startModal.sl-active #scenarioDescBox, #startModal.sl-active #scenarioDescBox > div { font-size: 10pt !important; }
+}
+
+.sl-diff { flex: 0 0 auto; padding: 8px 10px; border-bottom: 1px solid var(--sl-line); }
+#startModal.sl-active #scenarioEraTabs { flex: 0 0 auto !important; height: auto !important; overflow: visible !important; }
+#startModal.sl-active #scenarioEraTabs .era-tab-btn { height: auto !important; min-height: 24px; line-height: 1.4 !important; font-size: 9.5pt !important; width: 100% !important; }
+/* デスクトップ: 新レイアウト構築完了まで旧レイアウトを描画しない */
+html.sl-desktop:not(.sl-ready) #startModal > * { visibility: hidden !important; }
+
+/* ===== layout5: カード化・明るい文字 ===== */
+#startModal.sl-active { --sl-text: #f4ead6; --sl-mute: #cfc3a8; }
+#startModal.sl-active .sl-head, #startModal.sl-active .sl-head small { color: #e9dcbc !important; }
+#startModal.sl-active .scenario-selector-container, #startModal.sl-active #daimyoGrid { display: flex !important; flex-direction: column !important; gap: 5px !important; padding: 6px 8px !important; }
+#startModal.sl-active .scenario-btn, #startModal.sl-active .daimyo-card {
+  border: 1px solid rgba(212,175,55,0.22) !important; border-left-width: 1px !important; border-radius: 8px !important;
+  background: rgba(255,255,255,0.045) !important; margin: 0 !important; }
+#startModal.sl-active .scenario-btn { padding: 6px 10px !important; }
+#startModal.sl-active .daimyo-card { padding: 5px 10px !important; gap: 1px !important; min-height: 0 !important; height: auto !important; }
+#startModal.sl-active .daimyo-card > * { margin: 0 !important; }
+#startModal.sl-active .daimyo-card .daimyo-name, #startModal.sl-active .daimyo-card .daimyo-clan-row { border: 0 !important; border-bottom: 0 !important; padding: 0 !important; box-shadow: none !important; background: none !important; }
+#startModal.sl-active .daimyo-card .daimyo-name::after, #startModal.sl-active .daimyo-card .daimyo-name::before { display: none !important; }
+#startModal.sl-active .scenario-btn:hover, #startModal.sl-active .daimyo-card:hover { background: rgba(212,175,55,0.1) !important; border-color: rgba(212,175,55,0.45) !important; }
+#startModal.sl-active .scenario-btn.selected, #startModal.sl-active .daimyo-card.selected { background: rgba(212,175,55,0.2) !important; border-color: #e6c35c !important; box-shadow: 0 0 0 1px rgba(230,195,92,0.35) inset !important; }
+#startModal.sl-active .scenario-btn *, #startModal.sl-active .daimyo-card .daimyo-name-text, #startModal.sl-active .daimyo-card .daimyo-clan-name { color: #f4ead6 !important; }
+#startModal.sl-active .scenario-btn .scen-badge { color: #f0cf6a !important; }
+#startModal.sl-active .scenario-btn [class*="sub"], #startModal.sl-active .scenario-btn small { color: #d6cab0 !important; }
+#startModal.sl-active .daimyo-card .daimyo-card-stats span { filter: brightness(1.15); }
+#startModal.sl-active .daimyo-card .sl-troops { color: #ffd98a; }
+#startModal.sl-active #scenarioDescBox, #startModal.sl-active #scenarioDescBox div { color: #f1e7d2 !important; }
+#startModal.sl-active .era-tab-btn { color: #e3d7bb !important; }
+
+/* ===== layout6: 大名ボックス2行・文字12pt(16px)以上 ===== */
+#startModal.sl-active .sl-root { grid-template-columns: minmax(250px,16%) minmax(310px,22%) 1fr !important; }
+html body #startModal.sl-active.sl-active .sl-root *, html body #startModal.sl-active.sl-active .start-header-actions *,
+html body #startModal.sl-active #scenarioEraTabs .era-tab-btn, html body #startModal.sl-active #scenarioEraTabs *, html body #startModal.sl-active #daimyoGrid *, html body #startModal.sl-active #scenarioDescBox, html body #startModal.sl-active #scenarioDescBox *, html body #startModal.sl-active #selectedDaimyoBadge { font-size: 16px !important; }
+html body #startModal.sl-active.sl-active .sl-head > span { font-size: 17px !important; }
+html body #startModal.sl-active #scenarioDescBox > div:first-child, html body #startModal.sl-active #scenarioDescBox > div:first-child * { font-size: 18px !important; }
+html body #startModal.sl-active.sl-active .sl-start-btn { font-size: 18px !important; }
+#startModal.sl-active .daimyo-card { display: flex !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 8px !important; row-gap: 2px !important; padding: 5px 10px !important; }
+#startModal.sl-active .daimyo-card .daimyo-name { flex: 0 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important; gap: 6px !important; overflow: hidden; width: auto !important; }
+#startModal.sl-active .daimyo-card .daimyo-name-wrap { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 4px; }
+#startModal.sl-active .daimyo-card .daimyo-name-text, #startModal.sl-active .daimyo-card .daimyo-clan-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#startModal.sl-active .daimyo-card .daimyo-prov-badge { order: 3; flex-shrink: 0; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; overflow: hidden; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row > span:not(.daimyo-clan-name) { display: none !important; }
+#startModal.sl-active .daimyo-card .daimyo-clan-name { color: #d9cdb2 !important; }
+#startModal.sl-active .daimyo-card .daimyo-card-stats { flex: 1 0 100% !important; gap: 10px !important; white-space: nowrap; overflow: hidden; }
+#startModal.sl-active .diff-selector-group { grid-template-columns: repeat(4, 1fr) !important; }
+#startModal.sl-active .diff-option-btn { padding: 3px 0 !important; letter-spacing: -0.04em; }
+#startModal.sl-active #scenarioEraTabs .era-tab-btn { min-height: 28px; padding: 2px 4px !important; }
+#startModal.sl-active .start-header-actions button { padding: 4px 10px !important; }
+#startModal.sl-active .daimyo-card { justify-content: flex-start !important; text-align: left !important; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row { flex: 1 1 auto !important; max-width: none !important; width: auto !important; justify-content: flex-start !important; }
+#startModal.sl-active .daimyo-card .daimyo-card-stats { justify-content: flex-start !important; }
+#startModal.sl-active #daimyoGrid .daimyo-card { width: 100% !important; max-width: none !important; box-sizing: border-box !important; align-self: stretch !important; }
+#startModal.sl-active #daimyoGrid .daimyo-card { flex-direction: row !important; align-items: center !important; }
+
+/* ===== layout7 ===== */
+/* 時代タブ: UIManager が inline display:none で絞り込むので、それを優先させる */
+#startModal.sl-active .scenario-btn[style*="display: none"], #startModal.sl-active .scenario-btn[style*="display:none"] { display: none !important; }
+/* シナリオ・難易度の文字 16px 以上・明るめ */
+html body #startModal.sl-active .scenario-btn .scen-title, html body #startModal.sl-active .scenario-btn .scen-title * { font-size: 16px !important; color: #fbf6ea !important; font-weight: 600 !important; }
+html body #startModal.sl-active .scenario-btn .scen-badge, html body #startModal.sl-active .scenario-btn .scen-badge * { font-size: 16px !important; color: #ffd76a !important; }
+html body #startModal.sl-active .scenario-btn .scen-sub, html body #startModal.sl-active .scenario-btn .scen-sub *, html body #startModal.sl-active .scenario-btn small { font-size: 16px !important; color: #ddd6c6 !important; }
+html body #startModal.sl-active .scenario-btn { grid-template-columns: 70px 1fr !important; text-shadow: none !important; opacity: 1 !important; }
+html body #startModal.sl-active .diff-selector-wrapper, html body #startModal.sl-active .diff-selector-wrapper * { font-size: 16px !important; text-shadow: none !important; opacity: 1 !important; }
+html body #startModal.sl-active .diff-selector-label { color: #ece4d2 !important; }
+html body #startModal.sl-active .diff-option-btn { color: #f4eee0 !important; }
+html body #startModal.sl-active .diff-option-btn.selected { color: #ffd76a !important; }
+/* 地図ズーム */
+.sl-svgmap { cursor: grab; touch-action: none; } .sl-svgmap.sl-dragging, .sl-svgmap.sl-dragging .sl-prov { cursor: grabbing; }
+.sl-map-reset { position: absolute; right: 10px; top: 10px; z-index: 6; font: inherit; font-size: 16px; padding: 3px 12px; color: #f4ead6; background: rgba(16,14,12,.85); border: 1px solid rgba(212,175,55,.5); border-radius: 6px; cursor: pointer; }
+.sl-map-reset[hidden] { display: none; }
+
+/* batch8: 固有戦法・家伝・地図の明るさ */
+.sl-map-lore { padding: 6px 12px; font-size: 16px; line-height: 1.45; color: #ece4d2; border-bottom: 1px solid var(--sl-line); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 0 0 auto; }
+.sl-map-lore[hidden] { display: none; }
+.sl-map-lore b { color: #ffd76a; margin-right: 8px; font-weight: 600; }
+.sl-prov { fill-opacity: 1; }
+.sl-svgmap.has-sel .sl-prov { fill-opacity: .66; }
+.sl-svgmap.has-sel .sl-prov:hover { fill-opacity: .85; }
+html body #startModal.sl-active.sl-active .sl-start-btn { font-size: 20px !important; font-weight: 900 !important; padding: 12px 0 !important; letter-spacing: .25em; color: #1a0f00 !important; background: linear-gradient(180deg, #ffe08a 0%, #e0b040 55%, #b8862a 100%) !important; border: 1px solid #fff0b8 !important; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 4px 14px rgba(240,190,70,.45), inset 0 1px 0 rgba(255,255,255,.6); text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+html body #startModal.sl-active.sl-active .sl-start-btn:hover { filter: brightness(1.12); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 6px 20px rgba(255,205,90,.65), inset 0 1px 0 rgba(255,255,255,.6); }
+
+/* ===== resp: デスクトップ 大名列を詰める ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-columns: minmax(250px,16%) minmax(268px,17.5%) 1fr !important; }
+
+/* ===== resp: スマホ用レスポンシブ新レイアウト ===== */
+html.sl-phone #startModal.sl-active > .modal-card {
+  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+/* 上部ヘッダー：タイトルとアクションボタン */
+html.sl-phone #startModal.sl-active .start-game-title {
+  min-height: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  letter-spacing: .08em !important;
+  color: var(--sl-gold) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  padding-left: 4px !important;
+  max-width: calc(100% - 210px) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: left !important;
+  border-bottom: 0 !important;
+}
+
+html.sl-phone #startModal.sl-active .start-header-actions {
+  position: absolute !important;
+  top: 6px !important;
+  right: 8px !important;
+  display: flex !important;
+  gap: 4px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+html.sl-phone .start-header-actions .opening-btn-text { display: none !important; }
+html.sl-phone .start-header-actions button,
+html.sl-phone .start-header-actions a.load-record-top-btn {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(212,175,55,0.4) !important;
+  background: rgba(25, 18, 12, 0.9) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.6) !important;
+  cursor: pointer !important;
+  transition: transform .1s, background .15s !important;
+}
+html.sl-phone .start-header-actions button:active,
+html.sl-phone .start-header-actions a.load-record-top-btn:active {
+  transform: scale(0.94);
+  background: rgba(212,175,55,0.2) !important;
+}
+html.sl-phone .start-header-actions .opening-btn-icon {
+  font-size: 18px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+
+/* ステップタブ（3ステップ和風モダンナビ） */
+.sl-steps {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  background: rgba(18, 14, 10, 0.92);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+.sl-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #d6cab0;
+  font-size: 15px !important;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.sl-step i { font-style: normal; font-size: 17px; }
+.sl-step span { font-size: 15px !important; letter-spacing: 0.04em; }
+.sl-step.on {
+  background: linear-gradient(180deg, #f4dc86 0%, #d8b244 55%, #ab8222 100%) !important;
+  color: #140d04 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255,255,255,0.5) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+}
+
+/* 1カラム・ステップ切替 */
+html.sl-phone #startModal.sl-active .sl-root.sl-m {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  padding-bottom: 4px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.sl-root.sl-m > .sl-panel { display: none !important; }
+.sl-root.sl-m[data-step="1"] > .sl-scen,
+.sl-root.sl-m[data-step="2"] > .sl-daimyo {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+.sl-root.sl-m[data-step="3"] > .sl-desc {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  max-height: 38% !important;
+  min-height: 100px !important;
+  overflow: hidden !important;
+}
+.sl-root.sl-m[data-step="3"] > .sl-map {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 220px !important;
+}
+.sl-root.sl-m .sl-foot { display: none !important; }
+
+/* ==================== Step 1: シナリオ選択のスマホ強化 ==================== */
+/* 選択中シナリオのプレビューカード */
+.sl-phone-scen-preview {
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, rgba(35, 25, 17, 0.95), rgba(20, 14, 9, 0.98));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-left: 4px solid var(--sl-gold);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0 8px 6px 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sl-scen-prev-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sl-scen-prev-badge {
+  font-size: 13px !important;
+  font-weight: bold;
+  color: #140d04;
+  background: linear-gradient(180deg, #f3db83, #d4af37);
+  padding: 1px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.sl-scen-prev-title {
+  font-size: 16px !important;
+  font-weight: 900;
+  color: #fff2c4;
+  letter-spacing: .02em;
+}
+.sl-scen-prev-gengo {
+  font-size: 12px !important;
+  color: #e5c378;
+  margin-left: auto;
+  background: rgba(0,0,0,0.4);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.sl-scen-prev-lore {
+  font-size: 13px !important;
+  line-height: 1.45;
+  color: #e8dcc4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-scen-prev-factions {
+  font-size: 12px !important;
+  color: #ffd98a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sl-scen-prev-factions b { color: #f4ead6; }
+.sl-scen-prev-next-btn {
+  margin-top: 2px;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: linear-gradient(180deg, #c0392b, #8e1b10);
+  border: 1px solid #e7c565;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px !important;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: filter .15s;
+}
+.sl-scen-prev-next-btn:active { filter: brightness(1.2); }
+
+/* 年代チップ（横スクロール） */
+html.sl-phone #startModal.sl-active #scenarioEraTabs {
+  display: flex !important;
+  flex-wrap: nowrap;
+  overflow-x: auto !important;
+  gap: 6px;
+  padding: 6px 8px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(14, 10, 7, 0.6);
+  border-bottom: 1px solid var(--sl-line);
+}
+html.sl-phone #startModal.sl-active #scenarioEraTabs::-webkit-scrollbar { display: none; }
+html.sl-phone #startModal.sl-active #scenarioEraTabs .era-tab-btn {
+  flex: 0 0 auto;
+  width: auto !important;
+  min-height: 34px !important;
+  padding: 4px 12px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(212, 175, 55, 0.3) !important;
+  background: rgba(255,255,255,0.04) !important;
+  color: #d6cab0 !important;
+}
+html.sl-phone #startModal.sl-active #scenarioEraTabs .era-tab-btn[style*="display: none"],
+html.sl-phone #startModal.sl-active #scenarioEraTabs .era-tab-btn[style*="display:none"] {
+  display: none !important;
+}
+html.sl-phone #startModal.sl-active #scenarioEraTabs .era-tab-btn.active {
+  background: linear-gradient(180deg, #f0d27a, #c9a240) !important;
+  color: #140d04 !important;
+  font-weight: bold !important;
+  border-color: #f3dc92 !important;
+  box-shadow: 0 2px 6px rgba(212,175,55,0.3) !important;
+}
+html.sl-phone #startModal.sl-active #scenarioEraTabs .era-tab-btn i { display: none !important; }
+
+html.sl-phone #startModal.sl-active .scenario-btn {
+  min-height: 52px !important;
+  padding: 7px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(212,175,55,0.2) !important;
+  background: rgba(255,255,255,0.03) !important;
+  margin-bottom: 4px !important;
+}
+html.sl-phone #startModal.sl-active .scenario-btn.selected {
+  background: linear-gradient(90deg, rgba(212,175,55,0.26), rgba(212,175,55,0.06)) !important;
+  border-color: #e6c35c !important;
+  box-shadow: 0 0 10px rgba(230,195,92,0.25) inset !important;
+}
+
+/* ==================== Step 2: 大名選択のスマホ強化 ==================== */
+/* 難易度セレクター */
+html.sl-phone #startModal.sl-active .sl-diff {
+  padding: 6px 8px !important;
+  border-bottom: 1px solid var(--sl-line);
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-selector-wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-selector-label { display: none !important; }
+html.sl-phone #startModal.sl-active .sl-diff .diff-selector-group {
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 5px !important;
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn {
+  min-height: 38px !important;
+  padding: 4px 2px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(212,175,55,0.25) !important;
+  background: rgba(255,255,255,0.03) !important;
+  color: #f4eee0 !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn .diff-btn-name {
+  font-size: 14px !important;
+  letter-spacing: 0.05em;
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn .diff-btn-sub,
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn .sl-dicon {
+  display: none !important;
+}
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn.selected {
+  background: rgba(212,175,55,0.22) !important;
+  border-color: #e6c35c !important;
+  color: #ffd76a !important;
+  box-shadow: 0 0 8px rgba(230,195,92,0.3) inset !important;
+}
+
+/* 難易度説明リアルタイムバー（左端寄せ） */
+.sl-diff-desc-bar {
+  margin-top: 5px;
+  padding: 4px 8px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 6px;
+  font-size: 12px !important;
+  line-height: 1.4;
+  color: #ffd76a;
+  text-align: left !important;
+}
+
+/* 大名ツールバー（検索バー ＋ 地方フィルター） */
+.sl-daimyo-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  background: rgba(14, 10, 7, 0.85);
+  border-bottom: 1px solid var(--sl-line);
+}
+.sl-daimyo-search-wrap {
+  position: relative;
+  width: 100%;
+}
+.sl-daimyo-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  padding: 7px 32px 7px 10px;
+  color: #f5eedc;
+  font-size: 14px !important;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+}
+.sl-daimyo-search-input:focus {
+  border-color: #ffd700;
+  box-shadow: 0 0 6px rgba(255,215,0,0.3);
+}
+.sl-daimyo-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #a59a86;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  display: none;
+}
+.sl-daimyo-search-input:not(:placeholder-shown) + .sl-daimyo-search-clear {
+  display: block;
+}
+
+/* 地方別フィルターチップ（横スクロール） */
+.sl-region-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 5px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0;
+}
+.sl-region-chips::-webkit-scrollbar { display: none; }
+.sl-reg-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12.5px !important;
+  font-family: inherit;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(255,255,255,0.04);
+  color: #d6cab0;
+  cursor: pointer;
+  transition: all .12s ease;
+}
+.sl-reg-chip.active {
+  background: linear-gradient(180deg, #f0d27a, #c9a240);
+  color: #140d04;
+  font-weight: bold;
+  border-color: #f3dc92;
+  box-shadow: 0 2px 6px rgba(212,175,55,0.25);
+}
+
+/* 選択中大名へのクイックジャンプバー */
+/* ui55: モバイルでは地方チップを5列グリッドで折り返し（右端切れ防止） */
+@media (max-width: 600px) {
+  .sl-region-chips { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; overflow: visible; width: 100%; box-sizing: border-box; }
+  .sl-reg-chip { min-width: 0; padding: 4px 2px; text-align: center; font-size: 12px !important; }
+}
+
+.sl-daimyo-jump-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border-radius: 6px;
+  margin: 4px 8px;
+  font-size: 13px !important;
+  color: #ffd98a;
+  cursor: pointer;
+}
+.sl-daimyo-jump-bar:active {
+  background: rgba(212, 175, 55, 0.22);
+}
+.sl-daimyo-jump-btn {
+  font-size: 12px !important;
+  color: #140d04;
+  background: var(--sl-gold);
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 大名カードのスマホ最適化 */
+html.sl-phone #startModal.sl-active .daimyo-card {
+  min-height: 54px !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(212,175,55,0.2) !important;
+  background: rgba(255,255,255,0.035) !important;
+  margin-bottom: 5px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  position: relative !important;
+}
+html.sl-phone #startModal.sl-active .daimyo-card.sl-filtered-out {
+  display: none !important;
+}
+html.sl-phone #startModal.sl-active .daimyo-card.selected {
+  background: linear-gradient(90deg, rgba(212,175,55,0.28), rgba(212,175,55,0.08)) !important;
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 10px rgba(255,215,0,0.3) inset, 0 2px 8px rgba(0,0,0,0.5) !important;
+}
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats {
+  display: flex !important;
+  flex: 1 0 100% !important;
+  gap: 10px !important;
+  font-size: 13.5px !important;
+  margin-top: 4px !important;
+  padding: 2px 4px !important;
+  background: rgba(0,0,0,0.25) !important;
+  border-radius: 4px;
+}
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats > span {
+  font-size: 13.5px !important;
+}
+
+/* 大名カード内の「詳細 ℹ️」ボタン */
+.sl-card-detail-btn {
+  margin-left: auto;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(20, 15, 10, 0.85);
+  color: #ffd76a;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 12px !important;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.sl-card-detail-btn:active {
+  background: rgba(212, 175, 55, 0.3);
+}
+
+/* ==================== Step 3: 勢力図・解説のスマホ強化 ==================== */
+/* シナリオ解説パネルのスクロール化 */
+html.sl-phone #startModal.sl-active .sl-desc .sl-body {
+  overflow-y: auto !important;
+  padding: 6px 10px !important;
+}
+html.sl-phone #startModal.sl-active #scenarioDescBox {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+html.sl-phone #startModal.sl-active #scenarioDescBox > div:first-child {
+  padding-bottom: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+/* 家伝・固有戦法を独立カードとして表示 */
+.sl-desc-lore-box {
+  background: rgba(25, 18, 12, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-left: 3px solid #ff9f6a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-top: 6px;
+  font-size: 13px !important;
+  line-height: 1.45;
+}
+.sl-desc-lore-box .sl-tac {
+  color: #ffe08a;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+.sl-desc-lore-box .sl-lore-txt {
+  color: #e8dcc4;
+}
+
+/* 地図カード */
+html.sl-phone .sl-map .sl-head {
+  padding: 5px 8px !important;
+}
+html.sl-phone .sl-map .sl-head > span { white-space: nowrap; flex: 0 0 auto; }
+html.sl-phone .sl-map-reset {
+  min-height: 36px;
+  padding: 0 12px !important;
+  font-size: 13.5px !important;
+  top: 6px;
+  right: 6px;
+}
+
+/* 地図タップ時の領国情報バー */
+.sl-map-touch-info {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  z-index: 10;
+  background: rgba(16, 12, 8, 0.94);
+  border: 1px solid var(--sl-gold);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+  animation: slInfoFadeIn .2s ease;
+}
+@keyframes slInfoFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sl-map-touch-txt {
+  font-size: 13px !important;
+  color: #f5eedc;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sl-map-touch-txt b { color: #ffd76a; }
+.sl-map-touch-select-btn {
+  background: linear-gradient(180deg, #f0d27a, #c9a240);
+  border: 1px solid #f3dc92;
+  border-radius: 6px;
+  color: #140d04;
+  font-weight: bold;
+  font-size: 13px !important;
+  padding: 4px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ==================== 下部固定バー（出陣フッター） ==================== */
+.sl-mbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
+  background: linear-gradient(180deg, rgba(20, 15, 10, 0.98), rgba(12, 9, 6, 1));
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.7);
+}
+.sl-mbar-sel {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  color: #f4ead6;
+  cursor: pointer;
+}
+.sl-mbar-sel .sl-dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.6);
+  display: inline-block;
+}
+.sl-mbar-sel .sl-mbar-kamon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 2px rgba(255,215,0,0.5));
+}
+.sl-mbar-txt {
+  font-size: 15px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-mbar-detail-btn {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 10px;
+  background: rgba(25, 18, 12, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+  color: #ffd76a;
+  font-size: 13px !important;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+.sl-mbar-detail-btn:active {
+  background: rgba(212, 175, 55, 0.25);
+}
+.sl-mbar-go {
+  flex: 0 0 auto;
+  min-height: max(48px, calc(44px / var(--ui-zoom, 1)));
+  min-width: 96px;
+  max-width: 54%;
+  overflow-wrap: anywhere;
+  border: 1px solid #ffd700;
+  border-radius: 10px;
+  font-family: 'Kaisei Opti','Hiragino Mincho ProN','Yu Mincho',serif;
+  font-size: 18px !important;
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: #fff;
+  background: linear-gradient(180deg, #d32f2f 0%, #b71c1c 100%);
+  box-shadow: 0 0 10px rgba(211, 47, 47, 0.4), 0 2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: filter .12s;
+}
+.sl-mbar-go:active {
+  filter: brightness(1.2);
+}
+
+/* ==================== 大名詳細ポップアップのスマホ3段固定レイアウト ==================== */
+html.sl-phone #daimyoPopup .daimyo-popup-card {
+  width: calc(100vw / var(--ui-zoom, 1)) !important;
+  max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: #140d08 !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-header {
+  flex: 0 0 auto !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.4) !important;
+  background: linear-gradient(180deg, #24160d, #180f08) !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-close-btn {
+  top: 8px !important;
+  right: 8px !important;
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 18px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 10px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+html.sl-phone #daimyoPopup {
+  padding: 0 !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-card {
+  width: calc(100vw / var(--ui-zoom, 1)) !important;
+  max-width: calc(100vw / var(--ui-zoom, 1)) !important;
+  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: #140d08 !important;
+  box-sizing: border-box !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-header {
+  flex: 0 0 auto !important;
+  padding: 8px 12px !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.4) !important;
+  background: linear-gradient(180deg, #24160d, #180f08) !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 8px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
+  flex: 0 0 auto !important;
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.4) !important;
+  background: #120c07 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  z-index: 10 !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-start-btn {
+  width: 100% !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  letter-spacing: .06em !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  order: 1 !important;
+  margin: 0 !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-cancel-btn {
+  width: 100% !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  font-size: 13px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  order: 2 !important;
+  margin: 0 !important;
+}
+html.sl-phone #daimyoPopup #popupStrategyDiagram {
+  min-height: 200px !important;
+  max-height: 260px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html.sl-phone #daimyoPopup #popupStrategyDiagram svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-stats {
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 5px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-stat {
+  padding: 4px 6px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-stat .label {
+  font-size: 11.5px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-stat .val {
+  font-size: 15px !important;
+}
+html:not(.sl-phone) #startModal.sl-active .scenario-btn .scen-title, html:not(.sl-phone) #startModal.sl-active .scenario-btn .scen-sub { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html.sl-phone .sl-tip {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 768px) {
+  .sl-tip {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+html.sl-phone #startModal.sl-active #scenarioDescBox > div:first-child { flex-direction: column !important; align-items: flex-start !important; gap: 2px; }
+html.sl-phone #startModal.sl-active #scenarioDescBox > div:first-child > span { white-space: nowrap; }
+html:not(.sl-phone) #startModal.sl-active .sl-diff .diff-option-btn { padding: 2px 0 !important; white-space: nowrap; }
+
+/* ===== bgm: 音楽ON/OFFボタン ===== */
+.bgm-toggle-btn.is-muted { opacity: .75; filter: grayscale(.4); }
+
+/* ===== tactic: 固有戦法（家伝の上） ===== */
+#startModal.sl-active .sl-map-lore { display: block !important; -webkit-line-clamp: unset !important; overflow: visible; }
+#startModal.sl-active .sl-map-lore[hidden] { display: none !important; }
+.sl-map-lore .sl-tac, .sl-map-lore .sl-lore-txt { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+.sl-map-lore .sl-tac { -webkit-line-clamp: 1; color: #f4ead6; margin-bottom: 2px; }
+.sl-map-lore .sl-tac b { color: #ff9f6a; margin-right: 2px; }
+.sl-map-lore .sl-lore-txt { -webkit-line-clamp: 2; }
+html.sl-phone .sl-map-lore .sl-tac { -webkit-line-clamp: 2; }
+html.sl-phone .sl-desc .sl-map-lore { flex: 0 0 auto; }
+/* tactic: 大名列を最小幅へ（Playwright 実測: 全60シナリオで見切れなし = 230px） */
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-columns: minmax(250px,16%) 244px 1fr !important; }
+#startModal.sl-active .daimyo-card .daimyo-name { flex-wrap: wrap !important; row-gap: 0 !important; }
+#startModal.sl-active .daimyo-card .daimyo-name-text { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
+
+/* ===== horagai: 大名列を広げる・選択中大名バッジ ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-columns: minmax(250px,16%) clamp(284px, calc(16vw / var(--ui-zoom, 1)), 304px) 1fr !important; }
+#startModal.sl-active .sl-map-info.sl-sel-badge { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 8px; margin-left: auto;
+  border: 1.5px solid #e9c968; border-left: 6px solid var(--sl-clan, #e9c968); border-radius: 10px; color: #f4ead6; font-size: 16px !important; letter-spacing: .02em;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sl-clan, #e9c968) 30%, rgba(20,16,10,.92)), rgba(40,30,12,.92));
+  box-shadow: 0 0 12px rgba(255,205,90,.45), inset 0 1px 0 rgba(255,240,190,.25); animation: slSelGlow 2.4s ease-in-out infinite; }
+#startModal.sl-active .sl-sel-badge .sl-sel-kamon { width: 30px; height: 30px; flex: 0 0 auto; filter: drop-shadow(0 0 3px rgba(255,215,0,.6)); }
+#startModal.sl-active .sl-sel-badge .sl-sel-dot { width: 16px; height: 16px; flex: 0 0 auto; }
+#startModal.sl-active .sl-sel-badge .sl-sel-lbl { font-size: 16px; color: #1a0f00; background: #e9c968; border-radius: 6px; padding: 0 6px; font-weight: bold; flex: 0 0 auto; }
+#startModal.sl-active .sl-sel-badge .sl-sel-name { font-size: 22px; font-weight: 900; color: #ffe08a; text-shadow: 0 0 8px rgba(255,200,80,.6), 0 1px 0 #000; white-space: nowrap; }
+#startModal.sl-active .sl-sel-badge .sl-sel-clan, #startModal.sl-active .sl-sel-badge .sl-sel-n, #startModal.sl-active .sl-sel-badge .sl-sel-t { font-size: 16px; color: #ece4d2; white-space: nowrap; }
+@keyframes slSelGlow { 0%,100% { box-shadow: 0 0 10px rgba(255,205,90,.35), inset 0 1px 0 rgba(255,240,190,.25); } 50% { box-shadow: 0 0 18px rgba(255,205,90,.7), inset 0 1px 0 rgba(255,240,190,.25); } }
+html.sl-phone #startModal.sl-active .sl-sel-badge { padding: 2px 10px 2px 6px; gap: 6px; overflow: hidden; }
+html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
+html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-clan, html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-lbl { display: none; }
+
+/* ===== layout19: 解説1行縮小→勢力図拡大 / 選択中バッジを見出し右隣 / 出陣ボタンをゴシック太字 (desktop) ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 26px)) minmax(0, 1fr) !important; }
+html:not(.sl-phone) #startModal.sl-active .sl-map .sl-head > span { flex: 0 0 auto; }
+html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { margin-left: 12px !important; margin-right: auto; text-align: left; }
+html:not(.sl-phone) body #startModal.sl-active.sl-active .sl-start-btn { font-family: 'Dela Gothic One','Hiragino Kaku Gothic StdN','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif !important; font-weight: 900 !important; font-size: 24px !important; letter-spacing: 0.08em !important; text-shadow: 0 2px 0 rgba(0,0,0,.85), 0 0 10px rgba(255,200,80,.55) !important; }
+
+/* ===== layout21: 選択中バッジを見出し中央・薄く・光なし (desktop) ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-map .sl-head { position: relative; }
+html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; max-width: calc(100% - 160px); padding: 1px 12px 1px 6px; animation: none !important; box-shadow: none !important; }
+html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-kamon { width: 22px; height: 22px; filter: none; }
+html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-name { font-size: 18px; text-shadow: 0 1px 0 #000; line-height: 1.2; }
+html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-lbl { line-height: 1.3; }
+
+/* ===== layout22: 主要勢力1行化→解説をさらに2行縮小 (desktop) ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 78px)) minmax(0, 1fr) !important; }
+
+/* ===== layout23: 出陣ボタン Kaisei Opti 黒字 (desktop) ===== */
+html:not(.sl-phone) body #startModal.sl-active.sl-active .sl-start-btn { font-family: 'Kaisei Opti','Hiragino Mincho ProN','Yu Mincho',serif !important; font-weight: 800 !important; font-size: 24px !important; letter-spacing: 0.12em !important; color: #000 !important; -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 0 rgba(255,240,200,.6) !important; }
+
+/* ===== layout25: 選択中バッジの左縁を他辺と同じ金縁に (desktop) ===== */
+html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { border: 1.5px solid #e9c968 !important; border-left: 1.5px solid #e9c968 !important; padding-left: 8px !important; }
+
+/* deploy26: 勢力図バッジの兵力 + スマホ用ピクトグラム */
+#startModal.sl-active .sl-sel-badge .sl-sel-t { color: #ffd98a; }
+html.sl-phone .sl-ic { font-style: normal; font-size: 16px; margin-right: 2px; }
+html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-n, html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-t { font-size: 16px; font-weight: bold; }
+html.sl-phone .sl-mbar-txt b { color: #ffe08a; }
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats { display: flex !important; flex: 1 0 100% !important; gap: 12px !important; font-size: 16px !important; margin-top: 4px; background: none !important; padding: 0 !important; overflow: hidden; white-space: nowrap; }
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats > span { font-size: 16px !important; }
+html.sl-phone #startModal.sl-active .daimyo-card { flex-wrap: wrap; }
+
+/* ===== deploy47: スマホの選択中バッジ左縁欠け修正（左縁が6px家紋色＋光彩がパネルoverflowで切れていた）— スマホのみ ===== */
+html.sl-phone #startModal.sl-active .sl-map-info.sl-sel-badge { box-sizing: border-box; border: 1.5px solid #e9c968 !important; border-left: 1.5px solid #e9c968 !important; animation: none !important; box-shadow: none !important;
+  margin: 0 auto !important; max-width: calc(100% - 4px); padding: 2px 10px 2px 8px; }
+html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-kamon { filter: none; }
+/* deploy47: 髑髏絵文字の代替 甲冑ピクトグラム */
+.armor-icon { display: inline-block; width: 1em; height: 1em; vertical-align: middle; flex: 0 0 auto; }
+
+/* 乱世より前／乱世より後 まとめボタン（1行シンプル表示） */
+.era-cushion-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  margin: 4px 0 !important;
+  padding: 0 12px !important;
+  background: linear-gradient(135deg, rgba(38, 26, 16, 0.95), rgba(22, 14, 8, 0.98)) !important;
+  border: 1px dashed rgba(212, 175, 55, 0.5) !important;
+  border-radius: 4px !important;
+  color: var(--sl-text, #f5ebd0) !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease !important;
+}
+.era-cushion-btn:hover {
+  border-color: #ffd700 !important;
+  border-style: solid !important;
+  background: linear-gradient(135deg, rgba(58, 38, 22, 0.95), rgba(35, 22, 12, 0.98)) !important;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3) !important;
+}
+.era-cushion-btn.open {
+  background: linear-gradient(135deg, rgba(55, 36, 18, 0.98), rgba(32, 20, 10, 0.98)) !important;
+  border-style: solid !important;
+  border-color: #ffd700 !important;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 0 6px rgba(255, 215, 0, 0.2) !important;
+}
+.era-cushion-btn .cushion-icon {
+  font-size: 8.5pt !important;
+  color: #ffd700 !important;
+  transition: transform 0.2s ease !important;
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+}
+.era-cushion-btn.open .cushion-icon {
+  transform: rotate(90deg) !important;
+}
+.era-cushion-btn .cushion-title {
+  color: #ffd700 !important;
+  font-size: 10pt !important;
+  font-weight: bold !important;
+  flex: 0 0 auto !important;
+}
+.era-cushion-btn .cushion-note {
+  font-size: 8.5pt !important;
+  color: #c9b99a !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+/* 乱世より前モード: 乱世より前ボタンが一番上で、下に前シナリオのみ展開 */
+#scenarioSelectorGroup.mode-pre-sengoku #btnCushionPre {
+  border-color: #ffd700 !important;
+  border-style: solid !important;
+}
+#scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="sengoku_climax"],
+#scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="unification"],
+#scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="virtual"],
+#scenarioSelectorGroup.mode-pre-sengoku #btnCushionPost {
+  display: none !important;
+}
+
+/* 乱世より後モード: ボタンが一番上に配置され、下にシナリオが続く */
+#scenarioSelectorGroup.mode-post-sengoku #btnCushionPost {
+  order: -10 !important;
+  border-color: #ffd700 !important;
+  border-style: solid !important;
+}
+#scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="sengoku_climax"],
+#scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="unification"],
+#scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="virtual"],
+#scenarioSelectorGroup.mode-post-sengoku #btnCushionPre {
+  display: none !important;
+}
+
+/* 出陣ボタンの強力な強調表示（黄金の威厳） */
+html body #startModal.sl-active.sl-active .sl-start-btn {
+  background: linear-gradient(180deg, #ffe885 0%, #e6ba38 48%, #c59318 100%) !important;
+  border: 2.5px solid #fff2a8 !important;
+  color: #120a02 !important;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 1.5px 0 rgba(255, 255, 255, 0.9) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(0);
+  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+html body #startModal.sl-active.sl-active .sl-start-btn:hover {
+  background: linear-gradient(180deg, #fff2a8 0%, #f5cb4a 48%, #dc9e1a 100%) !important;
+  filter: brightness(1.12) contrast(1.05) !important;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 6px 18px rgba(0, 0, 0, 0.75), inset 0 1.5px 0 #fff !important;
+  transform: translateY(-2px) scale(1.01);
+}
+html body #startModal.sl-active.sl-active .sl-start-btn:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ==================== スマホ画面の表示簡素化（2026-11 追記） ==================== */
+/* オープニング：操作ボタンはピクトグラムのみ（音声／消音中／停止／スキップの文字は非表示） */
+html.sl-phone #openingMovieModal .opening-ctrl-btn .ctrl-text { display: none !important; }
+html.sl-phone #openingMovieModal .opening-ctrl-btn { padding: 4px 10px !important; gap: 0 !important; min-width: 40px; justify-content: center; }
+
+/* 初期画面：題字「戦国天下統一伝」が見切れないよう約2文字分圧縮 */
+html.sl-phone #startModal.sl-active .start-game-title {
+  font-size: 13px !important;
+  letter-spacing: 0 !important;
+  padding-left: 2px !important;
+  max-width: calc(100% - 214px) !important;
+  text-overflow: clip !important;
+}
+
+/* スマホ: 難易度は各ステップ共通で切替タブの直下に置く。 */
+.sl-mobile-difficulty { display: none; }
+html.sl-phone #startModal.sl-active .sl-mobile-difficulty {
+  flex: 0 0 auto;
+  display: block;
+  margin: 0 2px 5px;
+}
+html.sl-phone #startModal.sl-active .sl-mobile-difficulty .sl-diff {
+  padding: 3px 8px !important;
+  border: 1px solid var(--sl-line);
+  border-radius: 7px;
+  background: rgba(18, 14, 10, 0.92);
+}
+/* ①シナリオでは、難易度の直後に同じ意味の見出しを重ねない。 */
+html.sl-phone #startModal.sl-active .sl-root[data-step="1"] .sl-scen > .sl-head {
+  display: none !important;
+}
+
+/* ① シナリオ：シナリオボタン押下時にシナリオ解説を全面表示し、説明の下に「このシナリオ選択に戻る」「大名選択に進む」を配置 */
+html.sl-phone #startModal.sl-active .sl-scen.is-scen-detail-open > .sl-head,
+html.sl-phone #startModal.sl-active .sl-scen.is-scen-detail-open > #scenarioEraTabs,
+html.sl-phone #startModal.sl-active .sl-scen.is-scen-detail-open > .sl-scen-body {
+  display: none !important;
+}
+.sl-scen-fullscreen-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 20px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(70, 44, 22, 0.45) 0%, rgba(16, 11, 7, 0.98) 75%);
+  display: flex;
+  flex-direction: column;
+}
+.sl-scen-fullscreen-view[hidden] { display: none !important; }
+.sl-scen-fs-card {
+  background: linear-gradient(180deg, rgba(36, 25, 16, 0.96) 0%, rgba(20, 13, 9, 0.98) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.65);
+  border-radius: 10px;
+  padding: 16px 14px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 232, 170, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+.sl-scen-fs-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.sl-scen-fs-year {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd700 0%, #c8961e 100%);
+  color: #1c1006;
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sl-scen-fs-gengo {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 5px;
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f6dca0;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+}
+.sl-scen-fs-title {
+  margin: 2px 0 4px;
+  font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 20px !important;
+  font-weight: 800;
+  color: #fff6dc;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.sl-scen-fs-sub {
+  font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 13.5px;
+  color: #e9c97a;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.sl-scen-fs-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.6), rgba(212, 175, 55, 0.1));
+  margin: 10px 0;
+}
+.sl-scen-fs-sec-label {
+  font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffd700;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.sl-scen-fs-lore {
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: #f4ecdc;
+  white-space: pre-line;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 7px;
+  padding: 12px 13px;
+  margin-bottom: 16px;
+}
+.sl-scen-map-btn,
+.sl-scen-next-btn,
+.sl-scen-back-btn {
+  min-height: max(44px, calc(44px / var(--ui-zoom, 1)));
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 14px !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.sl-scen-next-btn:active,
+.sl-scen-back-btn:active {
+  transform: scale(0.98);
+}
+.sl-scen-choice-actions { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
+.sl-scen-map-btn {
+  flex: 0 0 auto;
+  margin: 4px 12px 8px;
+  color: #ffe49b;
+  border: 1px solid #ba9657;
+  background: #312317;
+}
+.sl-scen-back-btn { color: #efe5d0; border: 1px solid #8a6c49; background: linear-gradient(180deg, #38261a, #21150e); }
+.sl-scen-next-btn { color: #fff8e6; border: 1.5px solid #ffd700; background: linear-gradient(180deg, #c2362b, #7d1811); box-shadow: 0 3px 12px rgba(194, 54, 43, 0.45); }
+
+/* ② 大名選択：難易度説明ボックス・大名家の家数ヘッダーは省略し、難易度ボタンは上下を圧縮 */
+html.sl-phone .sl-diff-desc-bar { display: none !important; }
+html.sl-phone #startModal.sl-active .sl-daimyo > .sl-head { display: none !important; }
+html.sl-phone #startModal.sl-active .sl-diff { padding: 3px 8px !important; }
+html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn { min-height: 26px !important; padding: 1px 2px !important; line-height: 1.2 !important; }
+
+/* 大名名の右に詳細ボタンを固定し、本文の能力値を押し下げない */
+html.sl-phone #startModal.sl-active .daimyo-card .sl-card-detail-btn {
+  display: inline-flex !important;
+  position: absolute !important;
+  top: 8px;
+  right: 10px;
+  z-index: 1;
+  min-height: 27px;
+}
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-name,
+html.sl-phone #startModal.sl-active .daimyo-card .daimyo-clan-row {
+  max-width: calc(100% - 62px) !important;
+}
+
+/* ③ 勢力図：シナリオ解説はシナリオ名のみ1行表示し、右の「詳細」ボタンで全文を開閉 */
+.sl-root.sl-m .sl-desc .sl-head { align-items: center; gap: 8px; padding: 4px 8px !important; border-bottom: 0; }
+.sl-root.sl-m .sl-desc .sl-desc-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .03em; }
+.sl-desc-more-btn {
+  flex: 0 0 auto; min-height: 28px; padding: 2px 12px; font-size: 13px; font-weight: bold; font-family: inherit;
+  color: var(--sl-gold); background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.5); border-radius: 8px; cursor: pointer;
+}
+.sl-desc-more-btn:active { background: rgba(212,175,55,0.3); }
+.sl-root.sl-m .sl-desc:not(.sl-desc-open) .sl-body { display: none !important; }
+.sl-root.sl-m .sl-desc.sl-desc-open .sl-head { border-bottom: 1px solid var(--sl-line); }
+.sl-root.sl-m[data-step="3"] > .sl-desc:not(.sl-desc-open) { min-height: 0 !important; max-height: none !important; flex: 0 0 auto !important; }
+
+/* ① シナリオ：ヘッダーを選択中シナリオ名＋「詳細」ボタンの1行にし、詳細ボタンで解説を展開 */
+.sl-root.sl-m .sl-scen .sl-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 8px !important;
+  border-bottom: 1px solid var(--sl-line) !important;
+}
+.sl-root.sl-m .sl-scen .sl-scen-cur-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: .03em;
+  font-size: 14px !important;
+  color: var(--sl-gold) !important;
+  font-weight: bold;
+}
+.sl-scen-more-btn {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  font-family: inherit;
+  color: var(--sl-gold);
+  background: rgba(212,175,55,0.12);
+  border: 1px solid rgba(212,175,55,0.5);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sl-scen-more-btn:active,
+.sl-scen-more-btn.active {
+  background: rgba(212,175,55,0.3);
+}
+.sl-scen-desc-drop {
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, rgba(35, 25, 17, 0.96), rgba(20, 14, 9, 0.98));
+  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+  border-left: 3px solid var(--sl-gold);
+  padding: 8px 10px;
+  font-size: 13px !important;
+  line-height: 1.5;
+  color: #ece3cf;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.sl-scen-desc-drop[hidden] {
+  display: none !important;
+}
+.sl-scen-drop-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.sl-scen-drop-title {
+  font-size: 13.5px;
+  font-weight: bold;
+  color: #fff;
+}
+.sl-scen-drop-title small {
+  font-size: 12px;
+  font-weight: normal;
+  color: #ffd98a;
+  margin-left: 4px;
+}
+.sl-scen-drop-gengo {
+  font-size: 11px;
+  color: #aaa;
+}
+.sl-scen-drop-lore {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #ded3bf;
+}
+
+
+/* ①シナリオでは一番下の大名家・出陣バーを非表示（省略） */
+html.sl-phone .sl-root.sl-m[data-step="1"] + .sl-mbar,
+html.sl-phone .sl-root.sl-m[data-step="1"] ~ .sl-mbar {
+  display: none !important;
+}
+
+/* ③勢力図の地図選択時「この大名を選択」ボックスは非表示（省略） */
+html.sl-phone .sl-map-touch-info {
+  display: none !important;
+}
+
+/* ③勢力図のシナリオ解説パネル本文は非表示（詳細ボタンでモーダル展開するため地図を最大化） */
+.sl-root.sl-m[data-step="3"] > .sl-desc .sl-body {
+  display: none !important;
+}
+.sl-root.sl-m[data-step="3"] > .sl-desc {
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+}
+
+/* シナリオ詳細モーダル（スマホ用・①シナリオおよび③勢力図共通ダイアログ） */
+#scenarioDetailModal .modal-card {
+  width: calc(94vw / var(--ui-zoom, 1)) !important;
+  max-width: 580px !important;
+  height: auto !important;
+  max-height: calc(82dvh / var(--ui-zoom, 1)) !important;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: linear-gradient(180deg, #24160f 0%, #150d09 100%) !important;
+  border: 2px solid var(--sl-gold) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.95), 0 0 20px rgba(212,175,55,0.25) !important;
+  box-sizing: border-box !important;
+}
+#scenarioDetailModal .scenario-detail-body {
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 10px 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+#scenarioDetailModal .scenario-detail-footer {
+  flex: 0 0 auto !important;
+  margin-top: 4px !important;
+}
+.scen-modal-header-card {
+  background: linear-gradient(135deg, rgba(45, 30, 20, 0.95), rgba(25, 16, 10, 0.98));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-left: 4px solid var(--sl-gold);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.scen-modal-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.scen-modal-year {
+  font-size: 12px;
+  font-weight: bold;
+  color: #140d04;
+  background: #ffd76a;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.scen-modal-gengo {
+  font-size: 11.5px;
+  color: #ded6c8;
+}
+.scen-modal-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.3;
+}
+.scen-modal-sub {
+  font-size: 12.5px;
+  color: #ffd98a;
+  margin-top: 2px;
+}
+.scen-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.scen-modal-sec-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--sl-gold);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  padding-bottom: 3px;
+  letter-spacing: .05em;
+}
+.scen-modal-lore {
+  font-size: 12pt;
+  line-height: 1.6;
+  color: #ece3cf;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: pre-line;
+}
+.scen-modal-clans-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.scen-modal-clan-chip {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  background: rgba(35, 25, 17, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  color: #d6cab0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.scen-modal-clan-chip.major {
+  border-color: var(--sl-gold);
+  color: #fff;
+  background: rgba(80, 52, 28, 0.9);
+  font-weight: bold;
+}
+.scen-modal-clan-chip small {
+  font-size: 10px;
+  color: #e6c35c;
+}
+
+/* ===== fix: スマホのスタート画面中は背面ページのスクロールを止める =====
+   style.css のスマホ用 html{overflow-y:auto} と #game-container{min-height:100dvh + 下余白76px} により
+   背面の文書が画面より高くなり、リストのスワイプが背面へ連鎖→アドレスバー伸縮→100dvh再計算で表示が揺れ・下部ボタンが欠けていた */
+html.sl-start-open, html.sl-start-open body { overflow: hidden !important; height: 100% !important; overscroll-behavior: none; }
+html.sl-start-open #game-container { height: calc(100dvh / var(--ui-zoom, 1)) !important; min-height: 0 !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important; overflow: hidden !important; padding-bottom: 0 !important; }
+html.sl-phone #startModal.sl-active { height: calc(100dvh / var(--ui-zoom, 1)) !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important; }
+html.sl-phone #startModal.sl-active .sl-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* ===== mobfix2 (2026-11-01): 大名詳細ポップアップの出陣ボタン見切れ修正（カード全体をスクロール＋フッター下部固定＋safe-area） ===== */
+html.sl-phone #daimyoPopup { padding: 0 !important; align-items: stretch !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-card {
+  height: calc(100vh / var(--ui-zoom, 1)) !important; height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  max-height: calc(100vh / var(--ui-zoom, 1)) !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
+  display: block !important; padding: 8px 10px 0 !important; box-sizing: border-box !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-body-grid { grid-template-columns: 1fr !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
+  position: sticky !important; bottom: 0 !important; z-index: 20 !important;
+  margin: 8px -10px 0 !important;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55) !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-start-btn {
+  height: auto !important; min-height: 44px !important; padding: 8px 10px !important;
+  white-space: normal !important; line-height: 1.25 !important; max-width: none !important;
+}
+/* ===== mobfix3 (2026-11-01): 大名詳細ポップアップ Android対策 — flex 3段（header/scroll body/footer 常時表示）。sticky非依存・100dvh単独非依存 ===== */
+html.sl-phone #daimyoPopup:not(.hidden) {
+  position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important; height: auto !important; max-height: none !important;
+  padding: 0 !important; display: flex !important; align-items: stretch !important; justify-content: stretch !important; overflow: hidden !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-card {
+  position: relative !important; display: flex !important; flex-direction: column !important;
+  width: 100% !important; max-width: 100% !important;
+  height: 100% !important; max-height: 100% !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; border-radius: 0 !important; border-width: 0 !important;
+  overflow: hidden !important; box-sizing: border-box !important;
+}
+@supports (height: 100dvh) {
+  html.sl-phone #daimyoPopup .daimyo-popup-card { height: min(calc(100dvh / var(--ui-zoom, 1)), 100%) !important; max-height: min(calc(100dvh / var(--ui-zoom, 1)), 100%) !important; }
+}
+html.sl-phone #daimyoPopup .daimyo-popup-header {
+  flex: 0 0 auto !important; flex-shrink: 0 !important; margin: 0 !important;
+  padding: 8px 48px 8px 10px !important; gap: 8px !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-header h2 { font-size: 15px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-header svg { width: 32px !important; height: 32px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
+  flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
+  padding: 8px 10px !important; display: block !important; box-sizing: border-box !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-body-grid { grid-template-columns: 1fr !important; gap: 8px !important; margin-bottom: 4px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-stats { grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; margin-bottom: 8px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-personality-tactic-row { flex-wrap: wrap !important; gap: 6px !important; margin-bottom: 8px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-desc,
+html.sl-phone #daimyoPopup #popupSurroundingEvents,
+html.sl-phone #daimyoPopup #popupStrategyAdvice { font-size: 13px !important; line-height: 1.5 !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-desc { max-height: calc(32vh / var(--ui-zoom, 1)) !important; overflow-y: auto !important; }
+html.sl-phone #daimyoPopup #popupStrategyDiagram { min-height: 140px !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
+  position: relative !important; bottom: auto !important; flex: 0 0 auto !important; flex-shrink: 0 !important;
+  margin: 0 !important; z-index: 20 !important; display: flex !important;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55) !important;
+  border-top: 1px solid rgba(212,175,55,.45) !important;
+}
+html.sl-phone #daimyoPopup .daimyo-popup-start-btn {
+  width: 100% !important; max-width: none !important; height: auto !important; min-height: 46px !important;
+  padding: 8px 10px !important; font-size: 15px !important; white-space: normal !important; line-height: 1.25 !important;
+}

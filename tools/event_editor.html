@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歴史イベントエディタ</title>
+<style>
+:root{--bg:#0f0d0b;--panel:#16130f;--panel2:#1f1a14;--line:rgba(212,175,55,.28);--line2:rgba(232,196,90,.6);--text:#f3ead6;--mute:#c9bda4;--gold:#e7c565;--red:#ff8a7a;--warn:#ffcc66;--ok:#9fdc8f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 30% 0%,#1f1a14 0%,#121010 60%);color:var(--text);font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:#0d0b09;border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+button{cursor:pointer;background:#2a2219;border-color:var(--line2);color:var(--gold)}
+button:hover{background:#3a2e1f}
+button.danger{color:var(--red);border-color:rgba(255,138,122,.5)}
+button.primary{background:#5a4318;color:#fff3d0}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line2);background:rgba(22,19,16,.95);flex-wrap:wrap}
+header h1{margin:0 12px 0 0;font-size:22px;color:var(--gold);letter-spacing:.1em}
+#status{color:var(--mute);margin-left:auto}
+#app{display:grid;grid-template-columns:360px 1fr 420px;height:calc(100% - 58px)}
+#left,#mid,#right{overflow:auto;padding:12px;border-right:1px solid var(--line)}
+#left{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+#list{flex:1;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.item{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:#231c14}.item.sel{background:#3a2c14;border-left:4px solid var(--gold)}
+.item .y{color:var(--gold)}.item .w{color:var(--warn)}.item .e{color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row label{min-width:110px;color:var(--mute)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:10px 12px;background:rgba(22,19,16,.7)}
+legend{color:var(--gold);font-size:19px;padding:0 6px}
+.hint{color:var(--mute);font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#2b2116;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;margin:3px}
+.chip button{padding:0 7px;border-radius:999px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:middle}th{color:var(--mute);font-weight:normal}
+.pick{position:relative;display:inline-block;min-width:260px}.pick input{width:100%}
+.dd{position:absolute;z-index:50;left:0;right:0;top:100%;max-height:320px;overflow:auto;background:#120f0c;border:1px solid var(--gold);border-radius:6px}
+.dd div{padding:6px 9px;cursor:pointer;border-bottom:1px solid var(--line)}.dd div:hover,.dd div.act{background:#3a2c14}
+.dd small{color:var(--mute);font-size:16px}
+.tabs button.on{background:#5a4318;color:#fff}
+#map{width:100%;height:420px;background:#0b1520;border:1px solid var(--line);border-radius:8px}
+#map path{stroke:#000;stroke-width:.6;cursor:pointer}#map path:hover{stroke:#fff;stroke-width:1.5}
+#map path.chg{stroke:var(--gold);stroke-width:2.2}
+#preview{border:2px solid var(--line2);border-radius:10px;padding:14px;background:linear-gradient(#221a10,#120e0a)}
+#preview h3{margin:0 0 6px;color:var(--gold);font-size:21px}
+#preview .fx{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#json{white-space:pre;font-family:Consolas,monospace;font-size:16px;background:#0a0908;border:1px solid var(--line);padding:8px;max-height:420px;overflow:auto;border-radius:8px}
+.warnbox div{color:var(--warn);margin:3px 0}.warnbox div.e{color:var(--red)}
+#drop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:28px;color:var(--gold);z-index:99}
+dialog{background:var(--panel2);color:var(--text);border:1px solid var(--gold);border-radius:10px;max-width:900px}
+@media (max-width:1500px){#app{grid-template-columns:320px 1fr 360px}}
+@media (max-width:1100px){#app{grid-template-columns:1fr;height:auto}#left{height:60vh}}
+</style></head><body>
+<header>
+ <h1>歴史イベントエディタ</h1>
+ <button id="bOpen" class="primary">📂 events.json を開く</button>
+ <button id="bFiles">📁 データファイルを選択（複数可）</button>
+ <input type="file" id="fFiles" multiple accept=".json" hidden>
+ <button id="bSave" class="primary">💾 上書き保存</button>
+ <button id="bSaveAs">別名で保存</button>
+ <button id="bDl">⬇ ダウンロード</button>
+ <button id="bChoice">⚙ 選択イベント規則</button>
+ <button id="bHelp">❓ 読み込みファイル・使い方</button>
+ <span id="status">読み込み中…</span>
+</header>
+<div id="app">
+ <section id="left">
+  <input id="q" placeholder="🔍 ID・題名・本文・武将・国で検索">
+  <div class="row" style="margin:0"><select id="fEra"><option value="">全時代</option></select>
+   <select id="fScen"><option value="">全シナリオ</option></select></div>
+  <div class="row" style="margin:0"><select id="fSort"><option value="file">ファイル順</option><option value="year">年代順</option><option value="title">題名順</option><option value="warn">警告ありを先頭</option></select>
+   <label style="min-width:0"><input type="checkbox" id="fWarn"> 警告ありのみ</label></div>
+  <div class="row" style="margin:0"><button id="bAdd">＋ 新規</button><button id="bDup">複製</button><button id="bDel" class="danger">削除</button><span id="count" class="hint"></span></div>
+  <div id="list"></div>
+ </section>
+ <section id="mid"><div id="form"></div></section>
+ <section id="right">
+  <fieldset><legend>プレビュー（ゲーム内表示）</legend><div id="preview"></div></fieldset>
+  <fieldset><legend>検証</legend><div id="warns" class="warnbox"></div></fieldset>
+  <fieldset><legend>JSON（このイベント）</legend><div id="json"></div></fieldset>
+ </section>
+</div>
+<dialog id="choiceDlg"><h2 style="color:var(--gold);margin-top:0">選択イベント規則（choiceEventRules）</h2><p class="hint">ゲーム側の選択式イベント（GameRules.js の choice イベント）に付ける規則。キーは選択イベントのID。</p><div id="choiceBody"></div><form method="dialog"><button>閉じる</button></form></dialog>
+<div id="drop">ここに JSON ファイルをドロップ</div>
+<dialog id="help"><h2 style="color:var(--gold);margin-top:0">読み込みファイル</h2>
+<p>ゲームのフォルダ直下にこのファイルを置き、<b>python3 -m http.server</b> 等で配信すると自動で読み込みます。file:// で開いた場合は「データファイルを選択」またはドラッグ＆ドロップで指定してください（ファイル名で判別します）。</p>
+<table><tr><th>ファイル</th><th>必須</th><th>用途</th></tr>
+<tr><td>data/events.json</td><td>必須</td><td>編集対象（historicalEvents・castleChanges・daimyoLifespans。後ろ二つはそのまま保持）</td></tr>
+<tr><td>data/officers.json</td><td>推奨</td><td>武将の選択・名前・生没年表示・不明IDの検出</td></tr>
+<tr><td>data/provinces.json</td><td>推奨</td><td>国名一覧と地図（cx/cy・d の形状）</td></tr>
+<tr><td>data/clans.json</td><td>推奨</td><td>勢力名（family）・色</td></tr>
+<tr><td>data/scenarios_meta.json</td><td>任意</td><td>シナリオID・題名の選択肢</td></tr></table>
+<h2 style="color:var(--gold)">当主の指定（setLeader）</h2><p>効果に「勢力ID → 武将ID」を指定すると、その武将が当主になります（例：尼子家の当主を尼子経久に）。前の当主は家臣に戻り、自動生成の仮当主（off_event_〜）は消えます。新当主は本拠（なければ領国のひとつ）の城主になります。武将が15歳未満・没年後・死亡済み・勢力が滅亡している場合は適用されません。不適用時の効果（onReject）にも指定できます。</p>
+<h2 style="color:var(--gold)">特殊ルール（rules）</h2><table><tr><th>項目</th><th>意味</th></tr>
+<tr><td>neverNoop</td><td>効果が無くても「効果なし」として飛ばさない</td></tr>
+<tr><td>skipWhenFlag</td><td>このフラグが立っていればイベントを起こさない（例 honnoujiAverted）</td></tr>
+<tr><td>setFlagOnPrereqSkip / setFlagOnReject</td><td>前提を満たさず飛ばした時／不適用を選んだ時に立てるフラグ</td></tr>
+<tr><td>onApply</td><td>適用時に立てるフラグ（flag）と呼ぶ処理（hook）</td></tr>
+<tr><td>linkedChoice</td><td>対応する選択イベントID（年・季節がイベントと違う場合のみ指定）。どちらかが起きればもう片方は起きない</td></tr>
+<tr><td>rebellion</td><td>反乱の選択イベントIDと、成功時IFイベントID</td></tr>
+<tr><td>acceptEffectLines</td><td>適用時の効果説明に追加する行</td></tr>
+<tr><td>playerRejectBonus</td><td>プレイヤーがその家で不適用を選んだ時の金・兵糧（clanId, gold, rice, previewLines）</td></tr>
+<tr><td>succession / clanCollapse / afterApply / onDecline</td><td>複雑な処理。JSON で編集します</td></tr></table>
+<p>選択式イベントの規則は「⚙ 選択イベント規則」で編集します（setFlagOnIfChoice・repeatablePerSeason・deferToSeasonEnd・oncePerPlaythrough）。</p>
+<p>保存されるのは events.json のみです。他のファイルは読み取り専用で、変更しません。</p>
+<h2 style="color:var(--gold)">ゲームが対応している効果</h2>
+<p>領国の変遷（territory）、武将の死亡（killOfficerIds）、確率討死（chanceKills）、勢力効果（clanEffects：士気・治安・防御の増減、兵力倍率・兵力加算）、国別効果（provinceEffects：同左＋防御値設定）、金・兵糧（clanResources）、兵力打撃（troopShock）、飢饉（famine）、同盟締結・破棄（alliances / breakAlliances）、城主任命（appoint）、メッセージ。武将個人の能力値（武勇・内政・知略）を変える効果はゲーム側に存在しないため扱いません。</p>
+<form method="dialog"><button>閉じる</button></form></dialog>
+<script>
+'use strict';
+const S={doc:null,events:[],officers:[],offMap:new Map(),provs:[],provMap:new Map(),clans:{},scen:[],sel:-1,branch:'changes',handle:null,eol:'\n',trail:false,fileName:'events.json',dirty:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEASONS=['春','夏','秋','冬'];
+const ERAS=[['古代','-9999',709],['奈良・平安','710',1184],['鎌倉','1185',1332],['南北朝・室町','1333',1466],['戦国','1467',1602],['江戸以降','1603',99999]];
+const FX_KEYS=[['moraleDelta','士気 増減'],['orderDelta','治安 増減'],['defenseDelta','防御 増減'],['troopsRate','兵力 倍率(0.2〜1.3)'],['troops','兵力 加算(-5000〜)'],['defense','防御 設定値(0〜100)']];
+const CLAN_FX=FX_KEYS.filter(k=>k[0]!=='defense');
+const KNOWN_EV=['id','scenarioId','year','season','title','desc','changes','requiresClans','onlyFrom','onReject','forced','conditions','isHonnouji','rules'];
+const HOOKS=[['','（なし）'],['updateTokugawaSurname','松平→徳川の改姓判定'],['updateKiyohiraSurname','清原→藤原の改姓判定'],['updateTenmuEnthronement','天武天皇の即位処理'],['updateJimmuEnthronement','神武天皇の即位処理']];
+const RULE_JSON=[['succession','後継者選択（succession）','本能寺型：当主らの死・後継候補・領国の分配。'],['clanCollapse','家の滅亡（clanCollapse）','from の当主らを落命させ、残る領国を to へ。'],['afterApply','適用後の処理（afterApply）','state／hook／ownerProvinceDelta／playerBonus／transferOfficers／log／suppressLog'],['onDecline','不適用時の処理（onDecline）','state／hook／log など（afterApply と同じ形）']];
+const CHOICE_RULE_KEYS=[['setFlagOnIfChoice','IF選択時に立てるフラグ'],['repeatablePerSeason','季節ごとに再発可'],['deferToSeasonEnd','季節の終わりに回す'],['oncePerPlaythrough','一周に一度だけ']];
+function setStatus(t){$('#status').textContent=t}
+function clanName(id){const c=S.clans[id];return c?(c.family||id):id}
+function provName(id){const p=S.provMap.get(id);return p?p.name:id}
+function offName(id){const o=S.offMap.get(id);return o?o.name:id}
+function offLabel(o){return `${o.name}（${clanName(o.clanId)}・${o.birthYear??'?'}〜${o.deathYear??'?'}）`}
+// ---------- loading ----------
+function ingest(name,text){
+  let j;try{j=JSON.parse(text)}catch(e){alert(name+' を解析できません: '+e.message);return}
+  const n=name.toLowerCase();
+  if(j&&j.historicalEvents||n.includes('event')){S.doc=j;S.events=j.historicalEvents||[];S.eol=text.includes('\r\n')?'\r\n':'\n';S.trail=/\n$/.test(text);S.sel=S.events.length?0:-1;S.fileName=name;S.dirty=false}
+  else if(j&&j.clans&&!Array.isArray(j)){S.clans=j.clans}
+  else if(Array.isArray(j)&&j[0]&&'clanId' in j[0]){S.officers=j;S.offMap=new Map(j.map(o=>[o.id,o]))}
+  else if(Array.isArray(j)&&j[0]&&'kokudaka' in j[0]){S.provs=j;S.provMap=new Map(j.map(p=>[p.id,p]))}
+  else if(Array.isArray(j)&&j[0]&&('owners' in j[0]||'_isStub' in j[0])){S.scen=j}
+  else alert(name+' は判別できないファイルです');
+}
+async function autoload(){
+  const files=['events','officers','provinces','clans','scenarios_meta'];let ok=0;
+  if(location.protocol.startsWith('http'))await Promise.all(files.map(async f=>{try{let r=null;for(const base of ['../data/','data/']){try{r=await fetch(base+f+'.json',{cache:'no-store'});if(r.ok)break}catch(e){r=null}}if(r&&r.ok){ingest(f+'.json',await r.text());ok++}}catch(e){}}));
+  setStatus(ok?`data/ から ${ok}/5 ファイルを読み込みました（保存はダウンロードまたは「別名で保存」）`:'ファイルを選択するか、ドラッグ＆ドロップしてください');
+  refreshAll();
+}
+async function readFiles(list){for(const f of list)ingest(f.name,await f.text());setStatus(`${list.length} ファイルを読み込みました`);refreshAll()}
+$('#bFiles').onclick=()=>$('#fFiles').click();
+$('#fFiles').onchange=e=>readFiles([...e.target.files]);
+$('#bOpen').onclick=async()=>{
+  if(window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'JSON',accept:{'application/json':['.json']}}]});const f=await h.getFile();ingest(f.name,await f.text());if(S.doc)S.handle=h;setStatus(f.name+' を開きました（上書き保存できます）');refreshAll()}catch(e){if(e.name!=='AbortError')alert(e.message)}}
+  else $('#fFiles').click();
+};
+addEventListener('dragover',e=>{e.preventDefault();$('#drop').style.display='flex'});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').style.display='none'});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').style.display='none';readFiles([...e.dataTransfer.files])});
+$('#bHelp').onclick=()=>$('#help').showModal();
+// ---------- saving ----------
+function serialize(){let t=JSON.stringify(S.doc,null,2);if(S.eol!=='\n')t=t.replace(/\n/g,S.eol);if(S.trail)t+=S.eol;return t}
+const EDITED=new Set();function cleanAll(){[...EDITED].forEach(ev=>{prune(ev.changes);if(ev.onReject)prune(ev.onReject);pruneRules(ev)})}
+function pruneRules(ev){const r=ev.rules;if(!r||typeof r!=='object')return;for(const [k,v] of Object.entries(r)){if(v===''||v===false||v==null||(Array.isArray(v)&&!v.length))delete r[k];else if(typeof v==='object'&&!Array.isArray(v)){for(const [kk,vv] of Object.entries(v))if(vv===''||vv==null)delete v[kk];if(!Object.keys(v).length)delete r[k]}}if(!Object.keys(r).length)delete ev.rules}
+async function writeHandle(h){const w=await h.createWritable();await w.write(serialize());await w.close();S.dirty=false;setStatus('保存しました: '+h.name);renderList()}
+$('#bSave').onclick=async()=>{if(!S.doc)return alert('events.json が未読込です');cleanAll();if(S.handle){try{await writeHandle(S.handle)}catch(e){alert('保存失敗: '+e.message)}}else $('#bSaveAs').onclick()};
+$('#bSaveAs').onclick=async()=>{if(!S.doc)return;cleanAll();if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:'events.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});S.handle=h;await writeHandle(h)}catch(e){if(e.name!=='AbortError')alert(e.message)}}else download()};
+$('#bDl').onclick=()=>{if(S.doc){cleanAll();download()}};
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}));a.download='events.json';document.body.appendChild(a);a.click();a.remove();S.dirty=false;setStatus('events.json をダウンロードしました');renderList()}
+addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+// remove empty sections (only those emptied by editing)
+function prune(c){if(!c)return;for(const k of ['territory','clanEffects','clanResources','provinceEffects','troopShock','appoint','setLeader']){if(c[k]&&typeof c[k]==='object'&&!Array.isArray(c[k])){for(const [kk,v] of Object.entries(c[k]))if(v&&typeof v==='object'&&!Object.keys(v).length)delete c[k][kk];if(!Object.keys(c[k]).length)delete c[k]}}
+  for(const k of ['killOfficerIds','chanceKills','alliances','breakAlliances'])if(Array.isArray(c[k])&&!c[k].length)delete c[k];}
+// ---------- validation ----------
+function validate(ev){
+  const W=[];const w=(m,e)=>W.push({m,e});
+  if(!ev.id)w('IDがありません',1);else if(S.events.filter(x=>x.id===ev.id).length>1)w('IDが重複しています: '+ev.id,1);
+  if(!ev.title)w('題名がありません',1);if(!Number.isFinite(ev.year))w('年が数値ではありません',1);
+  if(!SEASONS.includes(ev.season))w('季節は 春/夏/秋/冬 のいずれかです',1);
+  if(!ev.scenarioId)w('scenarioId がありません',1);else if(S.scen.length&&ev.scenarioId!=='*'&&!S.scen.some(s=>String(s.id)===String(ev.scenarioId)))w('存在しないシナリオ: '+ev.scenarioId);
+  if(!ev.desc)w('本文（desc）がありません');
+  const hasO=S.officers.length,hasP=S.provs.length,hasC=Object.keys(S.clans).length;
+  const cc=id=>{if(hasC&&id&&!S.clans[id])w('不明な勢力ID: '+id)};const pc=id=>{if(hasP&&!S.provMap.has(id))w('不明な国ID: '+id,1)};const oc=id=>{if(hasO&&!S.offMap.has(id))w('不明な武将ID: '+id,1)};
+  (ev.requiresClans||[]).forEach(cc);(ev.onlyFrom||[]).forEach(cc);
+  const r=ev.rules;if(r!==undefined){if(!r||typeof r!=='object'||Array.isArray(r))w('rules はオブジェクトです',1);else{
+    if(r.onApply&&r.onApply.hook&&!HOOKS.some(x=>x[0]===r.onApply.hook))w('不明な処理（hook）: '+r.onApply.hook,1);
+    for(const k of ['afterApply','onDecline'])if(r[k]&&r[k].hook&&!HOOKS.some(x=>x[0]===r[k].hook))w(`${k}.hook が不明: ${r[k].hook}`,1);
+    if(r.linkedChoice&&!r.linkedChoice.choiceId)w('linkedChoice の選択イベントIDがありません',1);
+    if(r.rebellion&&(!r.rebellion.choiceId||!r.rebellion.successEventId))w('rebellion は選択イベントIDと成功IFイベントIDが必要です',1);
+    if(r.playerRejectBonus&&!r.playerRejectBonus.clanId)w('playerRejectBonus の勢力がありません',1);if(r.playerRejectBonus)cc(r.playerRejectBonus.clanId);
+    if(r.clanCollapse){cc(r.clanCollapse.from);cc(r.clanCollapse.to);(r.clanCollapse.killOfficerIds||[]).forEach(oc)}
+    if(r.succession)(r.succession.deadOfficerIds||[]).forEach(oc);
+    for(const k of ['afterApply','onDecline']){const t=r[k]&&r[k].transferOfficers;if(t){(t.officerIds||[]).forEach(oc);cc(t.toClan);if(t.provId)pc(t.provId)}}
+    if(r.skipWhenFlag&&r.setFlagOnReject&&r.skipWhenFlag===r.setFlagOnReject)w('skipWhenFlag と setFlagOnReject が同じです（不適用で自分を止めます）');
+    if(r.onDecline&&!ev.forced&&ev.onReject===undefined&&!r.onDecline.log)w('onDecline に log が無いため「現状維持」と記録されます');
+    if(ev.forced&&(r.onDecline||r.setFlagOnReject||r.playerRejectBonus))w('確定イベント（forced）では不適用時の規則は使われません');
+    const known=['neverNoop','skipWhenFlag','setFlagOnPrereqSkip','setFlagOnReject','succession','clanCollapse','onApply','acceptEffectLines','playerRejectBonus','linkedChoice','rebellion','afterApply','onDecline'];
+    Object.keys(r).filter(k=>!known.includes(k)).forEach(k=>w('ゲームが使わない rules 項目: '+k));}}
+  for(const [br,c] of [['',ev.changes],['（不適用時）',ev.onReject]]){if(!c)continue;
+    if(!c.message)w(br+'メッセージがありません');
+    Object.entries(c.territory||{}).forEach(([p,o])=>{pc(p);cc(o)});
+    (c.killOfficerIds||[]).forEach(id=>{oc(id);const o=S.offMap.get(id);if(o&&o.deathYear&&ev.year&&Math.abs(o.deathYear-ev.year)>3)w(`${o.name} の没年(${o.deathYear})とイベント年(${ev.year})が離れています`)});
+    (c.chanceKills||[]).forEach(k=>{oc(k.id);if(!(k.chance>0&&k.chance<=1))w('討死確率は 0〜1 です')});
+    Object.keys(c.clanEffects||{}).forEach(cc);Object.keys(c.clanResources||{}).forEach(cc);Object.keys(c.troopShock||{}).forEach(cc);
+    Object.entries(c.setLeader||{}).forEach(([cl,o])=>{cc(cl);if(!o){w(br+'当主の武将が未指定です: '+clanName(cl),1);return}oc(o);const x=S.offMap.get(o);if(x&&ev.year){if(x.birthYear!=null&&ev.year-x.birthYear<15)w(`${x.name} はイベント年に15歳未満のため当主になれません`,1);if(x.deathYear!=null&&ev.year>x.deathYear)w(`${x.name} はイベント年に没しているため当主になれません`,1)}});
+    Object.keys(c.provinceEffects||{}).forEach(pc);Object.entries(c.appoint||{}).forEach(([p,o])=>{pc(p);oc(o)});
+    [...(c.alliances||[]),...(c.breakAlliances||[])].forEach(a=>{cc(a.a);cc(a.b);if(!a.a||!a.b)w('同盟の勢力が未指定です',1)});
+    for(const fx of [...Object.values(c.clanEffects||{}),...Object.values(c.provinceEffects||{})])if(fx.troopsRate!==undefined&&(fx.troopsRate<0.2||fx.troopsRate>1.3))w('兵力倍率は0.2〜1.3に制限されます');
+  }
+  return W;
+}
+// ---------- list ----------
+function eraOf(y){return ERAS.find(e=>y>=+e[1]&&y<=e[2])}
+function refreshAll(){
+  $('#fEra').innerHTML='<option value="">全時代</option>'+ERAS.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
+  const sids=[...new Set(S.events.map(e=>String(e.scenarioId)))];
+  $('#fScen').innerHTML='<option value="">全シナリオ</option>'+sids.map(s=>{const sc=S.scen.find(x=>String(x.id)===s);return`<option value="${esc(s)}">${esc(s)} ${esc(sc?sc.title:'')}</option>`}).join('');
+  renderList();renderForm();
+}
+function searchText(ev){const c=ev.changes||{};return [ev.id,ev.title,ev.desc,c.message,...(c.killOfficerIds||[]).map(offName),...Object.keys(c.territory||{}).map(provName),...Object.values(c.territory||{}).map(clanName)].join(' ')}
+function renderList(){
+  const q=$('#q').value.trim(),era=$('#fEra').value,sc=$('#fScen').value,onlyW=$('#fWarn').checked;
+  let rows=S.events.map((ev,i)=>({ev,i,W:validate(ev)}));
+  rows=rows.filter(r=>(!q||searchText(r.ev).includes(q))&&(era===''||eraOf(r.ev.year)===ERAS[era])&&(!sc||String(r.ev.scenarioId)===sc)&&(!onlyW||r.W.length));
+  const s=$('#fSort').value;
+  if(s==='year')rows.sort((a,b)=>a.ev.year-b.ev.year||SEASONS.indexOf(a.ev.season)-SEASONS.indexOf(b.ev.season));
+  if(s==='title')rows.sort((a,b)=>String(a.ev.title).localeCompare(b.ev.title,'ja'));
+  if(s==='warn')rows.sort((a,b)=>b.W.length-a.W.length);
+  $('#count').textContent=`${rows.length}/${S.events.length} 件${S.dirty?'・未保存':''}`;
+  $('#list').innerHTML=rows.map(r=>{const er=r.W.some(x=>x.e);return`<div class="item ${r.i===S.sel?'sel':''}" data-i="${r.i}"><span class="y">${r.ev.year}年${esc(r.ev.season||'')}</span> ${r.W.length?`<span class="${er?'e':'w'}">⚠${r.W.length}</span>`:''}<br>${esc(r.ev.title||'（無題）')}</div>`}).join('')||'<div class="item hint">該当なし</div>';
+  $('#list').querySelectorAll('.item[data-i]').forEach(d=>d.onclick=()=>{S.sel=+d.dataset.i;S.branch='changes';renderList();renderForm()});
+}
+['#q','#fEra','#fScen','#fSort','#fWarn'].forEach(s=>$(s).addEventListener('input',renderList));
+$('#bAdd').onclick=()=>{const y=(S.events[S.sel]||{}).year||1560;const ev={id:'evt_new_'+Date.now().toString(36),scenarioId:String((S.events[S.sel]||{}).scenarioId||'*'),year:y,season:'春',title:'新しいイベント',desc:'',changes:{message:''}};if(!S.doc){S.doc={historicalEvents:[]};S.events=S.doc.historicalEvents}S.events.push(ev);S.sel=S.events.length-1;touch();renderForm()};
+$('#bDup').onclick=()=>{const ev=S.events[S.sel];if(!ev)return;const c=JSON.parse(JSON.stringify(ev));let n=2;while(S.events.some(e=>e.id===ev.id+'_copy'+n))n++;c.id=ev.id+'_copy'+n;c.title+='（複製）';S.events.splice(S.sel+1,0,c);S.sel++;touch();renderForm()};
+$('#bDel').onclick=()=>{const ev=S.events[S.sel];if(!ev||!confirm(`「${ev.title}」を削除しますか？`))return;S.events.splice(S.sel,1);S.sel=Math.min(S.sel,S.events.length-1);touch();renderForm()};
+function touch(){S.dirty=true;if(S.events[S.sel])EDITED.add(S.events[S.sel]);renderList();renderSide()}
+// ---------- pickers ----------
+function opts(kind){
+  if(kind==='clan')return Object.entries(S.clans).map(([id,c])=>({id,label:c.family||id,sub:id,color:c.color}));
+  if(kind==='prov')return S.provs.map(p=>({id:p.id,label:p.name,sub:`${p.region||''}・${p.castle||''}・${p.id}`}));
+  if(kind==='off')return S.officers.map(o=>({id:o.id,label:o.name,sub:`${clanName(o.clanId)}・${o.birthYear??'?'}〜${o.deathYear??'?'}年・${o.id}`,o}));
+  return [];
+}
+function picker(kind,value,onPick,ph){
+  const wrap=document.createElement('span');wrap.className='pick';
+  const inp=document.createElement('input');inp.placeholder=ph||'検索して選択';
+  const lab=v=>!v?'':kind==='clan'?`${clanName(v)}（${v}）`:kind==='prov'?`${provName(v)}（${v}）`:(S.offMap.get(v)?offLabel(S.offMap.get(v)):v);
+  inp.value=lab(value);wrap.appendChild(inp);let dd=null,act=0,items=[];
+  const close=()=>{if(dd){dd.remove();dd=null}};
+  const show=()=>{close();const q=inp.value.trim();const all=opts(kind);
+    const yr=(S.events[S.sel]||{}).year;
+    items=all.filter(o=>!q||o.label.includes(q)||o.sub.includes(q)||(o.o&&(o.o.reading||o.o.yomi||'').includes(q)));
+    if(kind==='off'&&yr&&!q)items=items.filter(o=>o.o.birthYear<=yr&&o.o.deathYear>=yr);
+    if(kind==='off'&&yr)items.sort((a,b)=>Math.abs((a.o.deathYear||0)-yr)-Math.abs((b.o.deathYear||0)-yr));
+    items=items.slice(0,80);if(!all.length){items=[];}
+    dd=document.createElement('div');dd.className='dd';
+    dd.innerHTML=items.map((o,i)=>`<div data-i="${i}" class="${i===act?'act':''}">${o.color?`<span style="color:${esc(o.color)}">■</span> `:''}${esc(o.label)} <small>${esc(o.sub)}</small></div>`).join('')||`<div class="hint">${all.length?'該当なし':'データ未読込：IDを直接入力してEnter'}</div>`;
+    dd.querySelectorAll('[data-i]').forEach(d=>d.onmousedown=e=>{e.preventDefault();choose(items[+d.dataset.i].id)});wrap.appendChild(dd)};
+  const choose=id=>{inp.value=lab(id);close();onPick(id)};
+  inp.onfocus=()=>{inp.select();act=0;show()};inp.oninput=()=>{act=0;show()};inp.onblur=()=>setTimeout(()=>{close();inp.value=lab(value)},150);
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){act=Math.min(act+1,items.length-1);show()}else if(e.key==='ArrowUp'){act=Math.max(act-1,0);show()}else if(e.key==='Enter'){e.preventDefault();if(items[act])choose(items[act].id);else if(inp.value.trim())choose(inp.value.trim())}else if(e.key==='Escape')close()};
+  return wrap;
+}
+// ---------- form ----------
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k.startsWith('on'))e[k]=v;else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}kids.flat().forEach(k=>k!=null&&e.append(k));return e};
+function field(label,el,hint){return h('div',{class:'row'},h('label',{},label),el,hint?h('span',{class:'hint'},hint):null)}
+function txt(obj,key,{type='text',w,num,onc}={}){const e=h('input',{type,value:obj[key]??''});if(w)e.style.width=w;e.oninput=()=>{let v=e.value;if(num){if(v===''){delete obj[key]}else{v=Number(v);if(Number.isFinite(v))obj[key]=v}}else obj[key]=v;touch();onc&&onc()};return e}
+function clanChips(ev,key,label,hint){
+  const box=h('div');const arr=ev[key]||[];
+  const draw=()=>{box.innerHTML='';(ev[key]||[]).forEach((id,i)=>box.append(h('span',{class:'chip'},clanName(id),h('button',{title:'削除',onclick:()=>{ev[key].splice(i,1);if(!ev[key].length)delete ev[key];touch();draw()}},'×'))));
+    box.append(picker('clan','',id=>{(ev[key]=ev[key]||[]).includes(id)||ev[key].push(id);touch();draw()},'＋勢力を追加'))};
+  draw();return field(label,box,hint)}
+function renderForm(){
+  const F=$('#form');F.innerHTML='';const ev=S.events[S.sel];
+  if(!ev){F.innerHTML='<p class="hint">左の一覧からイベントを選ぶか「＋新規」で作成してください。データが未読込の場合は上部のボタンから events.json を開いてください。</p>';renderSide();return}
+  // basic
+  const b=h('fieldset',{},h('legend',{},'基本情報'));
+  b.append(field('ID',txt(ev,'id',{w:'360px',onc:renderList})),field('題名',txt(ev,'title',{w:'100%',onc:renderList})));
+  const seasonSel=h('select',{},...SEASONS.map(s=>h('option',{value:s},s)));seasonSel.value=ev.season;seasonSel.onchange=()=>{ev.season=seasonSel.value;touch()};
+  b.append(h('div',{class:'row'},h('label',{},'発生時期'),txt(ev,'year',{type:'number',w:'120px',num:1,onc:renderList}),'年',seasonSel,h('span',{class:'hint'},'この年・季節の開始時に発生')));
+  const scSel=h('select',{},h('option',{value:'*'},'＊ 全シナリオ共通'),...S.scen.map(s=>h('option',{value:String(s.id)},`${s.id}：${s.title}（${s.year}年）`)));
+  if(![...scSel.options].some(o=>o.value===String(ev.scenarioId)))scSel.append(h('option',{value:String(ev.scenarioId)},String(ev.scenarioId)));
+  scSel.value=String(ev.scenarioId);scSel.onchange=()=>{ev.scenarioId=scSel.value;touch()};
+  b.append(field('シナリオ',scSel,'このシナリオでのみ発生'));
+  const ta=h('textarea',{rows:6,style:'width:100%'});ta.value=ev.desc||'';ta.oninput=()=>{ev.desc=ta.value;touch()};b.append(h('div',{class:'row'},h('label',{},'本文（desc）'),ta));
+  F.append(b);
+  // conditions
+  const c=h('fieldset',{},h('legend',{},'発生条件・選択肢'));
+  c.append(clanChips(ev,'requiresClans','必要勢力','全勢力が存続しているときだけ発生'));
+  c.append(clanChips(ev,'onlyFrom','移動元限定','この勢力が持つ国だけを領国変遷で動かす'));
+  const fc=h('input',{type:'checkbox'});fc.checked=!!ev.forced;fc.onchange=()=>{if(fc.checked)ev.forced=true;else delete ev.forced;touch()};
+  c.append(field('強制',h('label',{},fc,' 史実を拒否できない（「承知した」のみ）')));
+  const rj=h('input',{type:'checkbox'});rj.checked=!!ev.onReject;rj.onchange=()=>{if(rj.checked)ev.onReject={message:''};else{if(!confirm('「史実を適用しない」側の効果を削除しますか？')){rj.checked=true;return}delete ev.onReject;S.branch='changes'}touch();renderForm()};
+  c.append(field('分岐',h('label',{},rj,' 「史実を適用しない」を選んだ時の別効果（onReject）を設定')));
+  if(ev.isHonnouji)c.append(h('div',{class:'hint'},'※ 本能寺の変（後継者選択）として特別処理されるイベントです（isHonnouji）。'));
+  const extra=Object.keys(ev).filter(k=>!KNOWN_EV.includes(k));if(extra.length||'conditions' in ev)c.append(h('div',{class:'hint'},'保持される未編集フィールド: '+[...extra,...('conditions' in ev?['conditions（ゲーム未使用）']:[])].join(', ')));
+  F.append(c);
+  // branch tabs
+  if(ev.onReject){const t=h('div',{class:'row tabs'},h('b',{},'編集する効果：'),
+    h('button',{class:S.branch==='changes'?'on':'',onclick:()=>{S.branch='changes';renderForm()}},'⚔ 史実を適用'),
+    h('button',{class:S.branch==='onReject'?'on':'',onclick:()=>{S.branch='onReject';renderForm()}},'⚡ 史実を適用しない'));F.append(t)}
+  if(!ev.changes)ev.changes={};
+  const ch=S.branch==='onReject'&&ev.onReject?ev.onReject:ev.changes;
+  const m=h('fieldset',{},h('legend',{},'メッセージ'));const mt=h('textarea',{rows:3,style:'width:100%'});mt.value=ch.message||'';mt.oninput=()=>{ch.message=mt.value;touch()};m.append(mt);F.append(m);
+  F.append(territoryBox(ch),leaderBox(ch),deathBox(ch),paramBox(ch),allianceBox(ch),appointBox(ch),rulesBox(ev));
+  renderSide();
+}
+function del(obj,k){delete obj[k];touch()}
+function territoryBox(ch){
+  const f=h('fieldset',{},h('legend',{},'領国の変遷（territory）'));
+  const tbl=h('table');const draw=()=>{tbl.innerHTML='<tr><th>国</th><th>→ 新しい領主</th><th></th></tr>';
+    Object.entries(ch.territory||{}).forEach(([p,o])=>{tbl.append(h('tr',{},h('td',{},picker('prov',p,np=>{if(np===p)return;const e=Object.entries(ch.territory).map(([k,v])=>k===p?[np,v]:[k,v]);ch.territory=Object.fromEntries(e);touch();draw()})),h('td',{},picker('clan',o,nc=>{ch.territory[p]=nc;touch();drawMap()})),h('td',{},h('button',{class:'danger',onclick:()=>{delete ch.territory[p];touch();draw()}},'削除'))))});
+    tbl.append(h('tr',{},h('td',{colspan:3},picker('prov','',np=>addProv(np),'＋国を追加（検索 または 地図をクリック）'))));drawMap()};
+  const addProv=np=>{ch.territory=ch.territory||{};if(!(np in ch.territory)){const last=Object.values(ch.territory).pop()||'';ch.territory[np]=last}touch();draw()};
+  const map=document.createElementNS('http://www.w3.org/2000/svg','svg');map.id='map';
+  const tip=h('div',{class:'hint'},'地図：クリックで国を追加／解除。金枠＝この効果で変わる国。色は移動先勢力。');
+  function drawMap(){if(!S.provs.length){map.style.display='none';tip.textContent='（provinces.json 未読込のため地図は表示できません）';return}
+    map.innerHTML='';const t=ch.territory||{};
+    S.provs.forEach(p=>{if(!p.d)return;const e=document.createElementNS(map.namespaceURI,'path');e.setAttribute('d',p.d);const own=t[p.id];e.setAttribute('fill',own?((S.clans[own]||{}).color||'#c9a94a'):'#3b3a33');if(own)e.classList.add('chg');
+      const ti=document.createElementNS(map.namespaceURI,'title');ti.textContent=p.name+(own?' → '+clanName(own):'');e.append(ti);
+      e.onclick=()=>{if(p.id in t){delete t[p.id];touch();draw()}else addProv(p.id)};map.append(e)});
+    requestAnimationFrame(()=>{try{const bb=map.getBBox();if(bb.width)map.setAttribute('viewBox',`${bb.x-5} ${bb.y-5} ${bb.width+10} ${bb.height+10}`)}catch(e){}})}
+  f.append(tbl,tip,map);draw();return f}
+function deathBox(ch){
+  const f=h('fieldset',{},h('legend',{},'武将の死亡'));const box=h('div');const cbox=h('table');
+  const draw=()=>{box.innerHTML='';(ch.killOfficerIds||[]).forEach((id,i)=>{const o=S.offMap.get(id);box.append(h('span',{class:'chip'},o?offLabel(o):id+'（不明）',h('button',{onclick:()=>{ch.killOfficerIds.splice(i,1);touch();draw()}},'×')))});
+    box.append(picker('off','',id=>{ch.killOfficerIds=ch.killOfficerIds||[];if(!ch.killOfficerIds.includes(id))ch.killOfficerIds.push(id);touch();draw()},'＋死亡する武将を検索（名前・勢力・ID）'));
+    cbox.innerHTML='<tr><th>確率で討死する武将（chanceKills）</th><th>確率(0〜1)</th><th></th></tr>';
+    (ch.chanceKills||[]).forEach((k,i)=>cbox.append(h('tr',{},h('td',{},picker('off',k.id,id=>{k.id=id;touch()})),h('td',{},txt(k,'chance',{type:'number',w:'100px',num:1})),h('td',{},h('button',{class:'danger',onclick:()=>{ch.chanceKills.splice(i,1);touch();draw()}},'削除')))));
+    cbox.append(h('tr',{},h('td',{colspan:3},h('button',{onclick:()=>{(ch.chanceKills=ch.chanceKills||[]).push({id:'',chance:0.3});touch();draw()}},'＋確率討死を追加'))))};
+  f.append(h('div',{class:'hint'},'確実に死亡（killOfficerIds）。候補はイベント年に存命の武将を没年が近い順に表示。'),box,cbox);draw();return f}
+function fxTable(ch,key,kind,keys,title,hint){
+  const f=h('div',{style:'margin-bottom:12px'},h('h4',{style:'margin:8px 0;color:var(--gold)'},title),hint?h('div',{class:'hint'},hint):null);const tbl=h('table');f.append(tbl);
+  const draw=()=>{tbl.innerHTML='';const obj=ch[key]||{};
+    Object.entries(obj).forEach(([id,fx])=>{const tr=h('tr',{},h('td',{style:'width:280px'},picker(kind,id,nid=>{if(nid===id)return;ch[key]=Object.fromEntries(Object.entries(ch[key]).map(([k,v])=>k===id?[nid,v]:[k,v]));touch();draw()})));
+      const td=h('td');keys.forEach(([k,l])=>{if(k in fx)td.append(h('span',{class:'chip'},l,' ',txt(fx,k,{type:'number',w:'100px',num:1}),h('button',{onclick:()=>{delete fx[k];touch();draw()}},'×')))});
+      const add=h('select',{},h('option',{value:''},'＋項目'),...keys.filter(([k])=>!(k in fx)).map(([k,l])=>h('option',{value:k},l)));add.onchange=()=>{fx[add.value]=add.value==='troopsRate'?1.1:add.value==='defense'?50:10;touch();draw()};
+      td.append(add);tr.append(td,h('td',{},h('button',{class:'danger',onclick:()=>{delete ch[key][id];touch();draw()}},'削除')));tbl.append(tr)});
+    tbl.append(h('tr',{},h('td',{colspan:3},picker(kind,'',nid=>{ch[key]=ch[key]||{};if(!ch[key][nid])ch[key][nid]={};touch();draw()},kind==='clan'?'＋勢力を追加':'＋国を追加'))))};
+  draw();return f}
+function shockTable(ch){const f=h('div',{},h('h4',{style:'margin:8px 0;color:var(--gold)'},'兵力打撃（troopShock）'),h('div',{class:'hint'},'勢力の全領国の兵力に倍率を掛ける（例 0.7 で3割減）'));const tbl=h('table');f.append(tbl);
+  const draw=()=>{tbl.innerHTML='';Object.entries(ch.troopShock||{}).forEach(([id,r])=>{const inp=h('input',{type:'number',step:'0.05',value:r,style:'width:110px'});inp.oninput=()=>{ch.troopShock[id]=Number(inp.value);touch()};
+    tbl.append(h('tr',{},h('td',{},picker('clan',id,nid=>{ch.troopShock=Object.fromEntries(Object.entries(ch.troopShock).map(([k,v])=>k===id?[nid,v]:[k,v]));touch();draw()})),h('td',{},'倍率 ',inp),h('td',{},h('button',{class:'danger',onclick:()=>{delete ch.troopShock[id];touch();draw()}},'削除'))))});
+    tbl.append(h('tr',{},h('td',{colspan:3},picker('clan','',nid=>{(ch.troopShock=ch.troopShock||{})[nid]=0.8;touch();draw()},'＋勢力を追加'))))};draw();return f}
+function paramBox(ch){
+  const f=h('fieldset',{},h('legend',{},'パラメータ変更'));
+  f.append(fxTable(ch,'clanEffects','clan',CLAN_FX,'勢力の全領国への効果（clanEffects）','その勢力が持つ全ての国の士気・治安・防御・兵力を変更（領国変遷の後に適用）'));
+  f.append(fxTable(ch,'provinceEffects','prov',FX_KEYS,'国ごとの効果（provinceEffects）'));
+  f.append(fxTable(ch,'clanResources','clan',[['gold','金'],['rice','兵糧']],'金・兵糧（clanResources）','プレイヤー家は金蔵に加算。AI家は本拠の兵糧に換算（兵糧1/10・金1/20）'));
+  f.append(shockTable(ch));
+  const fam=h('div',{},h('h4',{style:'margin:8px 0;color:var(--gold)'},'飢饉（famine）'));const fb=h('input',{type:'checkbox'});fb.checked=!!ch.famine;
+  const fr=h('span');const drawF=()=>{fr.innerHTML='';if(ch.famine)fr.append(' 兵力倍率 ',txt(ch.famine,'troopRate',{type:'number',w:'100px',num:1}),' 兵糧倍率 ',txt(ch.famine,'riceRate',{type:'number',w:'100px',num:1}))};
+  fb.onchange=()=>{if(fb.checked)ch.famine={troopRate:0.8,riceRate:0.6};else delete ch.famine;touch();drawF()};drawF();fam.append(h('label',{},fb,' 全国で飢饉を起こす'),fr);f.append(fam);
+  f.append(h('div',{class:'hint',style:'margin-top:8px'},'※ 武将個人の能力値（武勇・内政・知略）を変更する効果はゲームエンジンが対応していないため設定できません。'));
+  return f}
+function allianceBox(ch){
+  const f=h('fieldset',{},h('legend',{},'同盟の締結・破棄'));const tbl=h('table');f.append(tbl);
+  const draw=()=>{tbl.innerHTML='<tr><th>種別</th><th>勢力A</th><th>勢力B</th><th>名称・期間（季）</th><th></th></tr>';
+    for(const [key,lab] of [['alliances','締結'],['breakAlliances','破棄']])(ch[key]||[]).forEach((a,i)=>tbl.append(h('tr',{},h('td',{},lab),h('td',{},picker('clan',a.a,v=>{a.a=v;touch()})),h('td',{},picker('clan',a.b,v=>{a.b=v;touch()})),
+      h('td',{},key==='alliances'?[txt(a,'label',{w:'160px'}),' ',txt(a,'durationSeasons',{type:'number',w:'80px',num:1})]:''),h('td',{},h('button',{class:'danger',onclick:()=>{ch[key].splice(i,1);touch();draw()}},'削除')))));
+    tbl.append(h('tr',{},h('td',{colspan:5},h('button',{onclick:()=>{(ch.alliances=ch.alliances||[]).push({a:'',b:'',label:'同盟',durationSeasons:20});touch();draw()}},'＋同盟締結'),' ',h('button',{onclick:()=>{(ch.breakAlliances=ch.breakAlliances||[]).push({a:'',b:''});touch();draw()}},'＋同盟破棄'))))};draw();return f}
+function appointBox(ch){
+  const f=h('fieldset',{},h('legend',{},'城主任命（appoint）'),h('div',{class:'hint'},'史実を適用した場合のみ、指定国の城主に武将を任命'));const tbl=h('table');f.append(tbl);
+  const draw=()=>{tbl.innerHTML='';Object.entries(ch.appoint||{}).forEach(([p,o])=>tbl.append(h('tr',{},h('td',{},picker('prov',p,np=>{ch.appoint=Object.fromEntries(Object.entries(ch.appoint).map(([k,v])=>k===p?[np,v]:[k,v]));touch();draw()})),h('td',{},picker('off',o,v=>{ch.appoint[p]=v;touch()})),h('td',{},h('button',{class:'danger',onclick:()=>{delete ch.appoint[p];touch();draw()}},'削除')))));
+    tbl.append(h('tr',{},h('td',{colspan:3},picker('prov','',np=>{(ch.appoint=ch.appoint||{})[np]=ch.appoint[np]||'';touch();draw()},'＋国を追加'))))};draw();return f}
+function leaderBox(ch){
+  const f=h('fieldset',{},h('legend',{},'当主の指定（setLeader）'),h('div',{class:'hint'},'イベント後、その勢力の当主を指定の武将にする（前の当主は家臣に戻る）。15歳未満・没年後の武将は不可。'));const tbl=h('table');f.append(tbl);
+  const draw=()=>{tbl.innerHTML='<tr><th>勢力</th><th>新しい当主</th><th></th></tr>';Object.entries(ch.setLeader||{}).forEach(([cl,o])=>tbl.append(h('tr',{},h('td',{},picker('clan',cl,nc=>{ch.setLeader=Object.fromEntries(Object.entries(ch.setLeader).map(([k,v])=>k===cl?[nc,v]:[k,v]));touch();draw()})),h('td',{},picker('off',o,v=>{ch.setLeader[cl]=v;touch()},'武将を検索')),h('td',{},h('button',{class:'danger',onclick:()=>{delete ch.setLeader[cl];touch();draw()}},'削除')))));
+    tbl.append(h('tr',{},h('td',{colspan:3},picker('clan','',nc=>{(ch.setLeader=ch.setLeader||{})[nc]=ch.setLeader[nc]||'';touch();draw()},'＋勢力を追加'))))};draw();return f}
+function rulesBox(ev){
+  const f=h('fieldset',{},h('legend',{},'特殊ルール（rules）'),h('div',{class:'hint'},'イベント固有の進行規則。空欄の項目は保存時に省かれます。詳しくは ❓ を参照。'));
+  const R=()=>(ev.rules=ev.rules||{});const sub=k=>(R()[k]=R()[k]||{});
+  const tx=(get,set,ph,w='260px')=>{const e=h('input',{value:get()??'',placeholder:ph||''});e.style.width=w;e.oninput=()=>{set(e.value);touch()};return e};
+  const nm=(obj,key,w='110px',cur)=>{const e=h('input',{type:'number',value:cur??''});e.style.width=w;e.oninput=()=>{if(e.value==='')delete obj()[key];else obj()[key]=Number(e.value);touch()};return e};
+  const r=ev.rules||{};
+  const nn=h('input',{type:'checkbox'});nn.checked=!!r.neverNoop;nn.onchange=()=>{R().neverNoop=nn.checked;touch()};
+  f.append(field('効果なし扱い',h('label',{},nn,' 効果が無くても飛ばさない（neverNoop）')));
+  f.append(field('停止フラグ',tx(()=>r.skipWhenFlag,v=>R().skipWhenFlag=v,'例 honnoujiAverted'),'このフラグが立つと起きない'));
+  f.append(field('前提不成立時',tx(()=>r.setFlagOnPrereqSkip,v=>R().setFlagOnPrereqSkip=v,'立てるフラグ')));
+  f.append(field('不適用時',tx(()=>r.setFlagOnReject,v=>R().setFlagOnReject=v,'立てるフラグ')));
+  const hk=h('select',{},...HOOKS.map(([k,l])=>h('option',{value:k},l)));hk.value=(r.onApply&&r.onApply.hook)||'';hk.onchange=()=>{sub('onApply').hook=hk.value;touch()};
+  f.append(field('適用時',[tx(()=>r.onApply&&r.onApply.flag,v=>sub('onApply').flag=v,'立てるフラグ','200px'),' 処理 ',hk]));
+  const ss=h('select',{},h('option',{value:''},'（同じ）'),...SEASONS.map(x=>h('option',{value:x},x)));ss.value=(r.linkedChoice&&r.linkedChoice.season)||'';ss.onchange=()=>{sub('linkedChoice').season=ss.value;touch()};
+  f.append(field('連動する選択',[tx(()=>r.linkedChoice&&r.linkedChoice.choiceId,v=>sub('linkedChoice').choiceId=v,'選択イベントID','200px'),' 年 ',nm(()=>sub('linkedChoice'),'year','100px',(r.linkedChoice||{}).year),' 季節 ',ss],'年・季節はイベントと違う時だけ'));
+  f.append(field('反乱',[tx(()=>r.rebellion&&r.rebellion.choiceId,v=>sub('rebellion').choiceId=v,'選択イベントID','200px'),' 成功時 ',tx(()=>r.rebellion&&r.rebellion.successEventId,v=>sub('rebellion').successEventId=v,'IFイベントID','240px')]));
+  const al=h('textarea',{rows:2,style:'width:100%',placeholder:'1行に1つ'});al.value=(r.acceptEffectLines||[]).join('\n');al.oninput=()=>{R().acceptEffectLines=al.value.split('\n').map(x=>x.trim()).filter(Boolean);touch()};
+  f.append(h('div',{class:'row'},h('label',{},'効果説明の追加'),al));
+  const pb=()=>sub('playerRejectBonus');const pl=h('input',{value:((r.playerRejectBonus||{}).previewLines||[]).join('／'),placeholder:'説明（／区切り）',style:'width:100%'});pl.oninput=()=>{pb().previewLines=pl.value.split('／').map(x=>x.trim()).filter(Boolean);touch()};
+  f.append(field('不適用時の褒賞',[picker('clan',(r.playerRejectBonus||{}).clanId||'',v=>{pb().clanId=v;touch()},'勢力'),' 金 ',nm(pb,'gold','110px',(r.playerRejectBonus||{}).gold),' 兵糧 ',nm(pb,'rice','110px',(r.playerRejectBonus||{}).rice)],'プレイヤーがその家で不適用を選んだ時'),pl);
+  RULE_JSON.forEach(([k,l,hint])=>{const ta=h('textarea',{rows:r[k]?6:2,style:'width:100%;font-family:Consolas,monospace',placeholder:'{ } 形式の JSON（空欄で削除）'});ta.value=r[k]?JSON.stringify(r[k],null,2):'';const st=h('span',{class:'hint'});
+    ta.oninput=()=>{const v=ta.value.trim();if(!v){if(ev.rules)delete ev.rules[k];st.textContent='';touch();return}try{const j=JSON.parse(v);if(!j||typeof j!=='object'||Array.isArray(j))throw 0;R()[k]=j;st.textContent='✔';st.style.color='var(--ok)';touch()}catch(e){st.textContent='⛔ JSON の書式が正しくありません（未反映）';st.style.color='var(--red)'}};
+    f.append(h('div',{style:'margin-top:8px'},h('b',{style:'color:var(--gold)'},l),' ',h('span',{class:'hint'},hint),' ',st,ta))});
+  return f}
+function renderChoiceRules(){const b=$('#choiceBody');b.innerHTML='';if(!S.doc){b.textContent='events.json を読み込んでください';return}
+  const tbl=h('table');b.append(tbl);const draw=()=>{const R=S.doc.choiceEventRules||{};tbl.innerHTML='<tr><th>選択イベントID</th>'+CHOICE_RULE_KEYS.map(k=>`<th>${k[1]}</th>`).join('')+'<th></th></tr>';
+    Object.entries(R).forEach(([id,rule])=>tbl.append(h('tr',{},h('td',{},id),...CHOICE_RULE_KEYS.map(([k])=>{if(k==='setFlagOnIfChoice'){const e=h('input',{value:rule[k]||'',style:'width:170px'});e.oninput=()=>{if(e.value)rule[k]=e.value;else delete rule[k];S.dirty=true;renderList()};return h('td',{},e)}const c=h('input',{type:'checkbox'});c.checked=!!rule[k];c.onchange=()=>{if(c.checked)rule[k]=true;else delete rule[k];S.dirty=true;renderList()};return h('td',{},c)}),
+      h('td',{},h('button',{class:'danger',onclick:()=>{delete R[id];S.dirty=true;draw()}},'削除')))));
+    const ni=h('input',{placeholder:'選択イベントID',style:'width:200px'});tbl.append(h('tr',{},h('td',{colspan:6},ni,' ',h('button',{onclick:()=>{const id=ni.value.trim();if(!id)return;S.doc.choiceEventRules=S.doc.choiceEventRules||{};if(!S.doc.choiceEventRules[id])S.doc.choiceEventRules[id]={};S.dirty=true;draw()}},'＋追加'))))};draw()}
+$('#bChoice').onclick=()=>{renderChoiceRules();$('#choiceDlg').showModal()};
+// ---------- side ----------
+const sgn=n=>(n>0?'+':'')+Number(n).toLocaleString('ja-JP');
+function fxLines(c){const L=[];if(!c)return L;
+  const byClan={};Object.entries(c.territory||{}).forEach(([p,o])=>(byClan[o]=byClan[o]||[]).push(provName(p)));
+  Object.entries(byClan).forEach(([o,ps])=>L.push(`🏯 ${ps.join('・')} が ${clanName(o)} の領国に`));
+  (c.killOfficerIds||[]).forEach(id=>L.push(`【没】 ${offName(id)} 死去`));(c.chanceKills||[]).forEach(k=>L.push(`🎲 ${offName(k.id)} 討死の恐れ（${Math.round(k.chance*100)}%）`));
+  const fxs=fx=>FX_KEYS.filter(([k])=>k in fx).map(([k,l])=>k==='troopsRate'?`兵力×${fx[k]}`:k==='defense'?`防御=${fx[k]}`:`${l.split(' ')[0]}${sgn(fx[k])}`).join('、');
+  Object.entries(c.clanEffects||{}).forEach(([k,fx])=>L.push(`⚔ ${clanName(k)}：${fxs(fx)}`));Object.entries(c.provinceEffects||{}).forEach(([k,fx])=>L.push(`🗾 ${provName(k)}：${fxs(fx)}`));
+  Object.entries(c.clanResources||{}).forEach(([k,r])=>L.push(`💰 ${clanName(k)}：${r.gold?'金'+sgn(r.gold)+' ':''}${r.rice?'兵糧'+sgn(r.rice):''}`));
+  Object.entries(c.troopShock||{}).forEach(([k,r])=>L.push(`🩸 ${clanName(k)} 兵力×${r}`));if(c.famine)L.push(`🌾 飢饉（兵力×${c.famine.troopRate}・兵糧×${c.famine.riceRate}）`);
+  (c.alliances||[]).forEach(a=>L.push(`🤝 ${clanName(a.a)}と${clanName(a.b)}が${a.label||'同盟'}を締結`));(c.breakAlliances||[]).forEach(a=>L.push(`💔 ${clanName(a.a)}と${clanName(a.b)}の同盟破棄`));
+  Object.entries(c.appoint||{}).forEach(([p,o])=>L.push(`👤 ${provName(p)}城主に${offName(o)}`));
+  Object.entries(c.setLeader||{}).forEach(([cl,o])=>L.push(`👑 ${clanName(cl)}の当主：${offName(o)}`));return L}
+function renderSide(){const ev=S.events[S.sel];
+  if(!ev){$('#preview').innerHTML='';$('#warns').innerHTML='';$('#json').textContent='';return}
+  const box=(t,c,extra=[])=>`<div class="fx"><b>${t}</b><br>${esc(c.message||'')}<br>${[...fxLines(c),...extra.map(x=>'✦ '+x)].map(esc).join('<br>')}</div>`;
+  const rr=ev.rules||{};const rTags=[rr.neverNoop&&'効果なしでも発生',rr.skipWhenFlag&&`「${rr.skipWhenFlag}」で停止`,rr.linkedChoice&&`選択「${rr.linkedChoice.choiceId}」と連動`,rr.rebellion&&'反乱イベント',rr.succession&&'後継者選択',rr.clanCollapse&&`${clanName(rr.clanCollapse.from)}家滅亡`].filter(Boolean);
+  $('#preview').innerHTML=`<div class="hint">📜 ${esc(ev.year)}年 ${esc(ev.season)}</div><h3>${esc(ev.title)}</h3><div style="line-height:1.8">${esc(ev.desc)}</div>${box(ev.forced?'【確定】':'【史実を適用】',ev.changes||{},[...((ev.rules||{}).acceptEffectLines||[]),...((((ev.rules||{}).afterApply||{}).playerBonus||{}).previewLines||[])])}${ev.onReject?box('【史実を適用しない】',ev.onReject):''}${rr.playerRejectBonus&&!ev.forced?box('【不適用時（プレイヤー）】',{},rr.playerRejectBonus.previewLines||[]):''}${rTags.length?`<div class="hint" style="margin-top:8px">⚙ ${rTags.map(esc).join('・')}</div>`:''}<div class="row"><button>${ev.forced?'承知した':'⚔️ 史実通り効果を適用'}</button>${ev.forced?'':`<button>${ev.onReject?'⚡ 史実を適用しない':'🛡️ 史実に抗い現状維持 (効果なし)'}</button>`}</div>`;
+  const W=validate(ev);$('#warns').innerHTML=W.length?W.map(w=>`<div class="${w.e?'e':''}">${w.e?'⛔':'⚠'} ${esc(w.m)}</div>`).join(''):'<div style="color:var(--ok)">✔ 問題はありません</div>';
+  $('#json').textContent=JSON.stringify(ev,null,2);
+}
+autoload();
+</script></body></html>

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check scenario index
+        run: node tools/scenario-index.mjs --check
+
+      - name: Validate game data
+        run: node tools/validate-data.mjs --strict
+
+      - name: Check cache-buster version hash
+        run: node tools/bump-version.mjs --check
+
+      - name: Install devDependencies for HTML audit
+        run: npm install --no-audit --no-fund acorn acorn-walk
+
+      - name: Audit innerHTML usage
+        run: node tools/html-audit.mjs
+
+      - name: Verify opening strategy and deployment rules
+        run: npm run test:deployment
+
+      - name: Verify static SEO build
+        run: python3 tools/build_static.py

@@ -1,0 +1,27 @@
+{
+  "name": "tenka-touitsu-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "戦国天下統一伝 〜群雄割拠の覇道〜 & 日本史 勢力図・人物一覧 ～日本通史総覧～",
+  "scripts": {
+    "validate": "node tools/validate-data.mjs",
+    "validate:strict": "node tools/validate-data.mjs --strict",
+    "check:scenarios": "node tools/scenario-index.mjs --check",
+    "check:version": "node tools/bump-version.mjs --check",
+    "bump:version": "node tools/bump-version.mjs",
+    "audit:html": "node tools/html-audit.mjs",
+    "smoke": "node tools/smoke-test.mjs",
+    "test:deployment": "node tools/deployment-test.mjs",
+    "selfplay": "node tools/selfplay.mjs",
+    "build:derived": "python tools/build_derived_data.py",
+    "build:static": "python tools/build_static.py"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "acorn-walk": "^8.3.4",
+    "jsdom": "^25.0.1",
+    "lucide": "1.66.0",
+    "playwright-core": "^1.49.0",
+    "sweetalert2": "^11.14.5"
+  }
+}

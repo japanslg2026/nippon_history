@@ -4,3 +4,8 @@
 *.before_*
 __pycache__/
 *.pyc
+node_modules/
+.smoke-save.json
+/.local-seo/
+.DS_Store
+Thumbs.db

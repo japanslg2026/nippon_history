@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://japanslg2026.github.io/nippon_history/sitemap.xml
