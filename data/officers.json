@@ -73049,7 +73049,7 @@
     "name": "北畠具親",
     "era": "sengoku",
     "birthYear": 1551,
-    "deathYear": 1615,
+    "deathYear": 1586,
     "defaultProv": "ise",
     "clanId": "kitabatake",
     "isDaimyo": false,
@@ -73058,7 +73058,10 @@
     "military": 61,
     "politic": 46,
     "intel": 54,
-    "skill": "三瀬の変の復讐"
+    "skill": "三瀬の変の復讐",
+    "rank": "",
+    "troops": 3000,
+    "compatibility": 50
   },
   {
     "id": "off_kitabatake_harutomo",
