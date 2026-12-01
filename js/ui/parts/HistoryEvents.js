@@ -2,7 +2,7 @@
  * @file js/ui/parts/HistoryEvents.js - UIManager から機能別に分割したメソッド群（2個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=h7cc66cc301';
+import { formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=h9fd8669841';
 export const HistoryEventsMethods = {
 
   // ============================================================================

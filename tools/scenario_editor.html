@@ -1582,6 +1582,7 @@
   </style>
 
   <style id="indexDesignSync">
+:root { --ui-zoom: 1; }
 /* index.html（日本史勢力図）の現行デザイン（PC版）を自動抽出して適用 2026-11-13 */
 :root {
       --bg-deep: #0f0a06;
@@ -3742,6 +3743,245 @@ button, input, select, textarea, table, th, td {
 }
 /* from id="pcClearHighlightAutoHide" */
 .stat-pills-in-exp { display: none !important; }
+
+/* index.html 現行CSS(css/*.css)との差分を同期 2026-12-01（ページ全体zoomは座標計算に影響するため除外） */
+/* from css/main.css */
+.prov-path {
+      stroke: none;
+      stroke-width: 0.5px;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      fill-opacity: 1;
+      paint-order: fill stroke;
+      transition: fill 0.2s ease, fill-opacity 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight .prov-path.dimmed {
+      fill-opacity: 1;
+      stroke: none;
+      filter: grayscale(0.38) brightness(0.92);
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight .prov-path.dimmed:hover {
+      fill-opacity: 1;
+      filter: grayscale(0.22) brightness(0.96);
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight .prov-path.clan-highlighted {
+      fill-opacity: 1;
+      filter: brightness(1.08);
+      stroke: none;
+    }
+/* from css/main.css */
+#mapSeamsGroup {
+      pointer-events: none;
+    }
+/* from css/main.css */
+#mapSeamsGroup .map-seam-line {
+      vector-effect: non-scaling-stroke;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight #mapSeamsGroup .map-seam-line.dimmed {
+      filter: grayscale(0.38) brightness(0.92);
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight #mapSeamsGroup .map-seam-line.clan-highlighted {
+      filter: brightness(1.08);
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight .kamon-badge-group.dimmed {
+      opacity: 0.65;
+      filter: grayscale(0.35);
+    }
+/* from css/main.css */
+#atlasMapSvg.has-clan-highlight .prov-label-text.dimmed {
+      opacity: 0.68;
+    }
+/* from css/main.css */
+.modal-window {
+      background: linear-gradient(180deg, #21170f 0%, #120c07 100%);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      width: calc(96vw / var(--ui-zoom, 1));
+      max-width: 1440px;
+      max-height: calc(90vh / var(--ui-zoom, 1));
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      font-size: 12pt;
+    }
+/* from css/main.css */
+.mk-card {
+      background: linear-gradient(180deg, #1f150d 0%, #120c07 100%);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      width: calc(96vw / var(--ui-zoom, 1));
+      max-width: 1480px;
+      height: calc(92vh / var(--ui-zoom, 1));
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      color: var(--text-main);
+    }
+/* from css/index-patches-pre.css */
+@media (min-width: 1101px) {
+  .map-left-overlay-stack > #mapDaimyoBox {
+    pointer-events: auto;
+    align-self: flex-start;
+    margin: 0 !important;
+    height: auto !important;        
+    min-height: 0 !important;
+    max-height: calc(40vh / var(--ui-zoom, 1));
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+  .map-left-overlay-stack > #mapDaimyoBox.sp-unselected { display: none !important; }
+  .map-left-overlay-stack > #mapDaimyoBox #daimyoDetailContent > :last-child,
+  .map-left-overlay-stack > #mapDaimyoBox .overlay-box-body:last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+}
+/* from css/index-patches-pre.css */
+@media (min-width: 1101px) {
+  .timeline-dock { transition: margin-right 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  body.atlas-drawer-open .timeline-dock { margin-right: calc(min(440px, calc(38vw / var(--ui-zoom, 1))) + 16px); }
+  
+  .map-left-overlay-stack { transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  body.atlas-drawer-open .map-left-overlay-stack { right: calc(min(440px, calc(38vw / var(--ui-zoom, 1))) + 24px); max-width: none; }
+}
+/* from css/index-patches-pre.css */
+.sp-prov-officers-btn { display: none; }
+/* from css/pcClearHighlightAutoHide.css */
+@media (min-width: 1101px) {
+  #mapScenBox {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #mapScenBox .overlay-box-header {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  #mapScenBox:not(.is-expanded) .overlay-box-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  #mapScenBox #overlayScenTitle {
+    display: none !important;
+  }
+  #mapScenBox #overlayScenSub {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12.5pt;
+    font-weight: bold;
+    color: var(--gold-bright);
+  }
+  #mapScenBox #scenMoreBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0 0 0 auto;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--gold-bright);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  #mapScenBox #scenMoreBtn:hover {
+    background: rgba(212, 175, 55, 0.14);
+  }
+  #mapScenBox #scenMoreBtn svg {
+    width: 24px;
+    height: 24px;
+    fill: rgba(212, 175, 55, 0.14);
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+  #mapScenBox #scenMoreBtn[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  #mapScenBox:not(.is-expanded) #overlayScenDesc {
+    display: none !important;
+  }
+  #mapScenBox.is-expanded #overlayScenDesc {
+    display: block !important;
+  }
+  #mapScenBox #overlayScenDesc {
+    font-size: 11pt !important;
+    line-height: 1.48 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+}
+/* from css/index-patches.css */
+.officer-list-title-sp { display: none; }
+/* from css/mobile-narrow-screen-guard.css */
+.atlas-drawer-grabber {
+  display: none;
+}
+/* from css/mobile-narrow-screen-guard.css */
+.right-sidebar #mapDaimyoBox.sp-unselected {
+  display: none !important;
+}
+/* from css/mobile-narrow-screen-guard.css */
+@media (min-width: 1101px) {
+  .right-sidebar {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: min(440px, calc(38vw / var(--ui-zoom, 1))) !important;
+    max-width: 460px !important;
+    z-index: 45 !important;
+    background: linear-gradient(180deg, rgba(26, 18, 11, 0.975) 0%, rgba(15, 10, 6, 0.985) 100%) !important;
+    border: 1px solid var(--border-gold) !important;
+    border-radius: 10px !important;
+    box-shadow: -10px 0 32px rgba(0, 0, 0, 0.8) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 0 10px 10px !important;
+    overflow-y: auto !important;
+    transform: translateX(calc(100% + 24px)) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.26s !important;
+  }
+
+  .right-sidebar > .atlas-drawer-topbar {
+    margin: 0 -10px 2px -10px;
+    border-radius: 9px 9px 0 0;
+  }
+
+  .right-sidebar.is-open {
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .atlas-drawer-peek-btn {
+    display: none !important;
+  }
+}
 
 /* ===== エディタ専用の上書き（index.html の右パネル表示中レイアウトを常時適用） ===== */
 .right-sidebar.is-open { overflow-y: auto !important; }
@@ -5937,7 +6177,47 @@ button, input, select, textarea, table, th, td {
         return '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + col + ';display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:' + Math.round(sz * 0.45) + 'px;color:#fff;border:1px solid rgba(255,255,255,0.4);">' + esc(fam.charAt(0)) + '</div>';
       }
 
-      function buildClanOptionsHtml(selectedClanId, includeBlank, includeRonin) {
+      // 指定した国を現シナリオで支配している大名家を、プルダウン先頭に固定表示するためのoptgroup HTML
+      // 国の支配大名情報 {id, name(国名), label} を、現在計算済みのシナリオ状態から取得
+      function getProvRulerInfo(provId, year) {
+        if (!provId || !State.computedProvs || !State.computedProvs.has(provId)) return null;
+        var pE = State.computedProvs.get(provId);
+        var rid = pE && pE.ownerId;
+        if (!rid || rid === 'ronin' || !State.clans || !State.clans[rid]) return null;
+        var yr = year != null ? year : (State.currentScenario ? State.currentScenario.year : 1560);
+        var cE = State.computedClans ? State.computedClans.get(rid) : null;
+        var ld = cE && cE.leaderName ? '（' + cE.leaderName + '）' : '';
+        return { id: rid, name: pE.name || provId, label: getClanFamilyName(rid, yr) + ld + ' [' + rid + ']' };
+      }
+
+      // infos: 支配大名情報（単数 or 配列）。複数ある場合は同じグループ内に並べる
+      function buildPinnedRulerGroupFromInfo(infos, suffix) {
+        var arr = !infos ? [] : (Array.isArray(infos) ? infos : [infos]);
+        if (!arr.length) return '';
+        return '<optgroup label="【この国（' + esc(arr[0].name) + '）を支配する大名家' + (suffix || '') + '】" data-pinned-ruler="1">' +
+          arr.map(function (i) { return '<option value="' + esc(i.id) + '">👑 ' + esc(i.label) + '</option>'; }).join('') +
+          '</optgroup>';
+      }
+
+      function buildPinnedRulerGroupHtml(provId) {
+        return buildPinnedRulerGroupFromInfo(getProvRulerInfo(provId));
+      }
+
+      // 既に描画済みの大名家プルダウンの先頭固定グループを、国の変更に合わせて差し替える
+      function refreshPinnedRulerGroup(selectEl, provId, htmlOverride) {
+        if (!selectEl) return;
+        var old = selectEl.querySelector('optgroup[data-pinned-ruler]');
+        if (old) old.parentNode.removeChild(old);
+        var html = (htmlOverride !== undefined) ? htmlOverride : buildPinnedRulerGroupHtml(provId);
+        if (!html) return;
+        var tmp = document.createElement('select');
+        tmp.innerHTML = html;
+        var keep = selectEl.value;
+        selectEl.insertBefore(tmp.firstChild, selectEl.firstChild);
+        selectEl.value = keep;
+      }
+
+      function buildClanOptionsHtml(selectedClanId, includeBlank, includeRonin, pinProvId) {
         var year = State.currentScenario ? State.currentScenario.year : 1560;
         var activeIds = Array.from(State.computedClans.keys()).filter(function (c) { return c && c !== 'ronin'; });
         var allIds = Object.keys(State.clans).filter(function (c) { return c !== 'ronin'; });
@@ -5946,7 +6226,7 @@ button, input, select, textarea, table, th, td {
         var inactiveIds = allIds.filter(function (c) { return activeIds.indexOf(c) === -1; });
         inactiveIds.sort(function (a, b) { return getClanFamilyName(a, year).localeCompare(getClanFamilyName(b, year), 'ja'); });
 
-        var html = '';
+        var html = buildPinnedRulerGroupHtml(pinProvId);
         if (includeBlank) {
           html += '<option value="" ' + (!selectedClanId ? 'selected' : '') + '>🏳️ 空白地（無主・国人自治）</option>';
         }
@@ -7258,7 +7538,7 @@ button, input, select, textarea, table, th, td {
                   '<option value="ronin" ' + (role === 'ronin' ? 'selected' : '') + '>🍂 浪人（在野）</option>' +
                 '</select>' +
                 '<select class="off-clan-select searchable-select" data-search-type="clan" data-oid="' + esc(o.id) + '" title="所属大名家（文字入力で絞り込み）">' +
-                  buildClanOptionsHtml(isRonin ? 'ronin' : o.clanId, false, true) +
+                  buildClanOptionsHtml(isRonin ? 'ronin' : o.clanId, false, true, pEntry.id) +
                 '</select>' +
                 '<select class="off-prov-select searchable-select" data-search-type="prov" data-oid="' + esc(o.id) + '" title="所在する城・国（文字入力で絞り込み）">' +
                   provOptionsHtml +
@@ -7353,7 +7633,7 @@ button, input, select, textarea, table, th, td {
                   '<label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkAsgOnlyClan"><span>この大名家のみ</span></label>' +
                   '<label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkAsgOnlyUnassigned"><span>未配属のみ</span></label>' +
                 '</div>' +
-                '<label class="edit-field"><span>配属する所属大名家</span><select id="asgClanSelect" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(defaultClan, false, true) + '</select></label>' +
+                '<label class="edit-field"><span>配属する所属大名家</span><select id="asgClanSelect" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(defaultClan, false, true, pid) + '</select></label>' +
                 '<label class="edit-field"><span>配属する身分</span>' +
                   '<select id="asgRoleSelect">' +
                     '<option value="vassal" selected>⚔️ 家臣（一般配下）</option>' +
@@ -7372,7 +7652,7 @@ button, input, select, textarea, table, th, td {
               '<div class="edit-form-grid">' +
                 '<label class="edit-field"><span>武将氏名（必須）</span><input type="text" id="newOffName" placeholder="例：金子十郎"></label>' +
                 '<label class="edit-field"><span>武将ID（空欄で自動生成）</span><input type="text" id="newOffId" placeholder="off_custom_..."></label>' +
-                '<label class="edit-field"><span>所属大名家</span><select id="newOffClan" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(defaultClan, false, true) + '</select></label>' +
+                '<label class="edit-field"><span>所属大名家</span><select id="newOffClan" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(defaultClan, false, true, pid) + '</select></label>' +
                 '<label class="edit-field"><span>身分</span>' +
                   '<select id="newOffRole">' +
                     '<option value="vassal" selected>⚔️ 家臣</option>' +
@@ -7618,7 +7898,7 @@ button, input, select, textarea, table, th, td {
                     '<option value="excluded" ' + (curRole === 'excluded' ? 'selected' : '') + '>🚫 未登場・除外</option>' +
                   '</select>' +
                 '</label>' +
-                '<label class="edit-field" style="margin:0;"><span>現シナリオ所属大名</span><select id="omScenClan" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(curClan, false, true) + '</select></label>' +
+                '<label class="edit-field" style="margin:0;"><span>現シナリオ所属大名</span><select id="omScenClan" class="searchable-select" data-search-type="clan">' + buildClanOptionsHtml(curClan, false, true, curProv) + '</select></label>' +
                 '<label class="edit-field" style="margin:0;"><span>現シナリオ所在城（国）</span><div style="display:flex; gap:6px; align-items:center;"><select id="omScenProv" class="searchable-select" data-search-type="prov" style="flex:1;">' + curProvOpts + '</select><button type="button" class="btn-action gold" id="btnPickScenProvOnMap" style="white-space:nowrap; padding:4px 8px;">🗾 地図から選ぶ</button></div></label>' +
                 '<div style="display:flex; align-items:flex-end;">' +
                   '<button type="button" class="om-apply-scen-btn" id="btnOmApplyScen">⚡ 現シナリオ配置を更新</button>' +
@@ -7735,6 +8015,11 @@ button, input, select, textarea, table, th, td {
           }
 
           // プルダウン変更時もプレビューを即時更新
+          // 所在国を変えたら、所属大名家プルダウン先頭の「この国を支配する大名家」も更新
+          var omScenProvEl = document.getElementById('omScenProv');
+          if (omScenProvEl) omScenProvEl.addEventListener('change', function () {
+            refreshPinnedRulerGroup(document.getElementById('omScenClan'), omScenProvEl.value);
+          });
           ['omScenRole', 'omScenClan', 'omScenProv'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.addEventListener('change', renderScenPlacementPreview);
@@ -7816,7 +8101,14 @@ button, input, select, textarea, table, th, td {
                 computeScenarioState(s);
                 var a = State.activeOfficers.find(function (x) { return x.id === oid; });
                 var aff = s.officerAffiliations ? s.officerAffiliations[oid] : null;
+                // このシナリオで各国を支配している大名家（プルダウン先頭の固定表示用）
+                var rulers = {};
+                State.computedProvs.forEach(function (pE, pid) {
+                  var inf = getProvRulerInfo(pid, s.year);
+                  if (inf) rulers[pid] = inf;
+                });
                 rows.push({
+                  rulers: rulers,
                   scen: s,
                   appears: !!a,
                   explicit: !!aff,
@@ -7831,17 +8123,22 @@ button, input, select, textarea, table, th, td {
             }
             return rows;
           }
-          function xClanOpts(sel, noSel) {
+          var xRowRulers = {};   // シナリオID → {国ID: 支配大名情報}
+          function xClanOpts(sel, noSel, pinHtml) {
             var h = buildClanOptionsHtml(sel, false, true);
             if (noSel) h = h.replace(/ selected/g, '');
             var i = h.indexOf('</option>', h.indexOf('value="ronin"'));
             var ex = '<option value="__excluded">🚫 未登場（このシナリオに登場させない）</option>'.replace('value="__excluded"', 'value="__excluded"' + (sel === '__excluded' ? ' selected' : ''));
-            return i < 0 ? ex + h : h.slice(0, i + 9) + ex + h.slice(i + 9);
+            h = i < 0 ? ex + h : h.slice(0, i + 9) + ex + h.slice(i + 9);
+            return (pinHtml || '') + h;
           }
           var ROLE_LABEL = { daimyo: '当主', governor: '城主', vassal: '家臣', ronin: '浪人', excluded: '未登場' };
           function renderXScenTable() {
             var showAll = document.getElementById('omXShowAll').checked;
-            var rows = collectXScenRows().filter(function (r) { return showAll || r.appears; });
+            var allRows = collectXScenRows();
+            xRowRulers = {};
+            allRows.forEach(function (r) { xRowRulers[String(r.scen.id)] = r.rulers; });
+            var rows = allRows.filter(function (r) { return showAll || r.appears; });
             var wrap = document.getElementById('omXTableWrap');
             if (!rows.length) { wrap.innerHTML = '<div style="color:var(--text-sub); padding:6px;">この武将が登場するシナリオはありません。</div>'; return; }
             var html = '<table style="width:100%; border-collapse:collapse; font-size:9.5pt;"><thead><tr style="color:var(--gold-pale); text-align:left;">' +
@@ -7855,7 +8152,7 @@ button, input, select, textarea, table, th, td {
                 '<td><input type="checkbox" class="omXChk"' + (r.appears ? ' checked' : '') + '></td>' +
                 '<td style="white-space:nowrap;">' + fmtYear(r.scen.year) + '年 ' + esc(r.scen.title || '') + (r.scen === State.currentScenario ? ' <b style="color:var(--gold-bright);">(現)</b>' : '') + '</td>' +
                 '<td style="white-space:nowrap;">' + (ROLE_LABEL[r.role] || r.role) + (r.explicit ? ' <small title="officerAffiliations 明示設定あり">★</small>' : '') + (r.excluded ? ' <small>(除外)</small>' : '') + '</td>' +
-                '<td><select class="omXClan" style="max-width:180px;">' + xClanOpts(r.appears ? r.clanId : '__excluded') + '</select></td>' +
+                '<td><select class="omXClan" style="max-width:180px;">' + xClanOpts(r.appears ? r.clanId : '__excluded', false, buildPinnedRulerGroupFromInfo(r.rulers[r.provId])) + '</select></td>' +
                 '<td><select class="omXProv" style="max-width:150px;">' + provOpts + '</select></td>' +
               '</tr>';
             });
@@ -7863,12 +8160,30 @@ button, input, select, textarea, table, th, td {
             wrap.querySelectorAll('select.omXClan, select.omXProv').forEach(function (sel) {
               sel.addEventListener('change', function () { sel.closest('tr').querySelector('.omXChk').checked = true; });
             });
+            // 国を変えたら、その行のシナリオでその国を支配している大名家を所属大名家プルダウン先頭に出し直す
+            wrap.querySelectorAll('select.omXProv').forEach(function (sel) {
+              sel.addEventListener('change', function () {
+                var tr = sel.closest('tr');
+                var rl = xRowRulers[tr.getAttribute('data-xs-id')] || {};
+                refreshPinnedRulerGroup(tr.querySelector('.omXClan'), sel.value, buildPinnedRulerGroupFromInfo(rl[sel.value]));
+              });
+            });
             document.getElementById('omXAll').onchange = function (e) {
               wrap.querySelectorAll('.omXChk').forEach(function (c) { c.checked = e.target.checked; });
             };
           }
           document.getElementById('omXShowAll').onchange = renderXScenTable;
           renderXScenTable();
+          // 一括欄：選んだ国を各シナリオで支配している大名家（重複なし）を、一括所属大名家プルダウン先頭に表示
+          var omXBulkProvEl = document.getElementById('omXBulkProv');
+          if (omXBulkProvEl) omXBulkProvEl.addEventListener('change', function () {
+            var pid = omXBulkProvEl.value, seen = {}, list = [];
+            Object.keys(xRowRulers).forEach(function (sid) {
+              var inf = xRowRulers[sid][pid];
+              if (inf && !seen[inf.id]) { seen[inf.id] = 1; list.push(inf); }
+            });
+            refreshPinnedRulerGroup(document.getElementById('omXBulkClan'), pid, buildPinnedRulerGroupFromInfo(list, '（各シナリオ）'));
+          });
           document.getElementById('btnOmXBulkFill').onclick = function () {
             var bc = document.getElementById('omXBulkClan').value;
             var bp = document.getElementById('omXBulkProv').value;

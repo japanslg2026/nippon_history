@@ -2,7 +2,7 @@
  * @file js/core/state/StatsAndSuccession.js - GameState から機能別に分割したメソッド群（52個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=h7cc66cc301';
+import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=h9fd8669841';
 export const StatsAndSuccessionMethods = {
 
   // 城主不在のとき、国司在京・天領代官・無名の城代を分ける,
@@ -570,6 +570,28 @@ export const StatsAndSuccessionMethods = {
     return ids;
   },
 
+  // シナリオ開始時の史実城主指定（governors.json の支城城主は15歳未満でも登場可能）
+  computeScenarioStartLordIds(scen) {
+    const ids = new Set();
+    if (!scen) return ids;
+    const sid = String(scen.id);
+    const histMap = (window.SCENARIO_HISTORICAL_GOVERNORS && window.SCENARIO_HISTORICAL_GOVERNORS[sid]) || {};
+    const pinMap = (window.PINNED_SCENARIO_GOVERNORS && window.PINNED_SCENARIO_GOVERNORS[sid]) || {};
+    const merged = { ...histMap, ...pinMap };
+    const master = window.OFFICERS_MASTER || [];
+    const byId = new Set(master.map(o => o && o.id).filter(Boolean));
+    Object.values(merged).forEach(val => {
+      if (!val || typeof val !== 'string') return;
+      if (byId.has(val)) {
+        ids.add(val);
+      } else {
+        const hit = master.find(o => o && o.name === val);
+        if (hit) ids.add(hit.id);
+      }
+    });
+    return ids;
+  },
+
   enforcePlayableHeads(scen) {
     if (!scen || (this.isVirtualScenario && this.isVirtualScenario())) return;
     const Y = Number(this.year);
@@ -614,7 +636,7 @@ export const StatsAndSuccessionMethods = {
       const b = Number(m.birthYear), d = Number(m.deathYear);
       if (m.birthYear == null || m.deathYear == null || Number.isNaN(b) || Number.isNaN(d)) return true;
       if (Y > d || Y < b) return false;
-      if (Y - b < 15 && !(o.isDaimyo && this._startHeadIds && this._startHeadIds.has(o.id))) return false;
+      if (Y - b < 15 && !((o.isDaimyo && this._startHeadIds && this._startHeadIds.has(o.id)) || (this._startLordIds && this._startLordIds.has(o.id) && o.assignedProvId))) return false;
       return true;
     };
     const removed = this.activeOfficers.filter(o => !ok(o));
@@ -651,6 +673,14 @@ export const StatsAndSuccessionMethods = {
     // 開始後: 開始時に幼少当主として立った武将が当主のままなら残す
     const o = existing || off;
     return !!(o._startChildHead && o.isDaimyo && !o.isDead);
+  },
+
+  isStartChildLord(off, existing) {
+    if (!off) return false;
+    if (this._isSwitchingScenario) return !!(this._startLordIds && this._startLordIds.has(off.id) && Number(this.year) === Number(this.currentScenario?.year));
+    // 開始後: 開始時に幼少城主として立った武将が城主在任中なら残す
+    const o = existing || off;
+    return !!(o._startChildLord && !o.isDead && (this.provinces || []).some(p => p.governorId === o.id));
   },
 
   officerCanInherit(off) {

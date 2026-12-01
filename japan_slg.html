@@ -65,22 +65,22 @@
 
   <!-- Google Fonts: 武士の魂が宿る力強い和風・毛筆フォント -->
   <!-- 起動高速化: ゲームデータJSONをHTML解析と並行して先読み -->
-  <link rel="preload" href="data/scenarios/1560.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/scenarios_meta.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/clans.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/provinces.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/officers_lite.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/governors.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/events.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
-  <link rel="preload" href="data/rules.json?v=h7cc66cc301" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/scenarios/1560.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/scenarios_meta.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/clans.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/provinces.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/officers_lite.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/governors.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/events.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/rules.json?v=h9ac64dc573" as="fetch" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Dela+Gothic+One&amp;family=Sawarabi+Mincho&amp;family=Shippori+Mincho:wght@600;700;800&amp;family=Yuji+Boku&amp;display=swap" rel="stylesheet">
 
   <!-- モジュール化されたCSSスタイルシート (1080p最適化・和風デザイン) -->
-  <link rel="stylesheet" href="css/style.css?v=h7cc66cc301">
-  <link rel="stylesheet" href="css/encyclopedia.css?v=h7cc66cc301">
-  <link rel="stylesheet" href="css/startscreen.css?v=h7cc66cc301">
+  <link rel="stylesheet" href="css/style.css?v=h9ac64dc573">
+  <link rel="stylesheet" href="css/encyclopedia.css?v=h9ac64dc573">
+  <link rel="stylesheet" href="css/startscreen.css?v=h9ac64dc573">
   <script>
     // スマホ判定: 画面幅768px以下、タッチ主体、または ?mobile=1 / ?phone=1 パラメータ → スマホ用レスポンシブ新レイアウト
     (function(){var mm=function(q){return window.matchMedia&&matchMedia(q).matches;};
@@ -446,7 +446,7 @@
 
 <!-- 1. ゲーム開始・シナリオ＆大名家選択モーダル (全42大歴史シナリオ) -->
 <!-- マウスオーバー（ホバー）時の発光エフェクト -->
-<link rel="stylesheet" href="css/slg-start-buttons.css?v=h7cc66cc301">
+<link rel="stylesheet" href="css/slg-start-buttons.css?v=h9ac64dc573">
 
 <!-- 1. ゲーム開始・シナリオ＆大名家選択モーダル (全54大歴史シナリオ・年代順網羅) -->
 <div class="modal-overlay" id="startModal">
@@ -1881,18 +1881,18 @@
 
   <!-- モジュール化されたJavaScript群 (順序保証ロード) -->
   <!-- 1. 全大名家・全シナリオ・全106領国データベース -->
-  <script defer src="assets/kamons.js?v=h7cc66cc301"></script>
-  <script defer src="js/kamonOverrides.js?v=h7cc66cc301"></script>
+  <script defer src="assets/kamons.js?v=h9ac64dc573"></script>
+  <script defer src="js/kamonOverrides.js?v=h9ac64dc573"></script>
   
   <!-- 2. 和洋折衷フルオーケストラBGMエンジン (全15曲) -->
-  <script defer src="js/bgm.js?v=h7cc66cc301"></script>
-  <script defer src="js/MobileAudioKeepAlive.js?v=h7cc66cc301"></script>
+  <script defer src="js/bgm.js?v=h9ac64dc573"></script>
+  <script defer src="js/MobileAudioKeepAlive.js?v=h9ac64dc573"></script>
 
   <!-- 3. 戦国天下統一伝 ゲームエンジン本体 -->
-  <script type="module" src="js/app.js?v=h7cc66cc301"></script>
-  <script type="module" src="js/ui/Encyclopedia.js?v=h7cc66cc301"></script>
-  <script defer src="js/ui/StartScreenLayout.js?v=h7cc66cc301"></script>
-  <script defer src="js/ui/TitleBgm.js?v=h7cc66cc301"></script>
+  <script type="module" src="js/app.js?v=h9ac64dc573"></script>
+  <script type="module" src="js/ui/Encyclopedia.js?v=h9ac64dc573"></script>
+  <script defer src="js/ui/StartScreenLayout.js?v=h9ac64dc573"></script>
+  <script defer src="js/ui/TitleBgm.js?v=h9ac64dc573"></script>
 
 
 
@@ -1907,7 +1907,7 @@
       if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:6000}); else setTimeout(go,2500);
     });
   </script>
-<link rel="stylesheet" href="css/slg-patches.css?v=h7cc66cc301">
+<link rel="stylesheet" href="css/slg-patches.css?v=h9ac64dc573">
 <script>
 (function () {
   var mqPC = window.matchMedia('(min-width: 769px)');

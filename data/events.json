@@ -1100,7 +1100,8 @@
         "territory": {
           "bizen": "heian_court",
           "bitchu_matsuyama": "heian_court",
-          "bingo": "heian_court",
+          "bingo_east": "heian_court",
+          "bingo_west": "heian_court",
           "aki_hiroshima": "heian_court",
           "suo": "heian_court",
           "nagato": "heian_court",
@@ -1969,7 +1970,8 @@
           "nagato": "genji_yoritomo",
           "suo": "genji_yoritomo",
           "aki_hiroshima": "genji_yoritomo",
-          "bingo": "genji_yoritomo",
+          "bingo_east": "genji_yoritomo",
+          "bingo_west": "genji_yoritomo",
           "buzen_ogura": "genji_yoritomo",
           "buzen_nakatsu": "genji_yoritomo",
           "chikuzen_hakata": "genji_yoritomo",
@@ -9295,9 +9297,9 @@
         "備中松山城"
       ]
     ],
-    "bingo": [
+    "bingo_east": [
       [
-        1580,
+        1618,
         "神辺城"
       ],
       [

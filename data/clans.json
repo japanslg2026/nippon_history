@@ -2820,7 +2820,7 @@
         "1592": "豊臣秀吉",
         "1597": "豊臣秀吉",
         "1599": "豊臣秀頼",
-        "1600": "豊臣淀殿",
+        "1600": "豊臣秀頼",
         "1614": "豊臣秀頼",
         "default": "豊臣秀吉"
       }
@@ -9025,6 +9025,53 @@
       },
       "mapColor": "#2e7d6b",
       "kamonFollowsMapColor": true
+    },
+    "miyoshi_bingo": {
+      "family": "三吉家",
+      "color": "#7d6608",
+      "kamon": "kamon-miyoshi",
+      "capital_pref": [
+        "hiroshima"
+      ],
+      "tactic": "備北の山城網",
+      "tacticDesc": "比叡尾山城を中心とする山城と地縁で、備後北部の守りを固める。",
+      "desc": "備後国三次郡の比叡尾山城に拠った国人。大内・尼子・毛利の間で去就を重ね、1553年に毛利氏に属した。",
+      "leaders": {
+        "1542": "三吉致高",
+        "1546": "三吉致高",
+        "1550": "三吉致高",
+        "default": "三吉致高"
+      }
+    },
+    "yamanouchi_bingo": {
+      "family": "山内家",
+      "color": "#5d4e37",
+      "kamon": "kamon-yamanouchi",
+      "capital_pref": [
+        "hiroshima"
+      ],
+      "tactic": "甲山の国人一揆",
+      "tacticDesc": "備後北部の国人との結びつきで、山間の守りを固める。",
+      "desc": "備後国恵蘇郡の甲山城に拠った山内首藤氏。備後北部の有力国人で、大内・尼子の間で家を保った。",
+      "leaders": {
+        "1531": "山内直通",
+        "default": "山内直通"
+      }
+    },
+    "abe_fukuyama": {
+      "family": "福山阿部家",
+      "color": "#7d6608",
+      "kamon": "kamon-abe",
+      "capital_pref": [
+        "bingo_east"
+      ],
+      "tactic": "海防の備え",
+      "tacticDesc": "老中阿部正弘以来の海防と洋式軍備の蓄積で、守備を固める。",
+      "desc": "1710年から備後福山十万石を治めた譜代の阿部家。老中首座・阿部正弘を輩出し、1868年の長州藩兵の接近に降伏して新政府に従い、箱館戦争にも出兵した。",
+      "leaders": {
+        "1868": "阿部正桓",
+        "default": "阿部正桓"
+      }
     }
   },
   "abilities": {
@@ -10932,6 +10979,30 @@
       "personality": "defensive",
       "title": "常陸平氏の惣領",
       "note": "府中城を死守した常陸大掾氏宗家"
+    },
+    "miyoshi_bingo": {
+      "military": 62,
+      "politics": 60,
+      "stratagem": 58,
+      "personality": "balanced",
+      "title": "備後三次の国人",
+      "note": "三吉致高"
+    },
+    "yamanouchi_bingo": {
+      "military": 60,
+      "politics": 58,
+      "stratagem": 58,
+      "personality": "balanced",
+      "title": "備後甲山の国人",
+      "note": "山内直通"
+    },
+    "abe_fukuyama": {
+      "military": 45,
+      "politics": 60,
+      "stratagem": 55,
+      "personality": "domestic",
+      "title": "備後福山藩十万石",
+      "note": "阿部正弘の海防・福山城・1868年の降伏と箱館出兵"
     }
   },
   "capitals": {

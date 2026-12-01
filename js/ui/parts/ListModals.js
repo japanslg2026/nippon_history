@@ -2,8 +2,8 @@
  * @file js/ui/parts/ListModals.js - UIManager から機能別に分割したメソッド群（3個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { escapeHtml } from '../../core/Html.js?v=h7cc66cc301';
-import { formatHistoricalYear } from '../UIManagerShared.js?v=h7cc66cc301';
+import { escapeHtml } from '../../core/Html.js?v=h9fd8669841';
+import { formatHistoricalYear } from '../UIManagerShared.js?v=h9fd8669841';
 export const ListModalsMethods = {
 
   // 領国一覧モーダル（武将一覧と同じ表形式・ソート・検索）,

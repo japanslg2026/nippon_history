@@ -2483,7 +2483,7 @@
       "toYear": 1597,
       "unlessOwner": "ashikaga",
       "setDaimyo": false,
-      "setDefaultProv": "bingo",
+      "setDefaultProv": "bingo_east",
       "clearAssignment": true
     },
     {

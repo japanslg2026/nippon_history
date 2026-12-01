@@ -2,7 +2,7 @@
  * @file js/core/state/ScenarioInit.js - GameState から機能別に分割したメソッド群（15個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { INITIAL_ALLIANCE_DURATION_SEASONS, INITIAL_PROVINCES, SCENARIOS, SEASONS_PER_YEAR, buildFactionHeadsText, formatHistoricalYear, getClanAbility, legacySeasonIdxToNew, seasonIdxFromName } from '../GameStateShared.js?v=h7cc66cc301';
+import { INITIAL_ALLIANCE_DURATION_SEASONS, INITIAL_PROVINCES, SCENARIOS, SEASONS_PER_YEAR, buildFactionHeadsText, formatHistoricalYear, getClanAbility, legacySeasonIdxToNew, seasonIdxFromName } from '../GameStateShared.js?v=h9fd8669841';
 export const ScenarioInitMethods = {
   formatYear(year = this.year) {
     return formatHistoricalYear(year);
@@ -301,8 +301,9 @@ export const ScenarioInitMethods = {
       p.troops = this.getProvinceInitialTroops(Number(p.kokudaka) || 0);
     });
 
-    // シナリオ開始時に当主として指定された武将（15歳未満でも当主にする。以後の相続では年齢規則を維持）
+    // シナリオ開始時に当主・城主として指定された武将（15歳未満でも登場させる。以後の相続では年齢規則を維持）
     this._startHeadIds = this.computeScenarioStartHeadIds(scen);
+    this._startLordIds = this.computeScenarioStartLordIds ? this.computeScenarioStartLordIds(scen) : new Set();
 
     // 武将ライフサイクル更新（要件2: switchScenario実行時の呼び出し）
     this.updateActiveOfficers();
@@ -607,9 +608,13 @@ export const ScenarioInitMethods = {
     // ここで領主データが反映された正確な位置・家紋でSVGマップを再構築する
     this.initSvgMap();
     this.updateMapDisplay();
-    // 幼少当主の印（開始後も当主である間は登場を維持する）
+    // 幼少当主・幼少城主の印（開始後も当主・城主である間は登場を維持する）
     (this.activeOfficers || []).forEach(o => {
-      if (o && o.isDaimyo && !o.isDead && Number(this.year) - Number(o.birthYear) < 15) o._startChildHead = true;
+      if (!o || o.isDead || Number(this.year) - Number(o.birthYear) >= 15) return;
+      if (o.isDaimyo) o._startChildHead = true;
+      else if (o.assignedProvId && (this.provinces || []).some(p => p.id === o.assignedProvId && p.governorId === o.id)) {
+        o._startChildLord = true;
+      }
     });
     this._isSwitchingScenario = false;
   },
