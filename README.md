@@ -31,6 +31,9 @@ npm run audit:html
 npm run build:derived
 npm run build:static
 
+# 上記をまとめて検証・再生成・キャッシュバスター統一（Pythonのみで動作）
+npm run release:prep
+
 # 実ブラウザスモークテスト / AI自己対戦テスト
 npm run smoke
 npm run selfplay

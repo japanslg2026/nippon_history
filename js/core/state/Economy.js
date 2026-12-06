@@ -2,7 +2,7 @@
  * @file js/core/state/Economy.js - GameState から機能別に分割したメソッド群（18個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { INITIAL_PROVINCES, gameRandom } from '../GameStateShared.js?v=h9fd8669841';
+import { INITIAL_PROVINCES, gameRandom } from '../GameStateShared.js?v=hcbd6e6f6af';
 export const EconomyMethods = {
 
   // ============================================================================

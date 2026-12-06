@@ -1010,17 +1010,53 @@ write_page('archive/index.html', layout(
     '日本史の勢力図%d時代、人物%s名、大名家、全国%d領国のページを一覧できる索引。' % (len(scenarios), comma(len(officers)), len(provinces)),
     '日本史 勢力図・人物一覧 全ページ索引', b, crumbs=[('全ページ索引', None)], og_type='website'), priority='0.8')
 
-# ================================================================ sitemap.xml
+# ================================================================ sitemap.xml（サイトマップインデックス＋カテゴリ分割）
+from pathlib import Path as _Path
 urls = [(BASE + '/', '1.0'), (BASE + '/japan_slg.html', '0.5')] + [('%s/%s' % (BASE, w['rel']), w['priority']) for w in written if not w['thin']]
 img_of = {'%s/%s' % (BASE, w['rel']): w.get('image') for w in written}
-xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-       'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(
-    '<url><loc>%s</loc>%s<priority>%s</priority>%s</url>' % (
-        esc(u), sitemap_dates.xml_fields(u), pr, ('<image:image><image:loc>%s</image:loc></image:image>' % esc(img_of[u])) if img_of.get(u) else '')
-    for u, pr in urls) + '\n</urlset>\n')
-if len(urls) > 50000:
-    print('警告: sitemap が 50,000 URL を超えています。分割が必要です。')
-atomic_text(sitemap_dates.path, xml)
-print('sitemap.xml: %d URL' % len(urls))
+
+def _bucket_of(u):
+    rel = u[len(BASE) + 1:] if u.startswith(BASE + '/') else ''
+    if rel.startswith('clan/'):
+        return 'sitemap-clan.xml'
+    if rel.startswith('province/'):
+        return 'sitemap-province.xml'
+    if rel.startswith('person/'):
+        return 'sitemap-person.xml'
+    return 'sitemap-core.xml'
+
+buckets = {}
+for item in urls:
+    buckets.setdefault(_bucket_of(item[0]), []).append(item)
+
+sub_entries = []
+for fname in ('sitemap-core.xml', 'sitemap-clan.xml', 'sitemap-province.xml', 'sitemap-person.xml'):
+    items = buckets.get(fname) or []
+    if not items:
+        old_p = _Path(ROOT) / fname
+        if old_p.exists():
+            old_p.unlink()
+        continue
+    url_lines = []
+    dates = []
+    for u, pr in items:
+        fields = sitemap_dates.xml_fields(u)
+        m_dt = re.search(r'<lastmod>([^<]+)</lastmod>', fields)
+        if m_dt:
+            dates.append(m_dt.group(1))
+        url_lines.append('<url><loc>%s</loc>%s<priority>%s</priority>%s</url>' % (
+            esc(u), fields, pr, ('<image:image><image:loc>%s</image:loc></image:image>' % esc(img_of[u])) if img_of.get(u) else ''))
+    sub_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+               'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(url_lines) + '\n</urlset>\n')
+    atomic_text(_Path(ROOT) / fname, sub_xml)
+    max_dt = max(dates) if dates else sitemap_dates.today
+    sub_entries.append((fname, len(items), max_dt))
+
+index_xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+             '\n'.join('<sitemap><loc>%s/%s</loc><lastmod>%s</lastmod></sitemap>' % (esc(BASE), esc(fn), esc(dt)) for fn, _, dt in sub_entries) +
+             '\n</sitemapindex>\n')
+atomic_text(sitemap_dates.path, index_xml)
+print('sitemap.xml (index): %d sub-sitemaps / %d URL (%s)' % (
+    len(sub_entries), len(urls), ', '.join('%s=%d' % (fn, cnt) for fn, cnt, _ in sub_entries)))
 print('完了: %d ページ生成（うち noindex 扱い %d）' % (len(written), len([w for w in written if w['thin']])))
 print('  シナリオ %d / 人物 %d（記述が極端に短い %d 名は noindex）/ 大名家 %d / 領国 %d' % (len(scenarios), len(officers), thin_count, len(clan_list_rows), len(provinces)))

@@ -14,7 +14,8 @@
     "test:deployment": "node tools/deployment-test.mjs",
     "selfplay": "node tools/selfplay.mjs",
     "build:derived": "python tools/build_derived_data.py",
-    "build:static": "python tools/build_static.py"
+    "build:static": "python tools/build_static.py",
+    "release:prep": "python tools/release_prep.py"
   },
   "devDependencies": {
     "acorn": "^8.14.0",

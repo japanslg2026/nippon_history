@@ -95,10 +95,28 @@ class SitemapDates:
         self.dataset = None
         if not self.path.exists():
             return
+        self._load_sitemap_file(self.path, migrate_if_needed=True)
+
+    def _load_sitemap_file(self, xml_path, migrate_if_needed=False):
+        if not xml_path.is_file():
+            return
         parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-        tree = ET.parse(self.path, parser)
+        tree = ET.parse(xml_path, parser)
+        root_el = tree.getroot()
+        # サイトマップインデックスの場合は各子サイトマップを読み込む
+        sub_sitemaps = root_el.findall('{%s}sitemap' % NS)
+        if sub_sitemaps:
+            for sm in sub_sitemaps:
+                loc = sm.findtext('{%s}loc' % NS, '')
+                if not loc.startswith(self.base):
+                    continue
+                rel = unquote(loc[len(self.base):])
+                if '..' in Path(rel).parts or Path(rel).drive or Path(rel).is_absolute():
+                    continue
+                self._load_sitemap_file(self.root / rel, migrate_if_needed=False)
+            return
         migrated = False
-        for entry in tree.getroot().findall('{%s}url' % NS):
+        for entry in root_el.findall('{%s}url' % NS):
             url = entry.findtext('{%s}loc' % NS, '')
             if not url.startswith(self.base):
                 continue
@@ -117,13 +135,13 @@ class SitemapDates:
                     entry.append(ET.Comment(SIGNATURE + fingerprint))
                     migrated = True
             self.previous[url] = (old_date, fingerprint)
-        if migrated:
+        if migrated and migrate_if_needed:
             # Save the old HTML baseline before build_static clears generated directories.
             # A failed first build can then retry against exactly the same published content.
             ET.register_namespace('', NS)
             ET.register_namespace('image', 'http://www.google.com/schemas/sitemap-image/1.1')
-            atomic_text(self.path, '<?xml version="1.0" encoding="UTF-8"?>\n' +
-                        ET.tostring(tree.getroot(), encoding='unicode') + '\n')
+            atomic_text(xml_path, '<?xml version="1.0" encoding="UTF-8"?>\n' +
+                        ET.tostring(root_el, encoding='unicode') + '\n')
 
     def file_signature(self, url):
         rel = unquote(url[len(self.base):]) or 'index.html'

@@ -2,7 +2,7 @@
  * @file js/core/state/Battle.js - GameState から機能別に分割したメソッド群（23個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { gameRandom, getClanAbility, getEraFlavor } from '../GameStateShared.js?v=h9fd8669841';
+import { gameRandom, getClanAbility, getEraFlavor } from '../GameStateShared.js?v=hcbd6e6f6af';
 export const BattleMethods = {
 
   // ============================================================================

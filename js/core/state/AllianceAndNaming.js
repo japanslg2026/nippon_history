@@ -2,7 +2,7 @@
  * @file js/core/state/AllianceAndNaming.js - GameState から機能別に分割したメソッド群（50個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { ALLIANCE_DURATION_SEASONS, EVENT_CLAN_LINEAGE, SEASONS_PER_YEAR, legacySeasonCountToNew, legacySeasonIdxToNew } from '../GameStateShared.js?v=h9fd8669841';
+import { ALLIANCE_DURATION_SEASONS, EVENT_CLAN_LINEAGE, SEASONS_PER_YEAR, legacySeasonCountToNew, legacySeasonIdxToNew } from '../GameStateShared.js?v=hcbd6e6f6af';
 export const AllianceAndNamingMethods = {
 
   // ============================================================================

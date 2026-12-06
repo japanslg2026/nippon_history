@@ -4535,7 +4535,7 @@
   },
   "1600": {
     "sagami": "off_okubo_tadachika",
-    "shimousa": "off_takeda_nobuyoshi_koke",
+    "shimousa": "off_yamamura_yoshikatsu_1563",
     "kozuke_takasaki": "off_ii_naomasa",
     "osumi": "off_shimazu_yoshihisa",
     "kazusa": "off_pl1614_043",
@@ -4548,7 +4548,6 @@
     "inaba": "off_jd_338",
     "izumi": "off_jd_028",
     "kii_saika_wakayama": "off_jd_027",
-    "ise": "off_pl1614_015",
     "suo": "off_jd_036",
     "oki": "off_oki_kiyomasa_sengoku",
     "mino": "off_oda_hidenobu",
@@ -4600,7 +4599,6 @@
     "omi_koka": "off_1600_natsuka_masaie",
     "iwami": "off_masuda_motoyoshi",
     "bitchu_matsuyama": "off_pl1570_109",
-    "iga": "off_tsutsui_sadatsugu",
     "sanuki_west": "off_pl1590_063",
     "awa_shikoku_west": "off_inada_tanemoto",
     "awa_shikoku_south": "off_kashima_masayoshi",
@@ -4629,11 +4627,11 @@
     "echizen_tsuruga": "off_otani_yoshitsugu",
     "rikuzen": "off_katakura_kagenori",
     "settsu_shimakami": "off_hist_1600_shinjo_naoyori",
-    "shinano_kiso": "off_yamamura_yoshikatsu_1563",
     "bungo_funai": "off_hayakawa_nagamasa",
     "iwaki_shirakawa": "off_jd_hist_0213",
     "hitachi_shimotsuma": "off_pl1590_022",
-    "etchu_east": "off_jd_037"
+    "etchu_east": "off_jd_037",
+    "ise": "off_pl1590_100"
   },
   "1614": {
     "yamashiro": "off_itakura_katsushige",
@@ -10628,7 +10626,7 @@
     },
     "1600": {
       "sagami": "off_okubo_tadachika",
-      "shimousa": "off_takeda_nobuyoshi_koke",
+      "shimousa": "off_yamamura_yoshikatsu_1563",
       "kozuke_takasaki": "off_ii_naomasa",
       "osumi": "off_shimazu_yoshihisa",
       "kazusa": "off_pl1614_043",
@@ -10641,7 +10639,6 @@
       "inaba": "off_jd_338",
       "izumi": "off_jd_028",
       "kii_saika_wakayama": "off_jd_027",
-      "ise": "off_pl1614_015",
       "suo": "off_jd_036",
       "oki": "off_oki_kiyomasa_sengoku",
       "mino": "off_oda_hidenobu",
@@ -10693,7 +10690,6 @@
       "omi_koka": "off_1600_natsuka_masaie",
       "iwami": "off_masuda_motoyoshi",
       "bitchu_matsuyama": "off_pl1570_109",
-      "iga": "off_tsutsui_sadatsugu",
       "sanuki_west": "off_pl1590_063",
       "awa_shikoku_west": "off_inada_tanemoto",
       "awa_shikoku_south": "off_kashima_masayoshi",
@@ -10722,11 +10718,11 @@
       "echizen_tsuruga": "off_otani_yoshitsugu",
       "rikuzen": "off_katakura_kagenori",
       "settsu_shimakami": "off_hist_1600_shinjo_naoyori",
-      "shinano_kiso": "off_yamamura_yoshikatsu_1563",
       "bungo_funai": "off_hayakawa_nagamasa",
       "iwaki_shirakawa": "off_jd_hist_0213",
       "hitachi_shimotsuma": "off_pl1590_022",
-      "etchu_east": "off_jd_037"
+      "etchu_east": "off_jd_037",
+      "ise": "off_pl1590_100"
     },
     "1614": {
       "yamashiro": "off_itakura_katsushige",
@@ -13816,7 +13812,6 @@
       "sanuki": "off_ikoma_chikamasa",
       "shimousa_koga": "off_succ_ogasawara_1569_116",
       "kii_saika_wakayama": "off_jd_027",
-      "ise": "off_pl1614_015",
       "suo": "off_jd_036",
       "oki": "off_oki_kiyomasa_sengoku",
       "mino": "off_oda_hidenobu",
@@ -13832,9 +13827,8 @@
       "hitachi_shida": "off_ashina_yoshihiro",
       "omi_kutsukidani": "off_pl1590_098",
       "omi_koka": "off_1600_natsuka_masaie",
-      "iga": "off_tsutsui_sadatsugu",
       "bungo_kitaamabe": "off_jd_261",
-      "shimousa": "off_takeda_nobuyoshi_koke",
+      "shimousa": "off_yamamura_yoshikatsu_1563",
       "echigo_higashikanbara": "off_ayukawa_tatewaki",
       "rikuzen_kurokawa": "off_kurokawa_yoshiyasu",
       "chikugo_north": "off_jd_033",
@@ -13847,11 +13841,11 @@
       "rikuzen": "off_katakura_kagenori",
       "musashi_iwatsuki": "off_pl1570_027",
       "settsu_shimakami": "off_hist_1600_shinjo_naoyori",
-      "shinano_kiso": "off_yamamura_yoshikatsu_1563",
       "bungo_funai": "off_hayakawa_nagamasa",
       "iwaki_shirakawa": "off_jd_hist_0213",
       "hitachi_shimotsuma": "off_pl1590_022",
-      "etchu_east": "off_jd_037"
+      "etchu_east": "off_jd_037",
+      "ise": "off_pl1590_100"
     },
     "1614": {
       "kozuke_takasaki": "off_jd_335",

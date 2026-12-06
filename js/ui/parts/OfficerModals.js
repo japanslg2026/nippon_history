@@ -2,8 +2,8 @@
  * @file js/ui/parts/OfficerModals.js - UIManager から機能別に分割したメソッド群（4個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { escapeHtml } from '../../core/Html.js?v=h9fd8669841';
-import { formatHistoricalYear } from '../UIManagerShared.js?v=h9fd8669841';
+import { escapeHtml } from '../../core/Html.js?v=hcbd6e6f6af';
+import { formatHistoricalYear } from '../UIManagerShared.js?v=hcbd6e6f6af';
 export const OfficerModalsMethods = {
 
   showOfficerDetailModal(offOrId) {
