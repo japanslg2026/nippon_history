@@ -38,6 +38,8 @@ const newPage = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
   const page = await ctx.newPage();
   page.errors = [];
+  page.officerRequests = [];
+  page.on('request', r => { if (r.url().startsWith(base) && /officers/.test(r.url())) page.officerRequests.push(r.url().replace(base, '')); });
   page.on('pageerror', e => page.errors.push('pageerror: ' + String(e.stack || e).split('\n').slice(0, 2).join(' | ')));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|net::ERR/.test(m.text())) page.errors.push('console: ' + m.text().slice(0, 200)); });
   page.on('requestfailed', r => { if (r.url().startsWith(base) && !/\/assets\/(fonts|images)\//.test(r.url())) page.errors.push('requestfailed: ' + r.url().replace(base, '')); });
@@ -144,35 +146,139 @@ await step('1560年選択後にオールスターの記録を読み込んでも�
     return `${restored.length}名のIDが一致`;
   });
 });
-await step('⑦ 武将名鑑・大名名鑑を開ける（全シナリオ読込→一覧表示）', async () => {
-  const r = await page.evaluate(async () => {
-    const out = {};
-    for (const [btn, key] of [['openOfficerMeikanBtn', 'officer'], ['openClanMeikanBtn', 'clan']]) {
-      document.getElementById(btn).click();
-      let rows = 0;
-      for (let i = 0; i < 100 && !rows; i++) { await new Promise(r => setTimeout(r, 200)); rows = document.querySelectorAll('.mk-row').length; }
-      out[key] = rows;
-      window.SengokuEncyclopedia.close();
-      await new Promise(r => setTimeout(r, 200));
-    }
-    return out;
+await step('⑦ 武将名鑑・大名名鑑を開ける（officers_lite→遅延officers_lore読込→検索・詳細表示）', async () => {
+  const hadLiteBefore = page.officerRequests.some(u => u.includes('officers_lite.json'));
+  if (!hadLiteBefore) throw new Error(`起動時に officers_lite.json が読まれていません: ${JSON.stringify(page.officerRequests)}`);
+
+  await page.evaluate(() => {
+    window.Swal?.close?.();
+    document.getElementById('openOfficerMeikanBtn').click();
   });
-  if (!r.officer || !r.clan) throw new Error(`一覧が空です ${JSON.stringify(r)}`);
-  return `武将一覧${r.officer}行 / 大名一覧${r.clan}行`;
+  await page.waitForSelector('.mk-overlay .mk-q');
+  await page.waitForFunction(() => document.querySelectorAll('.mk-row').length > 0, null, { timeout: 20000 });
+  const initialOfficerRows = await page.locator('.mk-row').count();
+
+  await page.fill('.mk-q', '織田信長');
+  await page.waitForFunction(() => /該当\s*1\s*名/.test(document.querySelector('.mk-count')?.textContent || ''), null, { timeout: 10000 });
+  await page.locator('.mk-row').first().click();
+  await page.waitForSelector('.mk-detail .mk-dcard');
+  const loreLen = await page.evaluate(() => (document.querySelector('.mk-detail .mk-lore')?.textContent || '').trim().length);
+  if (loreLen < 10) throw new Error(`武将列伝が空です (len=${loreLen})`);
+  const hadLoreLazy = page.officerRequests.some(u => u.includes('officers_lore.json'));
+  if (!hadLoreLazy) throw new Error(`名鑑オープン時に officers_lore.json が遅延取得されていません: ${JSON.stringify(page.officerRequests)}`);
+  await page.evaluate(() => window.SengokuEncyclopedia.close());
+  await page.waitForTimeout(200);
+
+  await page.evaluate(() => document.getElementById('openClanMeikanBtn').click());
+  await page.waitForFunction(() => document.querySelectorAll('.mk-row').length > 0, null, { timeout: 20000 });
+  const clanRows = await page.locator('.mk-row').count();
+  await page.evaluate(() => window.SengokuEncyclopedia.close());
+  await page.waitForTimeout(200);
+
+  return `武将一覧${initialOfficerRows}行→絞込1名(列伝${loreLen}字) / 大名一覧${clanRows}行 / lite+lore遅延読込確認`;
 });
 await step('⑧ japan_slg.html でコンソールエラー無し', async () => { if (page.errors.length) throw new Error(`${page.errors.length}件: ${[...new Set(page.errors)].slice(0, 4).join(' // ')}`); });
 
 const p2 = await newPage();
-await step('⑨ index.html(日本通史)が起動し、外部化したCSS/JSが読める', async () => {
-  await p2.goto(`${base}/index.html`, { waitUntil: 'load' });
-  await p2.waitForTimeout(6000);
-  const info = await p2.evaluate(() => ({ sheets: [...document.styleSheets].length, h: document.body.scrollHeight, title: document.title }));
-  if (p2.errors.length) throw new Error(`${p2.errors.length}件: ${[...new Set(p2.errors)].slice(0, 4).join(' // ')}`);
-  if (info.h < 200) throw new Error('画面が空です');
-  return `${info.title} / CSS${info.sheets}本`;
+try {
+  await step('⑨ index.html(日本通史)が起動し、外部化したCSS/JSが読める', async () => {
+    await p2.goto(`${base}/index.html`, { waitUntil: 'load' });
+    await p2.waitForFunction(() => document.getElementById('loadingScreen')?.classList.contains('hidden'), null, { timeout: 30000 });
+    await p2.waitForTimeout(1000);
+    const info = await p2.evaluate(() => ({ sheets: [...document.styleSheets].length, h: document.body.scrollHeight, title: document.title }));
+    if (p2.errors.length) throw new Error(`${p2.errors.length}件: ${[...new Set(p2.errors)].slice(0, 4).join(' // ')}`);
+    if (info.h < 200) throw new Error('画面が空です');
+    return `${info.title} / CSS${info.sheets}本`;
+  });
+
+  await step('⑩ index.html 名鑑検索・絞込・武将詳細モーダルが開け、エラー無し', async () => {
+    await p2.click('#openOfficerMeikanBtn');
+    await p2.waitForSelector('.mk-overlay .mk-q');
+    await p2.waitForFunction(() => document.querySelectorAll('.mk-row').length > 0, null, { timeout: 30000 });
+    const countBefore = await p2.locator('.mk-count').innerText();
+    await p2.fill('.mk-q', '織田信長');
+    await p2.waitForFunction(() => /該当\s*1\s*名/.test(document.querySelector('.mk-count')?.textContent || ''), null, { timeout: 10000 });
+    const countAfter = await p2.locator('.mk-count').innerText();
+    await p2.locator('.mk-row').first().click();
+    await p2.waitForSelector('.mk-detail .mk-dcard');
+    const detail = await p2.evaluate(() => ({
+      name: (document.querySelector('.mk-detail .mk-dname')?.textContent || '').trim(),
+      lore: (document.querySelector('.mk-detail .mk-lore')?.textContent || '').trim()
+    }));
+    if (!detail.name.includes('織田信長') || detail.lore.length < 10) {
+      throw new Error(`名鑑詳細の描画が不完全です: ${JSON.stringify(detail)}`);
+    }
+    await p2.locator('.mk-overlay .mk-close').click();
+    await p2.waitForFunction(() => !document.querySelector('.mk-overlay'));
+
+    await p2.click('#officerListModalBtn');
+    await p2.waitForSelector('#officerListModal:not(.hidden) [data-row-off]');
+    await p2.locator('#officerListModal [data-row-off]').first().click();
+    await p2.waitForSelector('#officerBioModal:not(.hidden) #officerBioBody');
+    const bioLen = await p2.evaluate(() => (document.getElementById('officerBioBody')?.textContent || '').trim().length);
+    if (bioLen < 10) throw new Error(`武将列伝モーダルが空です (len=${bioLen})`);
+    await p2.locator('#officerBioModal .modal-close-btn').click();
+    if (p2.errors.length) throw new Error(`${p2.errors.length}件: ${[...new Set(p2.errors)].slice(0, 4).join(' // ')}`);
+    return `${countBefore} → ${countAfter} / 列伝モーダル${bioLen}字`;
+  });
+} finally {
+  await p2.context().close();
+}
+
+await step('⑪ モバイル表示(390x844)で japan_slg.html / index.html の主要UIが描画されエラー無し', async () => {
+  const summaries = [];
+  for (const target of ['japan_slg.html', 'index.html']) {
+    const mp = await newPage();
+    await mp.setViewportSize({ width: 390, height: 844 });
+    try {
+      await mp.goto(`${base}/${target}`, { waitUntil: 'load' });
+      if (target === 'japan_slg.html') {
+        await mp.waitForFunction(() => window.game && document.getElementById('startModal') && !document.getElementById('startModal').classList.contains('hidden'), null, { timeout: 60000 });
+        await mp.locator('#openingSkipBtn').click();
+        await mp.locator('#startModal.sl-active #gameOverview').waitFor({ state: 'visible' });
+        const ui = await mp.evaluate(() => {
+          const vis = (sel) => { const el = document.querySelector(sel); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+          return {
+            innerWidth: window.innerWidth,
+            docScrollWidth: document.documentElement.scrollWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            hasModal: vis('#startModal'),
+            hasMobileShell: vis('.sl-root.sl-m') && vis('[role="tab"].sl-step') && vis('#gameOverview')
+          };
+        });
+        if (!ui.hasModal || !ui.hasMobileShell) throw new Error(`japan_slg.html モバイル主要UIが非表示: ${JSON.stringify(ui)}`);
+        if (ui.docScrollWidth > ui.innerWidth) throw new Error(`japan_slg.html 横幅超過: docScrollWidth=${ui.docScrollWidth} > ${ui.innerWidth}`);
+        summaries.push(`slg(doc=${ui.docScrollWidth}/body=${ui.bodyScrollWidth})`);
+      } else {
+        await mp.waitForFunction(() => document.getElementById('loadingScreen')?.classList.contains('hidden'), null, { timeout: 30000 });
+        await mp.locator('#atlasMapSvg').waitFor({ state: 'visible' });
+        const ui = await mp.evaluate(() => {
+          const vis = (sel) => { const el = document.querySelector(sel); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+          return {
+            innerWidth: window.innerWidth,
+            docScrollWidth: document.documentElement.scrollWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            hasHeader: vis('.top-header'),
+            hasMap: vis('#atlasMapSvg'),
+            hasTimeline: vis('#eraFilterBar'),
+            hasMeikanBtn: vis('#openCombinedMeikanBtn') || vis('#openOfficerMeikanBtn')
+          };
+        });
+        if (!ui.hasHeader || !ui.hasMap || !ui.hasTimeline || !ui.hasMeikanBtn) {
+          throw new Error(`index.html モバイル主要UIが非表示: ${JSON.stringify(ui)}`);
+        }
+        if (ui.docScrollWidth > ui.innerWidth) throw new Error(`index.html 横幅超過: docScrollWidth=${ui.docScrollWidth} > ${ui.innerWidth}`);
+        summaries.push(`index(doc=${ui.docScrollWidth}/body=${ui.bodyScrollWidth})`);
+      }
+      if (mp.errors.length) throw new Error(`${target} エラー${mp.errors.length}件: ${[...new Set(mp.errors)].slice(0, 4).join(' // ')}`);
+    } finally {
+      await mp.context().close();
+    }
+  }
+  return summaries.join(' , ');
 });
 
-await step('⑩ 関ヶ原の記事からPC・スマホで同じ年代のプレイを開始できる', async () => {
+await step('⑫ 関ヶ原の記事からPC・スマホで同じ年代のプレイを開始できる', async () => {
   await Promise.all([390, 1400].map(async width => {
     const entry = await newPage();
     await entry.setViewportSize({ width, height: 900 });

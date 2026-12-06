@@ -11,11 +11,13 @@
     "bump:version": "node tools/bump-version.mjs",
     "audit:html": "node tools/html-audit.mjs",
     "smoke": "node tools/smoke-test.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
     "test:deployment": "node tools/deployment-test.mjs",
     "selfplay": "node tools/selfplay.mjs",
     "build:derived": "python tools/build_derived_data.py",
     "build:static": "python tools/build_static.py",
-    "release:prep": "python tools/release_prep.py"
+    "release:prep": "python tools/release_prep.py",
+    "setup:hooks": "python tools/setup_hooks.py"
   },
   "devDependencies": {
     "acorn": "^8.14.0",

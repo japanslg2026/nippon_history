@@ -229,7 +229,7 @@
 
     /* 国同士を繋ぐ点線（街道・航路）は常時非表示 */
     #mapRoadsGroup {
-      display: none !important;
+      display: none;
     }
 
     /* 領国ポリゴンスタイルとハイライト／グレーアウト演出 */
@@ -515,7 +515,7 @@
       flex-shrink: 0;
     }
     .mobile-clear-highlight-btn {
-      display: none !important;
+      display: none;
     }
     .map-controls {
       position: static;
@@ -969,10 +969,6 @@
       justify-content: center;
       z-index: 1200;
       padding: 16px;
-    }
-
-    #officerBioModal {
-      z-index: 2500 !important;
     }
 
     .modal-backdrop.hidden {
@@ -1866,9 +1862,6 @@
       border-color: var(--gold-bright);
       box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
     }
-    .modal-cards-container {
-      display: none;
-    }
     .modal-table-body {
       padding: 0 18px 18px;
     }
@@ -1887,7 +1880,7 @@
       display: none; /* PCではテーブル優先 */
     }
     .modal-sort-bar-wrap {
-      display: none !important; /* パソコンの画面ではテーブル見出し(th)で並べ替えを行うため不要 */
+      display: none; /* パソコンの画面ではテーブル見出し(th)で並べ替えを行うため不要 */
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -1898,7 +1891,7 @@
       display: none;
     }
     .modal-sort-chips {
-      display: none !important; /* パソコンの画面では非表示 */
+      display: none; /* パソコンの画面では非表示 */
       align-items: center;
       gap: 6px;
       flex-wrap: nowrap;
@@ -2075,16 +2068,13 @@
 
     /* ==================== PC・スマホ レスポンシブ切り替えユーティリティ（PC表示完全保持） ==================== */
     .nav-text-sp, .tl-text-sp, .tab-txt-sp, .modal-search-label-sp, .sort-chip-txt-sp, .mk-tab-sp, .modal-head-title-sp, .bio-close-txt-sp, .about-close-txt-sp, .era-txt-sp, .prov-stat-sp, .nav-btn-sp-only {
-      display: none !important;
+      display: none;
     }
     .brand-title-sub, .nav-text-pc, .tl-text-pc, .tab-txt-pc, .modal-search-label-pc, .sort-chip-txt-pc, .mk-tab-pc, .modal-head-title-pc, .bio-close-txt-pc, .about-close-txt-pc, .era-txt-pc, .prov-stat-pc, .nav-btn-pc-only {
       display: inline-flex;
     }
     #officerBioModal {
-      z-index: 3000 !important; /* 武将一覧モーダル(z-index:1200)の前側に確実に表示 */
-    }
-    .modal-cards-container {
-      display: none !important;
+      z-index: 3000; /* 武将一覧モーダル(z-index:1200)の前側に確実に表示 */
     }
 
     /* スマホ専用：説明の開閉ピクトグラム／1行ヒント（PC表示は従来どおり） */
@@ -2181,7 +2171,7 @@
       .side-section-castle,
       .side-section-officers,
       .right-sidebar {
-        font-size: 11pt !important;
+        font-size: 11pt;
       }
       #castleSection *,
       #officersSection *,
@@ -2189,12 +2179,12 @@
       .side-section-officers *,
       .right-sidebar * {
         font-size: 11pt !important;
-        line-height: 1.45 !important;
+        line-height: 1.45;
       }
       #castleSection .section-title,
       #officersSection .section-title {
         font-size: 11pt !important;
-        font-weight: bold !important;
+        font-weight: bold;
       }
       .mk-main {
         grid-template-columns: 1fr;
@@ -2218,269 +2208,269 @@
       }
 
       /* === スマホ専用レスポンシブ切り替え === */
-      .brand-title-sub { display: none !important; }
-      .nav-text-pc { display: none !important; }
-      .nav-btn-pc-only { display: none !important; }
-      .nav-btn-sp-only { display: inline-flex !important; }
+      .brand-title-sub { display: none; }
+      .nav-text-pc { display: none; }
+      .nav-btn-pc-only { display: none; }
+      .nav-btn-sp-only { display: inline-flex; }
       .nav-text-sp {
-        display: none !important; /* スマホ画面はピクトグラムのみで領国などの文字は非表示 */
+        display: none; /* スマホ画面はピクトグラムのみで領国などの文字は非表示 */
       }
-      .tl-text-pc { display: none !important; }
-      .tl-text-sp { display: inline !important; }
-      .tab-txt-pc { display: none !important; }
-      .tab-txt-sp { display: inline !important; }
-      .modal-search-label-pc { display: none !important; }
-      .modal-search-label-sp { display: inline !important; font-size: 11pt !important; }
-      .sort-chip-txt-pc { display: none !important; }
-      .sort-chip-txt-sp { display: none !important; } /* スマホ上部ソートはピクトグラムのみで見切れ完全根絶 */
-      .mk-tab-pc { display: none !important; }
-      .mk-tab-sp { display: inline !important; }
-      .modal-head-title-pc { display: none !important; }
-      .modal-head-title-sp { display: inline !important; }
-      .bio-close-txt-pc { display: none !important; }
-      .bio-close-txt-sp { display: inline !important; font-weight: bold !important; }
-      .about-close-txt-pc { display: none !important; }
-      .about-close-txt-sp { display: inline !important; font-weight: bold !important; }
-      .era-txt-pc { display: none !important; }
-      .era-txt-sp { display: inline !important; }
-      .prov-stat-pc { display: none !important; }
-      .prov-stat-sp { display: inline !important; }
-      .modal-search-label-sp:empty { display: none !important; }
+      .tl-text-pc { display: none; }
+      .tl-text-sp { display: inline; }
+      .tab-txt-pc { display: none; }
+      .tab-txt-sp { display: inline; }
+      .modal-search-label-pc { display: none; }
+      .modal-search-label-sp { display: inline; font-size: 11pt; }
+      .sort-chip-txt-pc { display: none; }
+      .sort-chip-txt-sp { display: none; } /* スマホ上部ソートはピクトグラムのみで見切れ完全根絶 */
+      .mk-tab-pc { display: none; }
+      .mk-tab-sp { display: inline; }
+      .modal-head-title-pc { display: none; }
+      .modal-head-title-sp { display: inline; }
+      .bio-close-txt-pc { display: none; }
+      .bio-close-txt-sp { display: inline; font-weight: bold; }
+      .about-close-txt-pc { display: none; }
+      .about-close-txt-sp { display: inline; font-weight: bold; }
+      .era-txt-pc { display: none; }
+      .era-txt-sp { display: inline; }
+      .prov-stat-pc { display: none; }
+      .prov-stat-sp { display: inline; }
+      .modal-search-label-sp:empty { display: none; }
 
       /* === ヘッダーナビゲーションの1行均等配置（見切れ完全根絶） === */
       .top-header {
-        padding: 4px 4px 3px !important;
-        gap: 3px !important;
+        padding: 4px 4px 3px;
+        gap: 3px;
       }
       .brand-box {
-        width: 100% !important;
-        justify-content: center !important;
-        gap: 4px !important;
+        width: 100%;
+        justify-content: center;
+        gap: 4px;
       }
       .brand-emblem {
-        font-size: 13pt !important;
+        font-size: 13pt;
       }
       .brand-title {
-        font-size: 11pt !important;
-        letter-spacing: -0.02em !important;
-        white-space: nowrap !important;
-        text-align: center !important;
+        font-size: 11pt;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        text-align: center;
       }
       .header-scenario-indicator {
-        width: 100% !important;
-        justify-content: center !important;
-        padding: 2px 6px !important;
-        font-size: 11pt !important;
-        gap: 4px !important;
+        width: 100%;
+        justify-content: center;
+        padding: 2px 6px;
+        font-size: 11pt;
+        gap: 4px;
       }
       .header-scenario-indicator .header-scen-title {
-        display: none !important;
+        display: none;
       }
       .top-nav {
-        width: 100% !important;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        gap: 2.5px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2.5px;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
       }
       .top-nav .nav-btn {
-        flex: 1 1 0 !important;
-        width: 0 !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        height: 36px !important;
-        min-height: 36px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: inline-flex !important;
-        flex-direction: row !important;
-        justify-content: center !important;
-        align-items: center !important;
-        border-radius: 4px !important;
-        overflow: hidden !important;
-        box-sizing: border-box !important;
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        max-width: none;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        margin: 0;
+        display: inline-flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        border-radius: 4px;
+        overflow: hidden;
+        box-sizing: border-box;
       }
       .top-nav .nav-btn .nav-icon {
-        font-size: 15pt !important;
-        line-height: 1 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        font-size: 15pt;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       /* スマホ画面：PC専用のゲーム本編名鑑ボタンは非表示 */
       #openClanMeikanBtn,
       #openOfficerMeikanBtn,
       .nav-btn-pc-only,
       .top-nav .nav-btn.nav-btn-pc-only {
-        display: none !important;
+        display: none;
       }
       /* スマホ画面：index.html用の名鑑ボタン（📜）は表示 */
       #openCombinedMeikanBtn,
       .nav-btn-sp-only,
       .top-nav .nav-btn.nav-btn-sp-only {
-        display: inline-flex !important;
+        display: inline-flex;
       }
 
       /* === 勢力図（地図）スマホ最優先大迫力表示 === */
       .pc-clear-highlight-btn {
-        display: none !important;
+        display: none;
       }
       .map-stage {
-        height: auto !important;
-        min-height: auto !important;
-        position: relative !important;
+        height: auto;
+        min-height: auto;
+        position: relative;
       }
       .map-left-overlay-stack {
-        position: relative !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        padding: 3px 6px 2px !important;
-        background: #140e09 !important;
-        border-bottom: 1px solid var(--border-gold) !important;
-        flex-shrink: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 2px !important;
-        box-sizing: border-box !important;
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 3px 6px 2px;
+        background: #140e09;
+        border-bottom: 1px solid var(--border-gold);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        box-sizing: border-box;
       }
       .map-scen-row {
-        display: contents !important;
+        display: contents;
       }
       /* === スマホ用シナリオ説明ボックス：左右幅フィット・文章量に応じた可変上下幅 === */
       #mapScenBox {
-        order: 1 !important;
-        flex: 0 0 auto !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        padding: 5px 8px !important;
-        background: rgba(20, 14, 9, 0.95) !important;
-        border: 1px solid var(--border-gold) !important;
-        border-left: 3.5px solid var(--gold) !important;
-        border-radius: 4px !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        cursor: default !important;
+        order: 1;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 5px 8px;
+        background: rgba(20, 14, 9, 0.95);
+        border: 1px solid var(--border-gold);
+        border-left: 3.5px solid var(--gold);
+        border-radius: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        cursor: default;
       }
       #mapScenBox .overlay-box-header {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: baseline !important;
-        gap: 6px !important;
-        flex-wrap: wrap !important;
-        border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
-        padding-bottom: 2px !important;
-        margin-bottom: 3px !important;
-        overflow: visible !important;
+        display: flex;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 6px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        padding-bottom: 2px;
+        margin-bottom: 3px;
+        overflow: visible;
       }
       #mapScenBox .overlay-box-title {
-        font-size: 11pt !important;
-        font-weight: bold !important;
-        color: var(--gold-bright) !important;
-        white-space: normal !important;
-        flex-shrink: 0 !important;
+        font-size: 11pt;
+        font-weight: bold;
+        color: var(--gold-bright);
+        white-space: normal;
+        flex-shrink: 0;
       }
       #mapScenBox .overlay-box-sub {
-        font-size: 11pt !important;
-        color: var(--text-sub) !important;
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
+        font-size: 11pt;
+        color: var(--text-sub);
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
       }
       #mapScenBox .overlay-box-body {
-        font-size: 11pt !important;
-        line-height: 1.4 !important;
-        height: auto !important;
-        max-height: none !important;
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-        margin-top: 2px !important;
-        color: #d8c8b4 !important;
+        font-size: 11pt;
+        line-height: 1.4;
+        height: auto;
+        max-height: none;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        margin-top: 2px;
+        color: #d8c8b4;
       }
       /* === スマホ用大名説明ボックス：左右幅フィット・文章量に応じた可変上下幅 === */
       #mapDaimyoBox {
-        order: 2 !important;
-        flex: 0 0 auto !important;
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        padding: 5px 8px !important;
-        background: rgba(20, 14, 9, 0.95) !important;
-        border: 1px solid var(--border-gold) !important;
-        border-left: 3.5px solid var(--gold) !important;
-        border-radius: 4px !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        font-size: 11pt !important;
+        order: 2;
+        flex: 0 0 auto;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 5px 8px;
+        background: rgba(20, 14, 9, 0.95);
+        border: 1px solid var(--border-gold);
+        border-left: 3.5px solid var(--gold);
+        border-radius: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        font-size: 11pt;
       }
       #mapDaimyoBox.sp-unselected {
-        display: block !important;
+        display: block;
       }
       #mapDaimyoBox #daimyoDetailContent,
       #mapDaimyoBox #daimyoDetailContent div {
         font-size: 11pt !important;
-        line-height: 1.35 !important;
-        height: auto !important;
+        line-height: 1.35;
+        height: auto;
       }
       #mapDaimyoBox .daimyo-top-row {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 4px !important;
-        flex-wrap: wrap !important;
-        border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
-        padding-bottom: 2px !important;
-        margin-bottom: 3px !important;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        padding-bottom: 2px;
+        margin-bottom: 3px;
       }
       #mapDaimyoBox .daimyo-identity-group {
-        display: flex !important;
-        align-items: center !important;
-        gap: 5px !important;
-        flex-wrap: wrap !important;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
       }
       #mapDaimyoBox .daimyo-identity-group strong {
         font-size: 11pt !important;
       }
       #mapDaimyoBox .daimyo-identity-group span,
       #mapDaimyoBox .daimyo-identity-group b {
-        font-size: 11pt !important;
+        font-size: 11pt;
       }
       #mapDaimyoBox .daimyo-metrics-group {
-        display: flex !important;
-        align-items: center !important;
-        gap: 3px !important;
-        flex-wrap: wrap !important;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        flex-wrap: wrap;
       }
       #mapDaimyoBox .metric-chip {
-        padding: 1px 4px !important;
-        font-size: 11pt !important;
-        border-radius: 3px !important;
-        white-space: nowrap !important;
+        padding: 1px 4px;
+        font-size: 11pt;
+        border-radius: 3px;
+        white-space: nowrap;
       }
 
       /* === スマホ：開閉ピクトグラム（シナリオ副題の右／兵力の右隣） === */
       .sp-more-btn {
-        display: inline-flex !important;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         flex: 0 0 auto;
         width: 28px;
         height: 28px;
-        padding: 0 !important;
+        padding: 0;
         margin: 0 0 0 auto;
         background: transparent;
         border: none;
@@ -2507,505 +2497,505 @@
 
       /* シナリオ説明：初期は「シナリオ名」の1行＋ピクトグラム（下矢印）のみ。ピクトグラムで全文展開 */
       #mapScenBox .overlay-box-header {
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        border-bottom: none !important;
-        padding-bottom: 0 !important;
-        margin-bottom: 0 !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
       }
       #mapScenBox .overlay-box-title {
-        display: block !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        color: var(--gold-bright) !important;
-        font-size: 11pt !important;
-        font-weight: bold !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        color: var(--gold-bright);
+        font-size: 11pt;
+        font-weight: bold;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       #overlayScenTitle .scen-title-year {
-        display: none !important;
+        display: none;
       }
       #mapScenBox .overlay-box-sub {
-        display: none !important;
+        display: none;
       }
-      #mapScenBox .overlay-box-body { display: none !important; }
+      #mapScenBox .overlay-box-body { display: none; }
       #mapScenBox.is-expanded .overlay-box-header {
-        flex-wrap: wrap !important;
-        border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
-        padding-bottom: 2px !important;
-        margin-bottom: 3px !important;
+        flex-wrap: wrap;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        padding-bottom: 2px;
+        margin-bottom: 3px;
       }
       #mapScenBox.is-expanded .overlay-box-title {
-        flex: 1 0 100% !important;
-        white-space: normal !important;
+        flex: 1 0 100%;
+        white-space: normal;
       }
       #mapScenBox.is-expanded .overlay-box-sub {
-        display: block !important;
-        flex: 1 0 100% !important;
-        color: var(--text-sub) !important;
-        font-size: 10.5pt !important;
-        font-weight: normal !important;
-        margin-top: 2px !important;
+        display: block;
+        flex: 1 0 100%;
+        color: var(--text-sub);
+        font-size: 10.5pt;
+        font-weight: normal;
+        margin-top: 2px;
       }
-      #mapScenBox.is-expanded .overlay-box-body { display: block !important; }
+      #mapScenBox.is-expanded .overlay-box-body { display: block; }
 
       /* 大名概要：未選択時は1行ヒント。選択時は「大名家〜当主」「支配〜兵力＋ピクトグラム」の2行のみ */
-      .hint-pc { display: none !important; }
-      .hint-sp { display: inline !important; white-space: nowrap; }
+      .hint-pc { display: none; }
+      .hint-sp { display: inline; white-space: nowrap; }
       #mapDaimyoBox .daimyo-top-row {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        justify-content: flex-start !important;
-        flex-wrap: nowrap !important;
-        gap: 2px !important;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        gap: 2px;
       }
       #mapDaimyoBox .daimyo-metrics-group {
-        flex-wrap: nowrap !important;
-        width: 100% !important;
+        flex-wrap: nowrap;
+        width: 100%;
       }
-      #mapDaimyoBox .daimyo-extra { display: none !important; }
+      #mapDaimyoBox .daimyo-extra { display: none; }
       #mapDaimyoBox .daimyo-more-btn { margin-left: 2px; }
-      #mapDaimyoBox.is-expanded .daimyo-extra { display: block !important; }
+      #mapDaimyoBox.is-expanded .daimyo-extra { display: block; }
 
       .map-viewport-wrap {
-        position: relative !important;
-        width: 100% !important;
-        height: auto !important;
-        min-height: 220px !important;
-        max-height: calc(52vh / var(--ui-zoom, 1)) !important;
-        aspect-ratio: 980 / 535 !important;
-        overflow: hidden !important;
-        background: #070a0d url('../assets/images/map_ocean_bg.jpg') center center / cover no-repeat !important;
-        pointer-events: auto !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: 220px;
+        max-height: calc(52vh / var(--ui-zoom, 1));
+        aspect-ratio: 980 / 535;
+        overflow: hidden;
+        background: #070a0d url('../assets/images/map_ocean_bg.jpg') center center / cover no-repeat;
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       #atlasMapSvg {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-        max-height: 100% !important;
-        display: block !important;
-        object-fit: contain !important;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+        object-fit: contain;
       }
       .map-floating-bar {
-        order: 3 !important;
-        position: static !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 6px !important;
-        margin-top: 2px !important;
-        margin-bottom: 1px !important;
-        z-index: 35 !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
+        order: 3;
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        margin-top: 2px;
+        margin-bottom: 1px;
+        z-index: 35;
+        width: 100%;
+        box-sizing: border-box;
       }
       .map-controls {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 2px !important;
-        background: rgba(18, 12, 7, 0.9) !important;
-        padding: 1px 2px !important;
-        border-radius: 4px !important;
-        border: 1px solid var(--border-gold) !important;
-        flex-shrink: 0 !important;
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+        background: rgba(18, 12, 7, 0.9);
+        padding: 1px 2px;
+        border-radius: 4px;
+        border: 1px solid var(--border-gold);
+        flex-shrink: 0;
       }
       .map-ctrl-btn {
-        width: 28px !important;
-        height: 28px !important;
-        min-width: 28px !important;
-        font-size: 11pt !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        font-size: 11pt;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       .mobile-clear-highlight-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        height: 28px !important;
-        padding: 0 8px !important;
-        font-size: 11pt !important;
-        border-radius: 4px !important;
-        background: rgba(36, 22, 14, 0.94) !important;
-        border: 1.5px solid var(--border-gold) !important;
-        color: var(--text-main) !important;
-        white-space: nowrap !important;
-        cursor: pointer !important;
-        flex-shrink: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0 8px;
+        font-size: 11pt;
+        border-radius: 4px;
+        background: rgba(36, 22, 14, 0.94);
+        border: 1.5px solid var(--border-gold);
+        color: var(--text-main);
+        white-space: nowrap;
+        cursor: pointer;
+        flex-shrink: 0;
       }
       .mobile-clear-highlight-btn.is-cleared {
-        display: inline-flex !important;
-        opacity: 0.55 !important;
-        color: var(--text-sub) !important;
-        border-color: var(--border-subtle) !important;
+        display: inline-flex;
+        opacity: 0.55;
+        color: var(--text-sub);
+        border-color: var(--border-subtle);
       }
 
       /* === タイムライン操作バー === */
       .timeline-dock {
-        padding: 4px 6px 8px !important;
-        gap: 4px !important;
+        padding: 4px 6px 8px;
+        gap: 4px;
       }
       .era-tabs-bar {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
-        gap: 2px !important;
-        padding: 1px 0 !important;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 2px;
+        padding: 1px 0;
       }
-      .era-tabs-bar::-webkit-scrollbar { display: none !important; }
+      .era-tabs-bar::-webkit-scrollbar { display: none; }
       .era-chip-btn {
-        flex: 0 0 auto !important;
-        white-space: nowrap !important;
-        padding: 2px 6px !important;
-        font-size: 11pt !important;
-        border-radius: 10px !important;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 2px 6px;
+        font-size: 11pt;
+        border-radius: 10px;
       }
       .timeline-controls {
-        width: 100% !important;
-        display: flex !important;
-        justify-content: space-between !important;
-        gap: 4px !important;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
       }
       .tl-btn {
-        flex: 1 !important;
-        padding: 3px 6px !important;
-        font-size: 11pt !important;
-        text-align: center !important;
+        flex: 1;
+        padding: 3px 6px;
+        font-size: 11pt;
+        text-align: center;
       }
 
       /* === 領国一覧・武将一覧モーダル（スマホカード表示完全最適化） === */
-      .modal-window {
-        width: calc(95vw / var(--ui-zoom, 1)) !important;
-        max-width: calc(95vw / var(--ui-zoom, 1)) !important;
-        height: calc(92vh / var(--ui-zoom, 1)) !important;
-        height: calc(92dvh / var(--ui-zoom, 1)) !important;
-        max-height: calc(92dvh / var(--ui-zoom, 1)) !important;
-        margin: auto !important;
-        border-radius: 8px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        box-sizing: border-box !important;
+      .modal-window, .modal-window.narrow {
+        width: calc(95vw / var(--ui-zoom, 1));
+        max-width: calc(95vw / var(--ui-zoom, 1));
+        height: calc(92vh / var(--ui-zoom, 1));
+        height: calc(92dvh / var(--ui-zoom, 1));
+        max-height: calc(92dvh / var(--ui-zoom, 1));
+        margin: auto;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-sizing: border-box;
       }
       .modal-head {
-        flex: 0 0 auto !important;
-        padding: 6px 8px !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        box-sizing: border-box !important;
-        gap: 6px !important;
-        width: 100% !important;
+        flex: 0 0 auto;
+        padding: 6px 8px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        gap: 6px;
+        width: 100%;
       }
       .modal-head-title {
-        font-size: 11pt !important;
-        line-height: 1.25 !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
+        font-size: 11pt;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1 1 auto;
+        min-width: 0;
       }
       .modal-close-btn {
-        flex: 0 0 28px !important;
-        width: 28px !important;
-        height: 28px !important;
-        min-width: 28px !important;
-        max-width: 28px !important;
-        padding: 0 !important;
-        font-size: 13pt !important;
-        line-height: 28px !important;
-        text-align: center !important;
-        border-radius: 4px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        box-sizing: border-box !important;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        max-width: 28px;
+        padding: 0;
+        font-size: 13pt;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
       }
       .modal-subbar {
-        flex: 0 0 auto !important;
-        padding: 5px 8px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 4px !important;
-        background: #19100a !important;
-        border-bottom: 1px solid var(--border-gold) !important;
+        flex: 0 0 auto;
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #19100a;
+        border-bottom: 1px solid var(--border-gold);
       }
       .modal-subbar-tabs {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 4px !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
       }
-      .modal-subbar-tabs::-webkit-scrollbar { display: none !important; }
+      .modal-subbar-tabs::-webkit-scrollbar { display: none; }
       .modal-subbar-tabs .nav-btn {
-        flex: 0 0 auto !important;
-        width: auto !important;
-        min-width: auto !important;
-        max-width: none !important;
-        font-size: 11pt !important;
-        padding: 4px 7px !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: center !important;
-        white-space: nowrap !important;
-        border-radius: 4px !important;
+        flex: 0 0 auto;
+        width: auto;
+        min-width: auto;
+        max-width: none;
+        font-size: 11pt;
+        padding: 4px 7px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: 4px;
       }
       .modal-subbar-controls {
-        width: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 4px !important;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
       }
       .modal-search-box {
-        width: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 4px !important;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 4px;
       }
       .modal-search-input {
-        flex: 1 1 auto !important;
-        font-size: 11pt !important;
-        padding: 3px 6px !important;
+        flex: 1 1 auto;
+        font-size: 11pt;
+        padding: 3px 6px;
       }
       .modal-sort-bar-wrap {
-        display: block !important; /* スマホ画面ではカードを並べ替えるためソートチップを表示 */
-        width: 100% !important;
-        overflow: hidden !important;
-        padding: 2px 0 3px !important;
-        box-sizing: border-box !important;
+        display: block; /* スマホ画面ではカードを並べ替えるためソートチップを表示 */
+        width: 100%;
+        overflow: hidden;
+        padding: 2px 0 3px;
+        box-sizing: border-box;
       }
       .modal-sort-chips {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        gap: 2px !important;
-        width: 100% !important;
-        overflow: hidden !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2px;
+        width: 100%;
+        overflow: hidden;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
       }
-      .modal-sort-chips::-webkit-scrollbar { display: none !important; }
+      .modal-sort-chips::-webkit-scrollbar { display: none; }
       .sort-chip-btn {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        padding: 4px 1px !important;
-        font-size: 11pt !important;
-        border-radius: 4px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        box-sizing: border-box !important;
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 4px 1px;
+        font-size: 11pt;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-sizing: border-box;
       }
       .sort-chip-ic {
-        font-size: 11pt !important;
-        line-height: 1 !important;
-        display: inline-block !important;
+        font-size: 11pt;
+        line-height: 1;
+        display: inline-block;
       }
       .sort-chip-arrow {
-        font-size: 11pt !important;
-        margin-left: 1px !important;
-        line-height: 1 !important;
+        font-size: 11pt;
+        margin-left: 1px;
+        line-height: 1;
       }
       .modal-table-body {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        padding: 6px 8px !important;
-        box-sizing: border-box !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 6px 8px;
+        box-sizing: border-box;
       }
       /* スマホでは表を完全に非表示にして、カードコンテナを表示 */
       .modal-table-scroll {
-        display: none !important;
+        display: none;
       }
       .modal-cards-container {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 6px !important;
-        padding: 2px 0 16px !important;
-        box-sizing: border-box !important;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 2px 0 16px;
+        box-sizing: border-box;
       }
       .prov-card, .off-card {
-        padding: 7px 9px !important;
-        gap: 4px !important;
-        border-radius: 6px !important;
-        background: linear-gradient(135deg, #241910 0%, #160e08 100%) !important;
-        border: 1px solid var(--border-gold) !important;
+        padding: 7px 9px;
+        gap: 4px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #241910 0%, #160e08 100%);
+        border: 1px solid var(--border-gold);
       }
       .card-title-main {
-        font-size: 11pt !important;
-        font-weight: bold !important;
-        color: #fff !important;
+        font-size: 11pt;
+        font-weight: bold;
+        color: #fff;
       }
       .card-badge-region, .card-badge-clan {
-        font-size: 11pt !important;
-        padding: 1px 5px !important;
+        font-size: 11pt;
+        padding: 1px 5px;
       }
       .card-stats-row {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 4px !important;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
       }
       .card-stat-pill {
-        padding: 2px 5px !important;
-        font-size: 11pt !important;
-        white-space: nowrap !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 3px !important;
+        padding: 2px 5px;
+        font-size: 11pt;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
       }
       .stat-tag {
-        font-size: 11pt !important;
-        padding: 1px 4px !important;
-        white-space: nowrap !important;
+        font-size: 11pt;
+        padding: 1px 4px;
+        white-space: nowrap;
       }
       .prov-card .card-stats-row {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 3px !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 3px;
+        align-items: center;
+        justify-content: flex-start;
       }
       .prov-card .card-stat-pill {
-        flex: 0 0 auto !important;
-        padding: 2px 4px !important;
-        font-size: 11pt !important;
-        white-space: nowrap !important;
-        display: inline-flex !important;
-        align-items: center !important;
+        flex: 0 0 auto;
+        padding: 2px 4px;
+        font-size: 11pt;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
       }
       .clan-card {
-        padding: 7px 9px !important;
-        gap: 4px !important;
-        border-radius: 6px !important;
+        padding: 7px 9px;
+        gap: 4px;
+        border-radius: 6px;
       }
       .clan-card .card-stats-row {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 3px !important;
-        align-items: center !important;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 3px;
+        align-items: center;
       }
       .clan-card .card-stat-pill {
-        flex: 0 0 auto !important;
-        padding: 2px 4px !important;
-        font-size: 11pt !important;
-        white-space: nowrap !important;
+        flex: 0 0 auto;
+        padding: 2px 4px;
+        font-size: 11pt;
+        white-space: nowrap;
       }
       .clan-card .stat-tag {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        font-size: 11pt !important;
-        padding: 1px 3px !important;
-        text-align: center !important;
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 11pt;
+        padding: 1px 3px;
+        text-align: center;
       }
-      .clan-card-leader { font-size: 10pt !important; max-width: 50% !important; }
-      .modal-view-switch { width: 100% !important; margin-bottom: 4px !important; }
-      .modal-view-switch .nav-btn { flex: 1 1 0 !important; min-width: 0 !important; padding: 5px 2px !important; font-size: 11pt !important; }
+      .clan-card-leader { font-size: 10pt; max-width: 50%; }
+      .modal-view-switch { width: 100%; margin-bottom: 4px; }
+      .modal-view-switch .nav-btn { flex: 1 1 0; min-width: 0; padding: 5px 2px; font-size: 11pt; }
       .prov-card .stat-tag {
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
-        font-size: 11pt !important;
-        padding: 1px 3px !important;
-        white-space: nowrap !important;
-        text-align: center !important;
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: 11pt;
+        padding: 1px 3px;
+        white-space: nowrap;
+        text-align: center;
       }
 
       /* === 大名名鑑・武将名鑑モーダル（mk-overlay）のヘッダー・タブ最適化（見切れ完全根絶） === */
       .mk-overlay {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        width: calc(100vw / var(--ui-zoom, 1)) !important;
-        height: calc(100vh / var(--ui-zoom, 1)) !important;
-        height: calc(100dvh / var(--ui-zoom, 1)) !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: hidden !important;
-        z-index: 100000 !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: calc(100vw / var(--ui-zoom, 1));
+        height: calc(100vh / var(--ui-zoom, 1));
+        height: calc(100dvh / var(--ui-zoom, 1));
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        z-index: 100000;
       }
       .mk-card {
-        width: calc(100vw / var(--ui-zoom, 1)) !important;
-        height: calc(100vh / var(--ui-zoom, 1)) !important;
-        height: calc(100dvh / var(--ui-zoom, 1)) !important;
-        max-width: calc(100vw / var(--ui-zoom, 1)) !important;
-        max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
-        border-radius: 0 !important;
-        border: none !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        box-sizing: border-box !important;
+        width: calc(100vw / var(--ui-zoom, 1));
+        height: calc(100vh / var(--ui-zoom, 1));
+        height: calc(100dvh / var(--ui-zoom, 1));
+        max-width: calc(100vw / var(--ui-zoom, 1));
+        max-height: calc(100dvh / var(--ui-zoom, 1));
+        border-radius: 0;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-sizing: border-box;
       }
       .mk-head {
-        flex: 0 0 auto !important;
-        height: 38px !important;
-        min-height: 38px !important;
-        padding: 0 6px !important;
-        gap: 3px !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        box-sizing: border-box !important;
-        width: 100% !important;
-        overflow: hidden !important;
+        flex: 0 0 auto;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 6px;
+        gap: 3px;
+        flex-wrap: nowrap;
+        align-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        overflow: hidden;
       }
       .mk-title {
-        font-size: 11pt !important;
-        white-space: nowrap !important;
-        flex: 0 0 auto !important;
-        gap: 2px !important;
+        font-size: 11pt;
+        white-space: nowrap;
+        flex: 0 0 auto;
+        gap: 2px;
       }
       .mk-title small {
-        display: none !important;
+        display: none;
       }
       .mk-tabs {
-        margin-left: auto !important;
-        gap: 3px !important;
-        flex: 0 0 auto !important;
-        display: flex !important;
-        align-items: center !important;
+        margin-left: auto;
+        gap: 3px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
       }
       .mk-tab {
-        padding: 2px 5px !important;
-        font-size: 11pt !important;
-        white-space: nowrap !important;
-        min-height: 24px !important;
-        border-radius: 4px !important;
+        padding: 2px 5px;
+        font-size: 11pt;
+        white-space: nowrap;
+        min-height: 24px;
+        border-radius: 4px;
       }
       .mk-close {
-        flex: 0 0 26px !important;
-        width: 26px !important;
-        height: 26px !important;
-        min-width: 26px !important;
-        min-height: 26px !important;
-        font-size: 11pt !important;
-        padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border-radius: 4px !important;
+        flex: 0 0 26px;
+        width: 26px;
+        height: 26px;
+        min-width: 26px;
+        min-height: 26px;
+        font-size: 11pt;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
       }
       .mk-back {
-        padding: 2px 6px !important;
-        font-size: 11pt !important;
-        min-height: 24px !important;
-        flex-shrink: 0 !important;
+        padding: 2px 6px;
+        font-size: 11pt;
+        min-height: 24px;
+        flex-shrink: 0;
       }
 
 }

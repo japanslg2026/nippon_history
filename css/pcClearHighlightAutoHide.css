@@ -6,9 +6,9 @@
 /* PC画面：左上のシナリオ説明はサブタイトル＋開閉ボタンを1行表示し、本文は折りたたみ可とする */
 @media (min-width: 1101px) {
   #mapScenBox {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
   #mapScenBox .overlay-box-header {
     flex-wrap: nowrap;
@@ -21,7 +21,7 @@
     margin-bottom: 0;
   }
   #mapScenBox #overlayScenTitle {
-    display: none !important;
+    display: none;
   }
   #mapScenBox #overlayScenSub {
     flex: 1 1 auto;
@@ -63,19 +63,19 @@
     transform: rotate(180deg);
   }
   #mapScenBox:not(.is-expanded) #overlayScenDesc {
-    display: none !important;
+    display: none;
   }
   #mapScenBox.is-expanded #overlayScenDesc {
-    display: block !important;
+    display: block;
   }
   #mapScenBox #overlayScenDesc {
-    font-size: 11pt !important;
-    line-height: 1.48 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    box-sizing: border-box !important;
+    font-size: 11pt;
+    line-height: 1.48;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    box-sizing: border-box;
   }
 }
 
@@ -93,23 +93,23 @@
 @media (max-width: 1100px) {
   /* ページ全体の水平はみ出し・見切れ完全根絶 */
   html, body {
-    overflow-x: hidden !important;
-    max-width: 100% !important;
+    overflow-x: hidden;
+    max-width: 100%;
   }
   .app-shell, .workspace, .center-column, .map-stage, .timeline-dock {
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
   }
   .slider-track-container {
-    padding: 8px 8px 2px 8px !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-    box-sizing: border-box !important;
+    padding: 8px 8px 2px 8px;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: visible;
+    box-sizing: border-box;
   }
   .scenario-slider {
-    margin: 4px 0 !important;
+    margin: 4px 0;
   }
 
   /* 国未選択時は領国・城郭パネル（「地図上の領国をクリックすると…」の説明ボックス）を省略 */
@@ -117,45 +117,48 @@
     display: none !important;
   }
   .unselected-castle-hint {
-    display: none !important;
+    display: none;
   }
 
   /* 国選択時の領国・城郭パネル（右サイドバー）のはみ出し・見切れ修正 */
   .right-sidebar {
-    position: relative !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
     bottom: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    width: 100%;
+    max-width: 100%;
     max-height: none !important;
-    height: auto !important;
-    z-index: 10 !important;
-    transform: none !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    border-top: 2px solid var(--border-gold) !important;
-    border-left: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    overflow-x: hidden !important;
-    margin-top: 0 !important;
-    padding: 8px 8px 24px 8px !important;
-    box-sizing: border-box !important;
+    height: auto;
+    z-index: 10;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    border-top: 2px solid var(--border-gold);
+    border-left: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    overflow-x: hidden;
+    margin-top: 0;
+    padding: 8px 8px 24px 8px;
+    box-sizing: border-box;
   }
   .right-sidebar.is-open,
-  .right-sidebar.is-peek {
-    transform: none !important;
-    opacity: 1 !important;
-    visibility: visible !important;
+  .right-sidebar.is-peek,
+  .right-sidebar.is-open.is-peek {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
     max-height: none !important;
+    overflow: visible;
+    padding-bottom: 24px;
   }
   .right-sidebar > * {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .atlas-drawer-grabber,
   .atlas-drawer-peek-btn,
@@ -168,77 +171,77 @@
   /* 支配大名概要ボックスの不要な右パディング解除と折り返し対応（右見切れ修正） */
   #mapDaimyoBox {
     padding: 6px 8px !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   #mapDaimyoBox .daimyo-top-row,
   #mapDaimyoBox .overlay-box-header {
-    padding-right: 0 !important;
+    padding-right: 0;
   }
   #mapDaimyoBox .daimyo-metrics-group {
-    flex-wrap: wrap !important;
-    gap: 4px !important;
-    width: 100% !important;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: 100%;
   }
   #mapDaimyoBox .metric-chip {
     font-size: 10pt !important;
-    padding: 2px 6px !important;
+    padding: 2px 6px;
   }
 
   /* 城郭解説ボックスは、上下の情報ボックスと同じ内側余白にそろえる。 */
   #castleSection {
-    padding: 6px 8px !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    padding: 6px 8px;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   #officersSection {
-    padding: 6px 8px !important;
+    padding: 6px 8px;
   }
   #castleSection .castle-header-box {
-    padding-right: 0 !important;
-    margin-bottom: 0 !important;
+    padding-right: 0;
+    margin-bottom: 0;
   }
   /* 3つの詳細ボタンは、各ボックスの内容領域の右端を共通の基準にする。 */
   #mapDaimyoBox .daimyo-more-btn,
   #castleSection .btn-toggle-lore,
   #officersSection .sp-prov-officers-btn {
-    margin-left: auto !important;
-    flex-shrink: 0 !important;
+    margin-left: auto;
+    flex-shrink: 0;
   }
   #castleSection .castle-title-wrap {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
+    flex: 1 1 0;
+    min-width: 0;
   }
   #officersSection > .section-header {
-    width: 100% !important;
-    justify-content: space-between !important;
+    width: 100%;
+    justify-content: space-between;
   }
   /* 各説明ボックスの詳細操作は、同じ小型の丸形チェvronボタンで統一する。 */
   #mapScenBox .sp-more-btn,
   #mapDaimyoBox .daimyo-more-btn,
   #castleSection .btn-toggle-lore,
   #officersSection .sp-prov-officers-btn {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 26px !important;
-    min-width: 26px !important;
-    height: 26px !important;
-    min-height: 26px !important;
-    padding: 0 !important;
-    border: 1px solid var(--border-gold) !important;
-    border-radius: 50% !important;
-    background: rgba(212, 175, 55, 0.10) !important;
-    color: var(--gold-bright) !important;
-    box-shadow: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    border: 1px solid var(--border-gold);
+    border-radius: 50%;
+    background: rgba(212, 175, 55, 0.10);
+    color: var(--gold-bright);
+    box-shadow: none;
     font-size: 0 !important;
-    font-weight: normal !important;
-    line-height: 1 !important;
+    font-weight: normal;
+    line-height: 1;
   }
   #mapScenBox .sp-more-btn svg,
   #mapDaimyoBox .daimyo-more-btn svg,
   #castleSection .lore-toggle-icon {
-    display: none !important;
+    display: none;
   }
   #mapScenBox .sp-more-btn::before,
   #mapDaimyoBox .daimyo-more-btn::before,
@@ -260,14 +263,14 @@
     transform: rotate(225deg);
   }
   .stat-pills-grid-2 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    gap: 6px !important;
-    width: 100% !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
   }
   .stat-pill {
-    padding: 4px 6px !important;
+    padding: 4px 6px;
     font-size: 10pt !important;
-    min-width: 0 !important;
+    min-width: 0;
   }
   .stat-pill-label, .stat-pill-val {
     font-size: 10pt !important;
@@ -278,177 +281,177 @@
   
   /* 居城の右隣に配置する下矢印ボタン */
   .btn-toggle-lore {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 24px !important;
-    min-width: 24px !important;
-    height: 22px !important;
-    min-height: 22px !important;
-    padding: 0 !important;
-    margin-left: 4px !important;
-    vertical-align: middle !important;
-    background: rgba(212, 175, 55, 0.18) !important;
-    border: 1px solid var(--border-gold) !important;
-    border-radius: 4px !important;
-    color: var(--gold-bright) !important;
-    font-size: 9.5pt !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    margin-left: 4px;
+    vertical-align: middle;
+    background: rgba(212, 175, 55, 0.18);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    color: var(--gold-bright);
+    font-size: 9.5pt;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   }
   .btn-toggle-lore:active {
-    background: rgba(212, 175, 55, 0.4) !important;
+    background: rgba(212, 175, 55, 0.4);
   }
 
   /* 特産物バー */
   .specialty-bar {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    min-height: 28px !important;
-    max-width: 100% !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 28px;
+    max-width: 100%;
   }
   .specialty-badges-wrap {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 4px !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   /* スマホ画面では城郭解説・合戦史・特産物は初期折りたたみ、居城右隣の下矢印で展開 */
   .castle-expanded-content {
     display: none;
-    margin-top: 6px !important;
-    width: 100% !important;
+    margin-top: 6px;
+    width: 100%;
   }
   .castle-expanded-content.is-expanded {
-    display: block !important;
+    display: block;
   }
   .castle-expanded-content .lore-paragraph-expanded {
-    display: block !important;
-    margin-top: 4px !important;
+    display: block;
+    margin-top: 4px;
   }
   .castle-expanded-content .specialty-bar {
-    margin-top: 6px !important;
-    margin-bottom: 2px !important;
+    margin-top: 6px;
+    margin-bottom: 2px;
   }
 }
 
 /* スライダー下の西暦表示：文字サイズ縮小＋flexbox等間隔配置 */
 @media (max-width: 768px) {
   .slider-scale-bar {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    width: 100% !important;
-    margin: 4px 0 0 0 !important;
-    padding: 0 4px !important;
-    height: auto !important;
-    position: relative !important;
-    box-sizing: border-box !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    margin: 4px 0 0 0;
+    padding: 0 4px;
+    height: auto;
+    position: relative;
+    box-sizing: border-box;
   }
   .slider-scale-bar .scale-tick-mark {
-    display: none !important;
+    display: none;
   }
   .slider-scale-bar .scale-tick-label {
-    position: static !important;
+    position: static;
     transform: none !important;
     left: auto !important;
-    font-size: 8.5pt !important;
-    letter-spacing: -0.02em !important;
-    padding: 1px 2px !important;
-    text-align: center !important;
-    flex: 0 0 auto !important;
-    line-height: 1.2 !important;
+    font-size: 8.5pt;
+    letter-spacing: -0.02em;
+    padding: 1px 2px;
+    text-align: center;
+    flex: 0 0 auto;
+    line-height: 1.2;
   }
   .slider-scale-bar .scale-tick-label::before {
-    margin: 0 auto 2px auto !important;
+    margin: 0 auto 2px auto;
   }
 }
 
 /* PC画面では城郭解説・特産物は常時表示、下矢印ボタンは非表示 */
 @media (min-width: 1101px) {
   .btn-toggle-lore {
-    display: none !important;
+    display: none;
   }
   .castle-expanded-content {
-    display: block !important;
+    display: block;
   }
   .castle-expanded-content .specialty-bar {
-    margin: 6px 0 !important;
+    margin: 6px 0;
   }
   .castle-expanded-content .lore-paragraph-expanded {
-    display: block !important;
+    display: block;
   }
 }
 
 
 /* PC画面：最上部メニューのピクトグラムを省略、サブタイトルのフォントサイズをやや小さく */
 .brand-title-sub {
-  font-size: 11.5pt !important;
-  font-weight: normal !important;
+  font-size: 11.5pt;
+  font-weight: normal;
   opacity: 0.88;
 }
 
 @media (min-width: 1101px) {
   .top-header .top-nav .nav-icon {
-    display: none !important;
+    display: none;
   }
 }
 
 
 /* === 2026-11-09 スマホ画面の表示簡略化 === */
-.stat-pills-in-exp { display: none !important; }
+.stat-pills-in-exp { display: none; }
 @media (max-width: 768px) {
-  .brand-emblem { display: none !important; }
-  .stat-pills-top { display: none !important; }
-  .castle-expanded-content .stat-pills-in-exp { display: grid !important; margin: 6px 0 !important; }
-  .mk-stat .mk-bar { display: none !important; }
-  .mk-stat { grid-template-columns: 76px 44px !important; }
+  .brand-emblem { display: none; }
+  .stat-pills-top { display: none; }
+  .castle-expanded-content .stat-pills-in-exp { display: grid; margin: 6px 0; }
+  .mk-overlay .mk-stat .mk-bar { display: none; }
+  .mk-overlay .mk-stat { grid-template-columns: 76px 44px; }
 }
 @media (max-width: 768px) {
   /* シナリオ説明：展開後の▲ボタンはシナリオ名の右端に置き、副題・説明はその下へ（余分な1行をなくす） */
-  #mapScenBox.is-expanded .overlay-box-header { flex-wrap: wrap !important; align-items: flex-start !important; }
-  #mapScenBox.is-expanded .overlay-box-title { order: 1 !important; flex: 1 1 0 !important; min-width: 0 !important; }
-  #mapScenBox.is-expanded #scenMoreBtn { order: 2 !important; flex: 0 0 auto !important; margin-left: 4px !important; align-self: flex-start !important; }
-  #mapScenBox.is-expanded .overlay-box-sub { order: 3 !important; flex: 1 0 100% !important; }
+  #mapScenBox.is-expanded .overlay-box-header { flex-wrap: wrap; align-items: flex-start; }
+  #mapScenBox.is-expanded .overlay-box-title { order: 1; flex: 1 1 0; min-width: 0; }
+  #mapScenBox.is-expanded #scenMoreBtn { order: 2; flex: 0 0 auto; margin-left: 4px; align-self: flex-start; }
+  #mapScenBox.is-expanded .overlay-box-sub { order: 3; flex: 1 0 100%; }
 }
 @media (max-width: 1100px) {
   /* === 2026-11-10 スマホ：シナリオ名（省略表示）の上下余白を詰める === */
-  #mapScenBox:not(.is-expanded) { padding: 1px 8px !important; }
-  #mapScenBox:not(.is-expanded) .overlay-box-title { line-height: 1.3 !important; }
-  #mapScenBox:not(.is-expanded) #scenMoreBtn { width: 24px !important; height: 22px !important; }
-  #mapScenBox:not(.is-expanded) #scenMoreBtn svg { width: 20px !important; height: 20px !important; }
+  #mapScenBox:not(.is-expanded) { padding: 1px 8px; }
+  #mapScenBox:not(.is-expanded) .overlay-box-title { line-height: 1.3; }
+  #mapScenBox:not(.is-expanded) #scenMoreBtn { width: 24px; height: 22px; }
+  #mapScenBox:not(.is-expanded) #scenMoreBtn svg { width: 20px; height: 20px; }
   /* === 2026-11-10 スマホ：＋－⟲・ハイライト解除は地図の左上に重ねて溶け込ませる === */
   .map-floating-bar {
-    position: absolute !important;
-    top: calc(100% + 4px) !important;
-    left: 8px !important;
-    width: auto !important;
-    margin: 0 !important;
-    gap: 4px !important;
-    z-index: 40 !important;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 8px;
+    width: auto;
+    margin: 0;
+    gap: 4px;
+    z-index: 40;
   }
   .map-controls {
-    background: rgba(10, 8, 5, 0.42) !important;
-    border: 1px solid rgba(212, 175, 55, 0.3) !important;
+    background: rgba(10, 8, 5, 0.42);
+    border: 1px solid rgba(212, 175, 55, 0.3);
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
   }
   .map-controls .map-ctrl-btn {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
   }
   .mobile-clear-highlight-btn {
-    background: rgba(10, 8, 5, 0.42) !important;
-    border: 1px solid rgba(212, 175, 55, 0.3) !important;
+    background: rgba(10, 8, 5, 0.42);
+    border: 1px solid rgba(212, 175, 55, 0.3);
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
   }
-  .mobile-clear-highlight-btn.is-cleared { border-color: rgba(255, 255, 255, 0.12) !important; }
+  .mobile-clear-highlight-btn.is-cleared { border-color: rgba(255, 255, 255, 0.12); }
 }

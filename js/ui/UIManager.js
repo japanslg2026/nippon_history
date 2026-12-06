@@ -4,18 +4,18 @@
  * 補助関数は UIManagerShared.js、メソッド群は parts/*.js に分割（2026-11-28）。
  */
 
-import { StartScreenMethods } from './parts/StartScreen.js?v=h73d068795f';
-import { DaimyoSelectMethods } from './parts/DaimyoSelect.js?v=h73d068795f';
-import { OfficerModalsMethods } from './parts/OfficerModals.js?v=h73d068795f';
-import { ListModalsMethods } from './parts/ListModals.js?v=h73d068795f';
-import { RoninModalsMethods } from './parts/RoninModals.js?v=h73d068795f';
-import { ProvinceSelectMethods } from './parts/ProvinceSelect.js?v=h73d068795f';
-import { CommandModalsMethods } from './parts/CommandModals.js?v=h73d068795f';
-import { EndingMethods } from './parts/Ending.js?v=h73d068795f';
-import { StatusHeaderMethods } from './parts/StatusHeader.js?v=h73d068795f';
-import { SaveLoadUIMethods } from './parts/SaveLoadUI.js?v=h73d068795f';
-import { JukeboxMethods } from './parts/Jukebox.js?v=h73d068795f';
-import { HistoryEventsMethods } from './parts/HistoryEvents.js?v=h73d068795f';
+import { StartScreenMethods } from './parts/StartScreen.js?v=h5c9fe2cc8b';
+import { DaimyoSelectMethods } from './parts/DaimyoSelect.js?v=h5c9fe2cc8b';
+import { OfficerModalsMethods } from './parts/OfficerModals.js?v=h5c9fe2cc8b';
+import { ListModalsMethods } from './parts/ListModals.js?v=h5c9fe2cc8b';
+import { RoninModalsMethods } from './parts/RoninModals.js?v=h5c9fe2cc8b';
+import { ProvinceSelectMethods } from './parts/ProvinceSelect.js?v=h5c9fe2cc8b';
+import { CommandModalsMethods } from './parts/CommandModals.js?v=h5c9fe2cc8b';
+import { EndingMethods } from './parts/Ending.js?v=h5c9fe2cc8b';
+import { StatusHeaderMethods } from './parts/StatusHeader.js?v=h5c9fe2cc8b';
+import { SaveLoadUIMethods } from './parts/SaveLoadUI.js?v=h5c9fe2cc8b';
+import { JukeboxMethods } from './parts/Jukebox.js?v=h5c9fe2cc8b';
+import { HistoryEventsMethods } from './parts/HistoryEvents.js?v=h5c9fe2cc8b';
 
 export class UIManager {
 

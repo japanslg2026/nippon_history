@@ -2,9 +2,9 @@
 /* 初期選択画面 フルウィンドウレイアウト (StartScreenLayout.js) */
 body.sl-start-open { overflow: hidden !important; }
 #gameOverview { margin: 6px 10px; color: #e3d5bc; font-size: 14px; line-height: 1.5; }
-#startModal.sl-active { padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; background: #0f0d0b !important; overflow: hidden !important; }
+#startModal.sl-active { padding: 0; align-items: stretch; justify-content: stretch; background: #0f0d0b; overflow: hidden; }
 #startModal.sl-active > .modal-card {
-  width: calc(100vw / var(--ui-zoom, 1)) !important; height: calc(100vh / var(--ui-zoom, 1)) !important; max-width: none !important; max-height: none !important;
+  width: calc(100vw / var(--ui-zoom, 1)) !important; height: calc(100vh / var(--ui-zoom, 1)); max-width: none !important; max-height: none !important;
   margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   padding: 0 14px 14px !important; box-sizing: border-box; overflow: hidden !important;
   display: flex; flex-direction: column; position: relative;
@@ -13,7 +13,7 @@ body.sl-start-open { overflow: hidden !important; }
 }
 #startModal.sl-active .sl-hidden-legacy { display: none !important; }
 #startModal.sl-active .start-game-title {
-  flex: 0 0 auto; min-height: 56px !important; padding: 0 !important; margin: 0 !important;
+  flex: 0 0 auto; min-height: 56px; padding: 0 !important; margin: 0 !important;
   justify-content: flex-start !important; font-size: 17pt !important; letter-spacing: .16em; color: var(--sl-gold) !important;
 }
 #startModal.sl-active .start-header-actions { top: 10px !important; right: 14px !important; left: auto !important; }
@@ -40,50 +40,50 @@ body.sl-start-open { overflow: hidden !important; }
 .sl-body::-webkit-scrollbar { width: 6px; } .sl-body::-webkit-scrollbar-thumb { background: rgba(212,175,55,.3); border-radius: 3px; }
 
 /* シナリオ一覧 */
-#startModal.sl-active #scenarioEraTabs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 10px; margin: 0 !important; border-bottom: 1px solid var(--sl-line); }
+#startModal.sl-active #scenarioEraTabs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 10px; margin: 0; border-bottom: 1px solid var(--sl-line); }
 #startModal.sl-active .era-tab-btn { font-size: 9pt !important; padding: 3px 4px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; border: 1px solid var(--sl-line) !important; border-radius: 999px !important; background: transparent !important; color: var(--sl-mute) !important; box-shadow: none !important; margin: 0 !important; }
 #startModal.sl-active .era-tab-btn.active { color: #1a140c !important; background: var(--sl-gold) !important; border-color: var(--sl-gold) !important; }
-#startModal.sl-active .scenario-selector-container { max-height: none !important; height: auto !important; overflow: visible !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+#startModal.sl-active .scenario-selector-container { max-height: none !important; height: auto; overflow: visible !important; border: 0 !important; padding: 0; margin: 0 !important; background: none !important; }
 #startModal.sl-active .scenario-selector-group { display: flex !important; flex-direction: column; gap: 0 !important; grid-template-columns: none !important; padding: 4px 0 !important; }
 #startModal.sl-active .scenario-btn {
   display: grid !important; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
   width: 100% !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 6px 12px !important;
-  border: 0 !important; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
-  background: transparent !important; box-shadow: none !important; transform: none !important; color: var(--sl-text) !important; transition: background .15s, border-color .15s;
+  border: 0; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
+  background: transparent; box-shadow: none !important; transform: none !important; color: var(--sl-text) !important; transition: background .15s, border-color .15s;
 }
-#startModal.sl-active .scenario-btn:hover { background: rgba(212,175,55,0.07) !important; }
+#startModal.sl-active .scenario-btn:hover { background: rgba(212,175,55,0.07); }
 #startModal.sl-active .scenario-btn.selected { background: linear-gradient(90deg, rgba(212,175,55,0.2), rgba(212,175,55,0.04)) !important; border-left-color: var(--sl-gold) !important; }
-#startModal.sl-active .scenario-btn .scen-badge { grid-row: 1 / span 2; background: none !important; color: var(--sl-gold) !important; font-size: 9.5pt !important; padding: 0 !important; border: 0 !important; text-align: right; font-variant-numeric: tabular-nums; }
-#startModal.sl-active .scenario-btn .scen-title { font-size: 11pt !important; color: var(--sl-text) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#startModal.sl-active .scenario-btn .scen-sub { font-size: 9pt !important; color: var(--sl-mute) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#startModal.sl-active .scenario-btn .scen-badge { grid-row: 1 / span 2; background: none !important; color: var(--sl-gold); font-size: 9.5pt; padding: 0 !important; border: 0 !important; text-align: right; font-variant-numeric: tabular-nums; }
+#startModal.sl-active .scenario-btn .scen-title { font-size: 11pt; color: var(--sl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#startModal.sl-active .scenario-btn .scen-sub { font-size: 9pt; color: var(--sl-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 大名一覧 */
-#startModal.sl-active #selectedDaimyoBadge { margin: 8px 10px 0; padding: 5px 10px !important; font-size: 10pt !important; border: 1px solid var(--sl-line) !important; border-radius: 8px !important; background: rgba(0,0,0,0.25) !important; color: var(--sl-gold) !important; }
-#startModal.sl-active #daimyoGrid { display: flex !important; flex-direction: column; gap: 0 !important; max-height: none !important; overflow: visible !important; padding: 4px 0 !important; }
+#startModal.sl-active #selectedDaimyoBadge { margin: 8px 10px 0; padding: 5px 10px !important; font-size: 10pt; border: 1px solid var(--sl-line) !important; border-radius: 8px !important; background: rgba(0,0,0,0.25) !important; color: var(--sl-gold) !important; }
+#startModal.sl-active #daimyoGrid { display: flex; flex-direction: column; gap: 0; max-height: none !important; overflow: visible !important; padding: 4px 0; }
 #startModal.sl-active .daimyo-card {
   margin: 0 !important; padding: 7px 12px !important; min-height: 0 !important; height: auto !important; width: auto !important;
-  border: 0 !important; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
-  background: transparent !important; box-shadow: none !important; transform: none !important; transition: background .15s;
+  border: 0; border-left: 2px solid transparent !important; border-bottom: 1px solid rgba(212,175,55,0.08) !important; border-radius: 0 !important;
+  background: transparent; box-shadow: none !important; transform: none !important; transition: background .15s;
 }
-#startModal.sl-active .daimyo-card:hover { background: rgba(212,175,55,0.07) !important; }
+#startModal.sl-active .daimyo-card:hover { background: rgba(212,175,55,0.07); }
 #startModal.sl-active .daimyo-card.selected { background: linear-gradient(90deg, rgba(212,175,55,0.22), rgba(212,175,55,0.04)) !important; border-left-color: var(--sl-gold) !important; }
 #startModal.sl-active .daimyo-card .daimyo-name { font-size: 11.5pt !important; color: var(--sl-text) !important; }
 #startModal.sl-active .daimyo-card .daimyo-prov-badge { background: none !important; border: 1px solid var(--sl-line) !important; border-radius: 999px !important; color: var(--sl-gold) !important; font-size: 9pt !important; padding: 0 7px !important; }
 #startModal.sl-active .daimyo-card .daimyo-clan-row { font-size: 9.5pt !important; color: var(--sl-mute) !important; margin-top: 2px; }
 #startModal.sl-active .daimyo-card .daimyo-clan-row span:last-child { background: none !important; border-radius: 999px !important; font-size: 8.5pt !important; padding: 0 6px !important; }
-#startModal.sl-active .daimyo-card .daimyo-card-stats { background: none !important; font-size: 9.5pt !important; padding: 0 !important; margin-top: 2px; justify-content: flex-start !important; gap: 12px; }
+#startModal.sl-active .daimyo-card .daimyo-card-stats { background: none !important; font-size: 9.5pt !important; padding: 0 !important; margin-top: 2px; justify-content: flex-start; gap: 12px; }
 .sl-foot { flex: 0 0 auto; border-top: 1px solid var(--sl-line); padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
 #startModal.sl-active .diff-selector-wrapper { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; display: block !important; }
-#startModal.sl-active .diff-selector-label { display: block; font-size: 9.5pt !important; color: var(--sl-mute) !important; margin-bottom: 4px; }
-#startModal.sl-active .diff-selector-group { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; }
-#startModal.sl-active .diff-option-btn { padding: 4px 0 !important; font-size: 9.5pt !important; border: 1px solid var(--sl-line) !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important; color: var(--sl-text) !important; }
+#startModal.sl-active .diff-selector-label { display: block; font-size: 9.5pt !important; color: var(--sl-mute); margin-bottom: 4px; }
+#startModal.sl-active .diff-selector-group { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px !important; }
+#startModal.sl-active .diff-option-btn { padding: 4px 0; font-size: 9.5pt !important; border: 1px solid var(--sl-line) !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important; color: var(--sl-text) !important; }
 #startModal.sl-active .diff-option-btn .diff-btn-sub { display: none !important; }
 #startModal.sl-active .diff-option-btn.selected { border-color: var(--sl-gold) !important; background: rgba(212,175,55,0.18) !important; color: var(--sl-gold) !important; }
 .sl-start-btn { width: 100%; padding: 9px 0; font-size: 12pt; font-weight: bold; letter-spacing: .2em; color: #1a140c; background: linear-gradient(180deg, #f0d27a, #c9a240); border: 1px solid #f3dc92; border-radius: 8px; cursor: pointer; transition: filter .15s; font-family: inherit; }
 .sl-start-btn:hover { filter: brightness(1.1); }
 
 /* シナリオ解説 */
-#startModal.sl-active #scenarioDescBox { background: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 10px 16px !important; font-size: 11pt !important; line-height: 1.65 !important; color: var(--sl-text); }
+#startModal.sl-active #scenarioDescBox { background: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 10px 16px !important; font-size: 11pt; line-height: 1.65 !important; color: var(--sl-text); }
 #startModal.sl-active #scenarioDescBox > div { font-size: 11pt !important; }
 #startModal.sl-active #scenarioDescBox > div:first-child { border-bottom: 1px solid var(--sl-line) !important; padding-bottom: 6px !important; margin-bottom: 8px !important; }
 #startModal.sl-active #scenarioDescBox > div:first-child strong { font-size: 13pt !important; }
@@ -116,8 +116,8 @@ body.sl-start-open { overflow: hidden !important; }
 }
 
 .sl-diff { flex: 0 0 auto; padding: 8px 10px; border-bottom: 1px solid var(--sl-line); }
-#startModal.sl-active #scenarioEraTabs { flex: 0 0 auto !important; height: auto !important; overflow: visible !important; }
-#startModal.sl-active #scenarioEraTabs .era-tab-btn { height: auto !important; min-height: 24px; line-height: 1.4 !important; font-size: 9.5pt !important; width: 100% !important; }
+#startModal.sl-active #scenarioEraTabs { flex: 0 0 auto; height: auto; overflow: visible; }
+#startModal.sl-active #scenarioEraTabs .era-tab-btn { height: auto !important; min-height: 24px; line-height: 1.4; font-size: 9.5pt; width: 100% !important; }
 /* デスクトップ: 新レイアウト構築完了まで旧レイアウトを描画しない */
 html.sl-desktop:not(.sl-ready) #startModal > * { visibility: hidden !important; }
 
@@ -136,7 +136,7 @@ html.sl-desktop:not(.sl-ready) #startModal > * { visibility: hidden !important; 
 #startModal.sl-active .scenario-btn:hover, #startModal.sl-active .daimyo-card:hover { background: rgba(212,175,55,0.1) !important; border-color: rgba(212,175,55,0.45) !important; }
 #startModal.sl-active .scenario-btn.selected, #startModal.sl-active .daimyo-card.selected { background: rgba(212,175,55,0.2) !important; border-color: #e6c35c !important; box-shadow: 0 0 0 1px rgba(230,195,92,0.35) inset !important; }
 #startModal.sl-active .scenario-btn *, #startModal.sl-active .daimyo-card .daimyo-name-text, #startModal.sl-active .daimyo-card .daimyo-clan-name { color: #f4ead6 !important; }
-#startModal.sl-active .scenario-btn .scen-badge { color: #f0cf6a !important; }
+#startModal.sl-active .scenario-btn .scen-badge { color: #f0cf6a; }
 #startModal.sl-active .scenario-btn [class*="sub"], #startModal.sl-active .scenario-btn small { color: #d6cab0 !important; }
 #startModal.sl-active .daimyo-card .daimyo-card-stats span { filter: brightness(1.15); }
 #startModal.sl-active .daimyo-card .sl-troops { color: #ffd98a; }
@@ -164,9 +164,9 @@ html body #startModal.sl-active.sl-active .sl-start-btn { font-size: 18px !impor
 #startModal.sl-active #scenarioEraTabs .era-tab-btn { min-height: 28px; padding: 2px 4px !important; }
 #startModal.sl-active .start-header-actions button { padding: 4px 10px !important; }
 #startModal.sl-active .daimyo-card { justify-content: flex-start !important; text-align: left !important; }
-#startModal.sl-active .daimyo-card .daimyo-clan-row { flex: 1 1 auto !important; max-width: none !important; width: auto !important; justify-content: flex-start !important; }
+#startModal.sl-active .daimyo-card .daimyo-clan-row { flex: 1 1 auto !important; max-width: none; width: auto !important; justify-content: flex-start !important; }
 #startModal.sl-active .daimyo-card .daimyo-card-stats { justify-content: flex-start !important; }
-#startModal.sl-active #daimyoGrid .daimyo-card { width: 100% !important; max-width: none !important; box-sizing: border-box !important; align-self: stretch !important; }
+#startModal.sl-active #daimyoGrid .daimyo-card { width: 100% !important; max-width: none !important; box-sizing: border-box !important; align-self: stretch; }
 #startModal.sl-active #daimyoGrid .daimyo-card { flex-direction: row !important; align-items: center !important; }
 
 /* ===== layout7 ===== */
@@ -176,7 +176,7 @@ html body #startModal.sl-active.sl-active .sl-start-btn { font-size: 18px !impor
 html body #startModal.sl-active .scenario-btn .scen-title, html body #startModal.sl-active .scenario-btn .scen-title * { font-size: 16px !important; color: #fbf6ea !important; font-weight: 600 !important; }
 html body #startModal.sl-active .scenario-btn .scen-badge, html body #startModal.sl-active .scenario-btn .scen-badge * { font-size: 16px !important; color: #ffd76a !important; }
 html body #startModal.sl-active .scenario-btn .scen-sub, html body #startModal.sl-active .scenario-btn .scen-sub *, html body #startModal.sl-active .scenario-btn small { font-size: 16px !important; color: #ddd6c6 !important; }
-html body #startModal.sl-active .scenario-btn { grid-template-columns: 70px 1fr !important; text-shadow: none !important; opacity: 1 !important; }
+html body #startModal.sl-active .scenario-btn { grid-template-columns: 70px 1fr; text-shadow: none; opacity: 1 !important; }
 html body #startModal.sl-active .diff-selector-wrapper, html body #startModal.sl-active .diff-selector-wrapper * { font-size: 16px !important; text-shadow: none !important; opacity: 1 !important; }
 html body #startModal.sl-active .diff-selector-label { color: #ece4d2 !important; }
 html body #startModal.sl-active .diff-option-btn { color: #f4eee0 !important; }
@@ -201,7 +201,7 @@ html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-columns: minm
 
 /* ===== resp: スマホ用レスポンシブ新レイアウト ===== */
 html.sl-phone #startModal.sl-active > .modal-card {
-  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  height: calc(100dvh / var(--ui-zoom, 1));
   padding: 0 8px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -210,17 +210,17 @@ html.sl-phone #startModal.sl-active > .modal-card {
 
 /* 上部ヘッダー：タイトルとアクションボタン */
 html.sl-phone #startModal.sl-active .start-game-title {
-  min-height: 48px !important;
-  height: 48px !important;
+  min-height: 48px;
+  height: 48px;
   line-height: 48px !important;
-  font-size: 16px !important;
+  font-size: 16px;
   font-weight: bold !important;
   letter-spacing: .08em !important;
   color: var(--sl-gold) !important;
   margin: 0 !important;
   padding: 0 !important;
   padding-left: 4px !important;
-  max-width: calc(100% - 210px) !important;
+  max-width: calc(100% - 210px);
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -263,7 +263,7 @@ html.sl-phone .start-header-actions a.load-record-top-btn:active {
 html.sl-phone .start-header-actions .opening-btn-icon {
   font-size: 18px !important;
   margin: 0 !important;
-  line-height: 1 !important;
+  line-height: 1;
 }
 
 /* ステップタブ（3ステップ和風モダンナビ） */
@@ -311,10 +311,10 @@ html.sl-phone #startModal.sl-active .sl-root.sl-m {
   flex-direction: column !important;
   gap: 6px !important;
   grid-template-columns: none !important;
-  grid-template-rows: none !important;
+  grid-template-rows: none;
   padding-bottom: 4px !important;
   flex: 1 1 auto !important;
-  min-height: 0 !important;
+  min-height: 0;
   overflow: hidden !important;
 }
 .sl-root.sl-m > .sl-panel { display: none !important; }
@@ -322,19 +322,19 @@ html.sl-phone #startModal.sl-active .sl-root.sl-m {
 .sl-root.sl-m[data-step="2"] > .sl-daimyo {
   display: flex !important;
   flex: 1 1 auto !important;
-  min-height: 0 !important;
+  min-height: 0;
 }
 .sl-root.sl-m[data-step="3"] > .sl-desc {
   display: flex !important;
   flex: 0 0 auto !important;
   max-height: 38% !important;
-  min-height: 100px !important;
+  min-height: 100px;
   overflow: hidden !important;
 }
 .sl-root.sl-m[data-step="3"] > .sl-map {
   display: flex !important;
   flex: 1 1 auto !important;
-  min-height: 220px !important;
+  min-height: 220px;
 }
 .sl-root.sl-m .sl-foot { display: none !important; }
 
@@ -426,9 +426,9 @@ html.sl-phone #startModal.sl-active .sl-root.sl-m {
 html.sl-phone #startModal.sl-active #scenarioEraTabs {
   display: flex !important;
   flex-wrap: nowrap;
-  overflow-x: auto !important;
+  overflow-x: auto;
   gap: 6px;
-  padding: 6px 8px !important;
+  padding: 6px 8px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   background: rgba(14, 10, 7, 0.6);
@@ -495,9 +495,9 @@ html.sl-phone #startModal.sl-active .sl-diff .diff-selector-group {
 }
 html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn {
   min-height: 38px !important;
-  padding: 4px 2px !important;
+  padding: 4px 2px;
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row;
   align-items: center !important;
   justify-content: center !important;
   gap: 0 !important;
@@ -533,7 +533,7 @@ html.sl-phone #startModal.sl-active .sl-diff .diff-option-btn.selected {
   font-size: 12px !important;
   line-height: 1.4;
   color: #ffd76a;
-  text-align: left !important;
+  text-align: left;
 }
 
 /* 大名ツールバー（検索バー ＋ 地方フィルター） */
@@ -671,17 +671,17 @@ html.sl-phone #startModal.sl-active .daimyo-card.selected {
   box-shadow: 0 0 10px rgba(255,215,0,0.3) inset, 0 2px 8px rgba(0,0,0,0.5) !important;
 }
 html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats {
-  display: flex !important;
+  display: flex;
   flex: 1 0 100% !important;
   gap: 10px !important;
-  font-size: 13.5px !important;
+  font-size: 13.5px;
   margin-top: 4px !important;
-  padding: 2px 4px !important;
-  background: rgba(0,0,0,0.25) !important;
+  padding: 2px 4px;
+  background: rgba(0,0,0,0.25);
   border-radius: 4px;
 }
 html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats > span {
-  font-size: 13.5px !important;
+  font-size: 13.5px;
 }
 
 /* 大名カード内の「詳細 ℹ️」ボタン */
@@ -884,13 +884,13 @@ html.sl-phone .sl-map-reset {
 /* ==================== 大名詳細ポップアップのスマホ3段固定レイアウト ==================== */
 html.sl-phone #daimyoPopup .daimyo-popup-card {
   width: calc(100vw / var(--ui-zoom, 1)) !important;
-  max-width: calc(100vw / var(--ui-zoom, 1)) !important;
-  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  max-width: calc(100vw / var(--ui-zoom, 1));
+  height: calc(100dvh / var(--ui-zoom, 1));
   max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
-  border-radius: 0 !important;
+  border-radius: 0;
   padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
   overflow: hidden !important;
   background: #140d08 !important;
 }
@@ -910,27 +910,27 @@ html.sl-phone #daimyoPopup .daimyo-popup-close-btn {
 html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
+  -webkit-overflow-scrolling: touch;
   padding: 10px 12px !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
   gap: 10px !important;
 }
 html.sl-phone #daimyoPopup {
-  padding: 0 !important;
+  padding: 0;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-card {
   width: calc(100vw / var(--ui-zoom, 1)) !important;
-  max-width: calc(100vw / var(--ui-zoom, 1)) !important;
-  height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  max-width: calc(100vw / var(--ui-zoom, 1));
+  height: calc(100dvh / var(--ui-zoom, 1));
   max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
-  border-radius: 0 !important;
+  border-radius: 0;
   padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
   overflow: hidden !important;
   background: #140d08 !important;
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-header {
   flex: 0 0 auto !important;
@@ -940,37 +940,37 @@ html.sl-phone #daimyoPopup .daimyo-popup-header {
 }
 html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
   flex: 1 1 0 !important;
-  min-height: 0 !important;
+  min-height: 0;
   overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
+  -webkit-overflow-scrolling: touch;
   padding: 8px 10px !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: flex;
+  flex-direction: column;
   gap: 8px !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
   flex: 0 0 auto !important;
-  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.4) !important;
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
   background: #120c07 !important;
-  display: flex !important;
+  display: flex;
   flex-direction: column !important;
   gap: 6px !important;
-  z-index: 10 !important;
+  z-index: 10;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-start-btn {
   width: 100% !important;
   min-height: 40px !important;
   height: 40px !important;
-  font-size: 15px !important;
+  font-size: 15px;
   font-weight: 900 !important;
   letter-spacing: .06em !important;
-  padding: 0 !important;
+  padding: 0;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   white-space: nowrap !important;
-  order: 1 !important;
+  order: 1;
   margin: 0 !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-cancel-btn {
@@ -983,22 +983,22 @@ html.sl-phone #daimyoPopup .daimyo-popup-cancel-btn {
   align-items: center !important;
   justify-content: center !important;
   white-space: nowrap !important;
-  order: 2 !important;
+  order: 2;
   margin: 0 !important;
 }
 html.sl-phone #daimyoPopup #popupStrategyDiagram {
-  min-height: 200px !important;
-  max-height: 260px !important;
+  min-height: 200px;
+  max-height: 260px;
   width: 100% !important;
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 html.sl-phone #daimyoPopup #popupStrategyDiagram svg {
   max-width: 100% !important;
   height: auto !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-stats {
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 5px !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-stat {
   padding: 4px 6px !important;
@@ -1032,7 +1032,7 @@ html:not(.sl-phone) #startModal.sl-active .sl-diff .diff-option-btn { padding: 2
 .bgm-toggle-btn.is-muted { opacity: .75; filter: grayscale(.4); }
 
 /* ===== tactic: 固有戦法（家伝の上） ===== */
-#startModal.sl-active .sl-map-lore { display: block !important; -webkit-line-clamp: unset !important; overflow: visible; }
+#startModal.sl-active .sl-map-lore { display: block !important; -webkit-line-clamp: unset; overflow: visible; }
 #startModal.sl-active .sl-map-lore[hidden] { display: none !important; }
 .sl-map-lore .sl-tac, .sl-map-lore .sl-lore-txt { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
 .sl-map-lore .sl-tac { -webkit-line-clamp: 1; color: #f4ead6; margin-bottom: 2px; }
@@ -1062,23 +1062,23 @@ html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-name { font-size: 18px
 html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-clan, html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-lbl { display: none; }
 
 /* ===== layout19: 解説1行縮小→勢力図拡大 / 選択中バッジを見出し右隣 / 出陣ボタンをゴシック太字 (desktop) ===== */
-html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 26px)) minmax(0, 1fr) !important; }
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 26px)) minmax(0, 1fr); }
 html:not(.sl-phone) #startModal.sl-active .sl-map .sl-head > span { flex: 0 0 auto; }
 html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { margin-left: 12px !important; margin-right: auto; text-align: left; }
 html:not(.sl-phone) body #startModal.sl-active.sl-active .sl-start-btn { font-family: 'Dela Gothic One','Hiragino Kaku Gothic StdN','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif !important; font-weight: 900 !important; font-size: 24px !important; letter-spacing: 0.08em !important; text-shadow: 0 2px 0 rgba(0,0,0,.85), 0 0 10px rgba(255,200,80,.55) !important; }
 
 /* ===== layout21: 選択中バッジを見出し中央・薄く・光なし (desktop) ===== */
 html:not(.sl-phone) #startModal.sl-active .sl-map .sl-head { position: relative; }
-html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; max-width: calc(100% - 160px); padding: 1px 12px 1px 6px; animation: none !important; box-shadow: none !important; }
+html:not(.sl-phone) #startModal.sl-active .sl-map-info.sl-sel-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; max-width: calc(100% - 160px); padding: 1px 12px 1px 6px; animation: none; box-shadow: none; }
 html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-kamon { width: 22px; height: 22px; filter: none; }
 html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-name { font-size: 18px; text-shadow: 0 1px 0 #000; line-height: 1.2; }
 html:not(.sl-phone) #startModal.sl-active .sl-sel-badge .sl-sel-lbl { line-height: 1.3; }
 
 /* ===== layout22: 主要勢力1行化→解説をさらに2行縮小 (desktop) ===== */
-html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 78px)) minmax(0, 1fr) !important; }
+html:not(.sl-phone) #startModal.sl-active .sl-root { grid-template-rows: minmax(0, calc(42% - 78px)) minmax(0, 1fr); }
 
 /* ===== layout23: 出陣ボタン Kaisei Opti 黒字 (desktop) ===== */
-html:not(.sl-phone) body #startModal.sl-active.sl-active .sl-start-btn { font-family: 'Kaisei Opti','Hiragino Mincho ProN','Yu Mincho',serif !important; font-weight: 800 !important; font-size: 24px !important; letter-spacing: 0.12em !important; color: #000 !important; -webkit-text-stroke: 0 !important;
+html:not(.sl-phone) body #startModal.sl-active.sl-active .sl-start-btn { font-family: 'Kaisei Opti','Hiragino Mincho ProN','Yu Mincho',serif !important; font-weight: 800 !important; font-size: 24px !important; letter-spacing: 0.12em !important; color: #000 !important; -webkit-text-stroke: 0;
   text-shadow: 0 1px 0 rgba(255,240,200,.6) !important; }
 
 /* ===== layout25: 選択中バッジの左縁を他辺と同じ金縁に (desktop) ===== */
@@ -1094,7 +1094,7 @@ html.sl-phone #startModal.sl-active .daimyo-card .daimyo-card-stats > span { fon
 html.sl-phone #startModal.sl-active .daimyo-card { flex-wrap: wrap; }
 
 /* ===== deploy47: スマホの選択中バッジ左縁欠け修正（左縁が6px家紋色＋光彩がパネルoverflowで切れていた）— スマホのみ ===== */
-html.sl-phone #startModal.sl-active .sl-map-info.sl-sel-badge { box-sizing: border-box; border: 1.5px solid #e9c968 !important; border-left: 1.5px solid #e9c968 !important; animation: none !important; box-shadow: none !important;
+html.sl-phone #startModal.sl-active .sl-map-info.sl-sel-badge { box-sizing: border-box; border: 1.5px solid #e9c968 !important; border-left: 1.5px solid #e9c968 !important; animation: none; box-shadow: none;
   margin: 0 auto !important; max-width: calc(100% - 4px); padding: 2px 10px 2px 8px; }
 html.sl-phone #startModal.sl-active .sl-sel-badge .sl-sel-kamon { filter: none; }
 /* deploy47: 髑髏絵文字の代替 甲冑ピクトグラム */
@@ -1208,14 +1208,14 @@ html body #startModal.sl-active.sl-active .sl-start-btn:active {
 /* ==================== スマホ画面の表示簡素化（2026-11 追記） ==================== */
 /* オープニング：操作ボタンはピクトグラムのみ（音声／消音中／停止／スキップの文字は非表示） */
 html.sl-phone #openingMovieModal .opening-ctrl-btn .ctrl-text { display: none !important; }
-html.sl-phone #openingMovieModal .opening-ctrl-btn { padding: 4px 10px !important; gap: 0 !important; min-width: 40px; justify-content: center; }
+html.sl-phone #openingMovieModal .opening-ctrl-btn { padding: 4px 10px !important; gap: 0; min-width: 40px; justify-content: center; }
 
 /* 初期画面：題字「戦国天下統一伝」が見切れないよう約2文字分圧縮 */
 html.sl-phone #startModal.sl-active .start-game-title {
   font-size: 13px !important;
   letter-spacing: 0 !important;
   padding-left: 2px !important;
-  max-width: calc(100% - 214px) !important;
+  max-width: calc(100% - 214px);
   text-overflow: clip !important;
 }
 
@@ -1376,7 +1376,7 @@ html.sl-phone #startModal.sl-active .daimyo-card .sl-card-detail-btn {
 }
 html.sl-phone #startModal.sl-active .daimyo-card .daimyo-name,
 html.sl-phone #startModal.sl-active .daimyo-card .daimyo-clan-row {
-  max-width: calc(100% - 62px) !important;
+  max-width: calc(100% - 62px);
 }
 
 /* ③ 勢力図：シナリオ解説はシナリオ名のみ1行表示し、右の「詳細」ボタンで全文を開閉 */
@@ -1495,7 +1495,7 @@ html.sl-phone .sl-map-touch-info {
 #scenarioDetailModal .modal-card {
   width: calc(94vw / var(--ui-zoom, 1)) !important;
   max-width: 580px !important;
-  height: auto !important;
+  height: auto;
   max-height: calc(82dvh / var(--ui-zoom, 1)) !important;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
@@ -1508,9 +1508,9 @@ html.sl-phone .sl-map-touch-info {
 }
 #scenarioDetailModal .scenario-detail-body {
   flex: 0 1 auto !important;
-  min-height: 0 !important;
+  min-height: 0;
   overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
+  -webkit-overflow-scrolling: touch;
   padding: 10px 4px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1518,7 +1518,7 @@ html.sl-phone .sl-map-touch-info {
 }
 #scenarioDetailModal .scenario-detail-footer {
   flex: 0 0 auto !important;
-  margin-top: 4px !important;
+  margin-top: 4px;
 }
 .scen-modal-header-card {
   background: linear-gradient(135deg, rgba(45, 30, 20, 0.95), rgba(25, 16, 10, 0.98));
@@ -1610,29 +1610,29 @@ html.sl-phone .sl-map-touch-info {
    style.css のスマホ用 html{overflow-y:auto} と #game-container{min-height:100dvh + 下余白76px} により
    背面の文書が画面より高くなり、リストのスワイプが背面へ連鎖→アドレスバー伸縮→100dvh再計算で表示が揺れ・下部ボタンが欠けていた */
 html.sl-start-open, html.sl-start-open body { overflow: hidden !important; height: 100% !important; overscroll-behavior: none; }
-html.sl-start-open #game-container { height: calc(100dvh / var(--ui-zoom, 1)) !important; min-height: 0 !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important; overflow: hidden !important; padding-bottom: 0 !important; }
-html.sl-phone #startModal.sl-active { height: calc(100dvh / var(--ui-zoom, 1)) !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important; }
+html.sl-start-open #game-container { height: calc(100dvh / var(--ui-zoom, 1)); min-height: 0; max-height: calc(100dvh / var(--ui-zoom, 1)); overflow: hidden; padding-bottom: 0; }
+html.sl-phone #startModal.sl-active { height: calc(100dvh / var(--ui-zoom, 1)); max-height: calc(100dvh / var(--ui-zoom, 1)); }
 html.sl-phone #startModal.sl-active .sl-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
 /* ===== mobfix2 (2026-11-01): 大名詳細ポップアップの出陣ボタン見切れ修正（カード全体をスクロール＋フッター下部固定＋safe-area） ===== */
-html.sl-phone #daimyoPopup { padding: 0 !important; align-items: stretch !important; }
+html.sl-phone #daimyoPopup { padding: 0; align-items: stretch; }
 html.sl-phone #daimyoPopup .daimyo-popup-card {
-  height: calc(100vh / var(--ui-zoom, 1)) !important; height: calc(100dvh / var(--ui-zoom, 1)) !important;
+  height: calc(100vh / var(--ui-zoom, 1)); height: calc(100dvh / var(--ui-zoom, 1));
   max-height: calc(100vh / var(--ui-zoom, 1)) !important; max-height: calc(100dvh / var(--ui-zoom, 1)) !important;
   overflow-x: hidden !important; overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
-  display: block !important; padding: 8px 10px 0 !important; box-sizing: border-box !important;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: block; padding: 8px 10px 0 !important; box-sizing: border-box;
 }
-html.sl-phone #daimyoPopup .daimyo-popup-body-grid { grid-template-columns: 1fr !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-body-grid { grid-template-columns: 1fr; }
 html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
-  position: sticky !important; bottom: 0 !important; z-index: 20 !important;
-  margin: 8px -10px 0 !important;
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55) !important;
+  position: sticky; bottom: 0; z-index: 20;
+  margin: 8px -10px 0;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55);
 }
 html.sl-phone #daimyoPopup .daimyo-popup-start-btn {
-  height: auto !important; min-height: 44px !important; padding: 8px 10px !important;
-  white-space: normal !important; line-height: 1.25 !important; max-width: none !important;
+  height: auto !important; min-height: 44px !important; padding: 8px 10px;
+  white-space: normal !important; line-height: 1.25; max-width: none;
 }
 /* ===== mobfix3 (2026-11-01): 大名詳細ポップアップ Android対策 — flex 3段（header/scroll body/footer 常時表示）。sticky非依存・100dvh単独非依存 ===== */
 html.sl-phone #daimyoPopup:not(.hidden) {
@@ -1641,25 +1641,25 @@ html.sl-phone #daimyoPopup:not(.hidden) {
   padding: 0 !important; display: flex !important; align-items: stretch !important; justify-content: stretch !important; overflow: hidden !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-card {
-  position: relative !important; display: flex !important; flex-direction: column !important;
-  width: 100% !important; max-width: 100% !important;
-  height: 100% !important; max-height: 100% !important; min-height: 0 !important;
-  margin: 0 !important; padding: 0 !important; border-radius: 0 !important; border-width: 0 !important;
-  overflow: hidden !important; box-sizing: border-box !important;
+  position: relative !important; display: flex !important; flex-direction: column;
+  width: 100% !important; max-width: 100%;
+  height: 100%; max-height: 100% !important; min-height: 0;
+  margin: 0; padding: 0 !important; border-radius: 0; border-width: 0;
+  overflow: hidden !important; box-sizing: border-box;
 }
 @supports (height: 100dvh) {
-  html.sl-phone #daimyoPopup .daimyo-popup-card { height: min(calc(100dvh / var(--ui-zoom, 1)), 100%) !important; max-height: min(calc(100dvh / var(--ui-zoom, 1)), 100%) !important; }
+  html.sl-phone #daimyoPopup .daimyo-popup-card { height: min(calc(100dvh / var(--ui-zoom, 1)), 100%); max-height: min(calc(100dvh / var(--ui-zoom, 1)), 100%) !important; }
 }
 html.sl-phone #daimyoPopup .daimyo-popup-header {
-  flex: 0 0 auto !important; flex-shrink: 0 !important; margin: 0 !important;
+  flex: 0 0 auto !important; flex-shrink: 0 !important; margin: 0;
   padding: 8px 48px 8px 10px !important; gap: 8px !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-header h2 { font-size: 15px !important; }
 html.sl-phone #daimyoPopup .daimyo-popup-header svg { width: 32px !important; height: 32px !important; }
 html.sl-phone #daimyoPopup .daimyo-popup-scrollable-body {
-  flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
-  padding: 8px 10px !important; display: block !important; box-sizing: border-box !important;
+  flex: 1 1 0% !important; min-height: 0; overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 8px 10px !important; display: block !important; box-sizing: border-box;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-body-grid { grid-template-columns: 1fr !important; gap: 8px !important; margin-bottom: 4px !important; }
 html.sl-phone #daimyoPopup .daimyo-popup-stats { grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; margin-bottom: 8px !important; }
@@ -1667,13 +1667,13 @@ html.sl-phone #daimyoPopup .daimyo-popup-personality-tactic-row { flex-wrap: wra
 html.sl-phone #daimyoPopup .daimyo-popup-desc,
 html.sl-phone #daimyoPopup #popupSurroundingEvents,
 html.sl-phone #daimyoPopup #popupStrategyAdvice { font-size: 13px !important; line-height: 1.5 !important; }
-html.sl-phone #daimyoPopup .daimyo-popup-desc { max-height: calc(32vh / var(--ui-zoom, 1)) !important; overflow-y: auto !important; }
+html.sl-phone #daimyoPopup .daimyo-popup-desc { max-height: calc(32vh / var(--ui-zoom, 1)); overflow-y: auto !important; }
 html.sl-phone #daimyoPopup #popupStrategyDiagram { min-height: 140px !important; }
 html.sl-phone #daimyoPopup .daimyo-popup-footer-actions {
   position: relative !important; bottom: auto !important; flex: 0 0 auto !important; flex-shrink: 0 !important;
-  margin: 0 !important; z-index: 20 !important; display: flex !important;
+  margin: 0; z-index: 20 !important; display: flex !important;
   padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55) !important;
+  background: #120c07 !important; box-shadow: 0 -6px 12px rgba(0,0,0,.55);
   border-top: 1px solid rgba(212,175,55,.45) !important;
 }
 html.sl-phone #daimyoPopup .daimyo-popup-start-btn {

@@ -8,6 +8,8 @@
 | selfplay.mjs | jsdom で AI 同士を自動対戦させ、クラッシュ・停滞を検出（`npm i -D jsdom` が必要） | `node tools/selfplay.mjs --scenario 1560 --years 20 --runs 3 --seed 1` |
 | html-audit.mjs | HTML内のインラインJSをASTで解析し、innerHTML への未エスケープ展開を検出（`npm i -D acorn acorn-walk` が必要） | `node tools/html-audit.mjs index.html` |
 | build_static.py | 検索エンジン向けの静的ページ（scenario/・archive/・sitemap.xml）を生成。`data/scenarios/` を読む | `python tools/build_static.py` |
+| release_prep.py | 公開前の整合性チェック・派生JSON生成・静的SEO生成・`?v=`/`DATA_VERSION`統一・最終検証を一括実行（`--check` で更新せず検証のみ） | `python tools/release_prep.py` / `python tools/release_prep.py --check` |
+| setup_hooks.py | `.git/hooks/pre-commit` を冪等にインストールし、コミット前に関連変更があれば `release_prep.py --check` を自動実行 | `python tools/setup_hooks.py` |
 | scenario_editor.html | シナリオ・領国・大名・武将の統合編集エディタ。`data/scenarios/<id>.json` を読み書き | ブラウザで開き、保存時に `data/` フォルダを選択 |
 | excel_editor.html | 大名・武将・シナリオの Excel ⇔ JSON 同期ツール。同上 | 同上 |
 | event_editor.html | 歴史イベント（`events.json`）のエディタ | 同上 |
@@ -36,3 +38,31 @@
 
 ### index.html の外部化
 巨大な inline `<script>`/`<style>` は `js/index-main.js`、`css/main.css` 等へ移した（読込順は元の位置のまま）。css 内の相対 url は `../assets/...`。html-audit.mjs は js/ 配下（index-main.js 含む）を対象にする。
+
+## 公開前準備・Gitフック・CIチェック
+
+### ワンストップ公開前準備 `tools/release_prep.py`
+- 通常実行 (`python tools/release_prep.py`):
+  1. データ整合性チェック（`scenarios_meta.json`・隣接対称性・武将/領国/城代参照・`officerIdAliases`）
+  2. 派生軽量JSON再生成（`tools/build_derived_data.py` → `data/officers_lite.json`, `data/officers_lore.json`）
+  3. 静的SEOページ・分割サイトマップ再生成（`tools/build_static.py`）
+  4. `?v=` / `DATA_VERSION` の SHA-256 ハッシュ統一（`bump-version.mjs` と同一規則）
+  5. 最終検証（バージョン一致・派生JSON件数一致・ES Module相対import・サイトマップXMLの実在確認）
+- 検証のみ (`python tools/release_prep.py --check`):
+  ファイルを一切変更せず、データ整合性・派生JSON (`officers_lite.json` / `officers_lore.json`) の最新性・`?v=` / `DATA_VERSION` の SHA-256 一致・ES Module import・サイトマップを検証する。不整合があれば終了コード1で停止する。
+
+### pre-commit フック導入 `tools/setup_hooks.py`
+`python tools/setup_hooks.py` を実行すると `.git/hooks/pre-commit`（Git for Windows / Linux / macOS 対応の POSIX `#!/bin/sh`）を冪等にインストールする。
+`data/`, `js/`, `css/`, `index.html`, `japan_slg.html`, `archive/index.html`, `tools/build_*.py`, `tools/release_prep.py` のいずれかがステージされている場合、コミット前に自動で `release_prep.py --check` を実行する。チェックに失敗した場合は案内に従って `python tools/release_prep.py` を実行し、更新ファイルを `git add` してから再コミットする。
+
+### GitHub Actions CI (`.github/workflows/ci.yml`)
+`push`（`main` / `master`）および `pull_request` で以下を実行する:
+- `node tools/scenario-index.mjs --check`
+- `node tools/validate-data.mjs --strict`
+- `node tools/bump-version.mjs --check`（不一致時は `release_prep.py` / `bump-version.mjs` 実行を案内するエラーを出力）
+- `npm install --no-audit --no-fund acorn acorn-walk jsdom`
+- `node tools/html-audit.mjs`
+- `npm run test:deployment`
+- `node --test tests/*.test.mjs`
+- `PYTHONPATH=tools python3 -m unittest tools/test_sitemap_dates.py`
+- `python3 tools/build_static.py`

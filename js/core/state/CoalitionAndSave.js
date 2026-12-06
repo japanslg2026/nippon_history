@@ -3,8 +3,8 @@
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
 
-import { CURRENT_SAVE_VERSION, describeMigration, migrateSaveData } from '../SaveMigration.js?v=h73d068795f';
-import { DAIMYOS, HISTORICAL_ALLIANCE_BONDS, INITIAL_PROVINCES, SAVE_SLOTS, SCENARIOS, SEASONS_PER_YEAR, formatYearWithEra, legacySeasonCountToNew, legacySeasonIdxToNew, legacyTurnIndexToNew, safeStorageSet, validateSaveData } from '../GameStateShared.js?v=h73d068795f';
+import { CURRENT_SAVE_VERSION, describeMigration, migrateSaveData } from '../SaveMigration.js?v=h5c9fe2cc8b';
+import { DAIMYOS, HISTORICAL_ALLIANCE_BONDS, INITIAL_PROVINCES, SAVE_SLOTS, SCENARIOS, SEASONS_PER_YEAR, formatYearWithEra, legacySeasonCountToNew, legacySeasonIdxToNew, legacyTurnIndexToNew, safeStorageSet, validateSaveData } from '../GameStateShared.js?v=h5c9fe2cc8b';
 export const CoalitionAndSaveMethods = {
 
   // ============================================================================

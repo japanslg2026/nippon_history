@@ -2,7 +2,7 @@
  * @file js/core/state/OfficerAffiliation.js - GameState から機能別に分割したメソッド群（27個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { officerFiefAt, officerProvAtYear } from '../GameStateShared.js?v=h73d068795f';
+import { officerFiefAt, officerProvAtYear } from '../GameStateShared.js?v=h5c9fe2cc8b';
 export const OfficerAffiliationMethods = {
 
   // ============================================================================
@@ -35,6 +35,9 @@ export const OfficerAffiliationMethods = {
     // window.OFFICERS_MASTER から、武将を抽出（仮想シナリオでは全時代の英傑を現役登用）
     const scenExclude = (this.currentScenario && Array.isArray(this.currentScenario.excludeOfficers) && this.year === this.currentScenario.year)
       ? new Set(this.currentScenario.excludeOfficers) : null;
+    // シナリオ開始年のみ、15歳未満でも史実上その場にいた人物（真田大助など）を登場させる例外リスト（scenario.allowUnderage）
+    const scenUnderage = (this.currentScenario && Array.isArray(this.currentScenario.allowUnderage) && this.year === this.currentScenario.year)
+      ? new Set(this.currentScenario.allowUnderage) : null;
     for (const master of window.OFFICERS_MASTER) {
       if (isVirtual && virtualDeadOfficerIds.has(master.id)) continue;
       const existing = existingMap.get(master.id);
@@ -111,7 +114,9 @@ export const OfficerAffiliationMethods = {
       const age = this.year - bYear;
       // 15歳未満（およびマイナス年齢・まだ生まれていない武将）は原則登場させない
       // 例外: シナリオ開始時の幼少当主・幼少城主（史実で当主・城主の人物）。開始後は在任中のみ残す
-      const isGenpuku = (age >= 15) || (age >= 0 && (this.isStartChildHead(officer, existing) || (this.isStartChildLord && this.isStartChildLord(officer, existing))));
+      const isGenpuku = (age >= 15) || (age >= 0 && (this.isStartChildHead(officer, existing) || (this.isStartChildLord && this.isStartChildLord(officer, existing)) || (scenUnderage && scenUnderage.has(master.id)) || (existing && existing._allowUnderage)));
+      // 開始時の例外登場者は印を残し、開始直後の再計算（年次更新など）でも落とさない。15歳に達すれば通常ルールに戻る
+      if (scenUnderage && scenUnderage.has(master.id)) officer._allowUnderage = true;
       const isAlive = (this.year <= dYear) && !officer.isDead;
 
       // シナリオに明記された武将も、生年から没年までの範囲外には登場させない。

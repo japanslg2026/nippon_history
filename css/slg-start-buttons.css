@@ -5,104 +5,106 @@
     transition: all 0.2s ease; /* ふわっと光るアニメーション */
   }
   .scenario-btn:hover {
+    /* japan_slg.html allstar_feudal のインライン style="border-color/background" と style.css 重要指定を上書き */
     border-color: #ffd700 !important;
     background: rgba(212, 175, 55, 0.15) !important;
     box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
   }
+  /* startscreen.css:1104-1184 に同一の重要指定ルールが存在するため、ここでの重要指定は不要 */
   .era-cushion-btn {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
-    margin: 4px 0 !important;
-    padding: 0 12px !important;
-    background: linear-gradient(135deg, rgba(38, 26, 16, 0.95), rgba(22, 14, 8, 0.98)) !important;
-    border: 1px dashed rgba(212, 175, 55, 0.5) !important;
-    border-radius: 4px !important;
-    color: var(--sl-text, #f5ebd0) !important;
-    cursor: pointer !important;
-    text-align: left !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-    transition: all 0.2s ease !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
+    margin: 4px 0;
+    padding: 0 12px;
+    background: linear-gradient(135deg, rgba(38, 26, 16, 0.95), rgba(22, 14, 8, 0.98));
+    border: 1px dashed rgba(212, 175, 55, 0.5);
+    border-radius: 4px;
+    color: var(--sl-text, #f5ebd0);
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
   }
   .era-cushion-btn:hover {
-    border-color: #ffd700 !important;
-    border-style: solid !important;
-    background: linear-gradient(135deg, rgba(58, 38, 22, 0.95), rgba(35, 22, 12, 0.98)) !important;
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3) !important;
+    border-color: #ffd700;
+    border-style: solid;
+    background: linear-gradient(135deg, rgba(58, 38, 22, 0.95), rgba(35, 22, 12, 0.98));
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
   }
   .era-cushion-btn.open {
-    background: linear-gradient(135deg, rgba(55, 36, 18, 0.98), rgba(32, 20, 10, 0.98)) !important;
-    border-style: solid !important;
-    border-color: #ffd700 !important;
-    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 0 6px rgba(255, 215, 0, 0.2) !important;
+    background: linear-gradient(135deg, rgba(55, 36, 18, 0.98), rgba(32, 20, 10, 0.98));
+    border-style: solid;
+    border-color: #ffd700;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 0 6px rgba(255, 215, 0, 0.2);
   }
   .era-cushion-btn .cushion-icon {
-    font-size: 8.5pt !important;
-    color: #ffd700 !important;
-    transition: transform 0.2s ease !important;
-    display: inline-block !important;
-    flex: 0 0 auto !important;
+    font-size: 8.5pt;
+    color: #ffd700;
+    transition: transform 0.2s ease;
+    display: inline-block;
+    flex: 0 0 auto;
   }
   .era-cushion-btn.open .cushion-icon {
-    transform: rotate(90deg) !important;
+    transform: rotate(90deg);
   }
   .era-cushion-btn .cushion-title {
-    color: #ffd700 !important;
-    font-size: 10pt !important;
-    font-weight: bold !important;
-    flex: 0 0 auto !important;
+    color: #ffd700;
+    font-size: 10pt;
+    font-weight: bold;
+    flex: 0 0 auto;
   }
   .era-cushion-btn .cushion-note {
-    font-size: 8.5pt !important;
-    color: #c9b99a !important;
-    flex: 1 1 auto !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
+    font-size: 8.5pt;
+    color: #c9b99a;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   /* 乱世より前モード: 乱世より前ボタンが一番上で、下に前シナリオのみ展開 */
   #scenarioSelectorGroup.mode-pre-sengoku #btnCushionPre {
-    border-color: #ffd700 !important;
-    border-style: solid !important;
+    border-color: #ffd700;
+    border-style: solid;
   }
   #scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="sengoku_climax"],
   #scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="unification"],
   #scenarioSelectorGroup.mode-pre-sengoku .scenario-btn[data-era="virtual"],
   #scenarioSelectorGroup.mode-pre-sengoku #btnCushionPost {
-    display: none !important;
+    display: none;
   }
   /* 乱世より後モード: ボタンが一番上に配置され、下にシナリオが続く */
   #scenarioSelectorGroup.mode-post-sengoku #btnCushionPost {
-    order: -10 !important;
-    border-color: #ffd700 !important;
-    border-style: solid !important;
+    order: -10;
+    border-color: #ffd700;
+    border-style: solid;
   }
   #scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="sengoku_climax"],
   #scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="unification"],
   #scenarioSelectorGroup.mode-post-sengoku .scenario-btn[data-era="virtual"],
   #scenarioSelectorGroup.mode-post-sengoku #btnCushionPre {
-    display: none !important;
+    display: none;
   }
 
-  /* 「この大名で出陣」ボタンの強調表示 */
+  /* 「この大名で出陣」ボタンの強調表示（startscreen.css の高詳細度重要指定が実適用を担う） */
   #startModal .sl-start-btn {
-    background: linear-gradient(180deg, #ffe885 0%, #e6ba38 48%, #c59318 100%) !important;
-    border: 2px solid #fff2a8 !important;
-    color: #120a02 !important;
-    box-shadow: 0 0 16px rgba(255, 215, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
-    font-weight: 900 !important;
-    transition: all 0.2s ease !important;
+    background: linear-gradient(180deg, #ffe885 0%, #e6ba38 48%, #c59318 100%);
+    border: 2px solid #fff2a8;
+    color: #120a02;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    font-weight: 900;
+    transition: all 0.2s ease;
   }
   #startModal .sl-start-btn:hover {
-    background: linear-gradient(180deg, #fff0a0 0%, #f0c848 48%, #d8a020 100%) !important;
-    filter: brightness(1.1) !important;
-    box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.7), inset 0 1px 0 #fff !important;
+    background: linear-gradient(180deg, #fff0a0 0%, #f0c848 48%, #d8a020 100%);
+    filter: brightness(1.1);
+    box-shadow: 0 0 24px rgba(255, 215, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.7), inset 0 1px 0 #fff;
     transform: translateY(-1px);
   }
 
@@ -110,6 +112,6 @@
     transition: all 0.2s ease;
   }
   .diff-option-btn:hover {
-    border-color: #ffd700 !important;
-    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: #ffd700 !important; /* japan_slg.html のインライン style="border-color:..." を上書き */
+    background: rgba(255, 255, 255, 0.1);
   }

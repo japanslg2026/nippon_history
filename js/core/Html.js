@@ -4,7 +4,7 @@
  *  sanitizeImportedSave : 外部から読み込んだセーブJSON中の文字列から、危険なタグ・属性を除去する
  *                         （ゲーム自身のログ等が使う装飾タグ span/b/br 等は残す）
  */
-import { escapeHtml } from './shared/HistoricalUtils.js?v=h73d068795f';
+import { escapeHtml } from './shared/HistoricalUtils.js?v=h5c9fe2cc8b';
 export { escapeHtml };
 
 const ALLOWED_TAGS = new Set(['span', 'b', 'strong', 'i', 'em', 'u', 'br', 'small', 'sub', 'sup', 'div', 'p', 'ul', 'ol', 'li', 'hr', 'ruby', 'rt', 'rp', 'font']);

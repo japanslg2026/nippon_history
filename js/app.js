@@ -9,14 +9,14 @@
  * @typedef {import('./types.js').GameSaveData} GameSaveData
  */
 
-import './core/Rng.js?v=h73d068795f';
-import { GameState, GameStateMethods } from './core/GameState.js?v=h73d068795f';
-import { UIManager, UIManagerMethods } from './ui/UIManager.js?v=h73d068795f';
-import { MapRenderer, MapRendererMethods } from './render/MapRenderer.js?v=h73d068795f';
-import { ComputerLogic, ComputerLogicMethods, DEFAULT_AI_PERSONALITY_TUNING } from './ai/ComputerLogic.js?v=h73d068795f';
-import { DataLoader } from './core/DataLoader.js?v=h73d068795f';
-import { escapeHtml } from './core/Html.js?v=h73d068795f';
-import * as GameRules from './core/GameRules.js?v=h73d068795f';
+import './core/Rng.js?v=h5c9fe2cc8b';
+import { GameState, GameStateMethods } from './core/GameState.js?v=h5c9fe2cc8b';
+import { UIManager, UIManagerMethods } from './ui/UIManager.js?v=h5c9fe2cc8b';
+import { MapRenderer, MapRendererMethods } from './render/MapRenderer.js?v=h5c9fe2cc8b';
+import { ComputerLogic, ComputerLogicMethods, DEFAULT_AI_PERSONALITY_TUNING } from './ai/ComputerLogic.js?v=h5c9fe2cc8b';
+import { DataLoader } from './core/DataLoader.js?v=h5c9fe2cc8b';
+import { escapeHtml } from './core/Html.js?v=h5c9fe2cc8b';
+import * as GameRules from './core/GameRules.js?v=h5c9fe2cc8b';
 
 // 早期初期化: モジュール評価時点で即座に window.getClanAbility を配備
 if (typeof window !== 'undefined') {

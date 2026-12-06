@@ -1,5 +1,5 @@
 /* ===== 武将名鑑・大名名鑑 ===== */
-.meikan-top-btn { background: linear-gradient(135deg, #4a1c10 0%, #2a0f08 60%, #140704 100%) !important; box-shadow: 0 0 14px rgba(231,76,60,.3), inset 0 0 8px rgba(255,215,0,.15) !important; }
+.meikan-top-btn { background: linear-gradient(135deg, #4a1c10 0%, #2a0f08 60%, #140704 100%); box-shadow: 0 0 14px rgba(231,76,60,.3), inset 0 0 8px rgba(255,215,0,.15); }
 
 .mk-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, rgba(30,18,10,.82), rgba(0,0,0,.92)); backdrop-filter: blur(4px);
@@ -130,7 +130,7 @@
   .mk-dgrid { grid-template-columns: 1fr; }
   .mk-title small { display: none; }
 }
-.mk-mappanel h4, .mk-tl-head, .mk-tl-head * { font-weight: 400 !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+.mk-overlay .mk-mappanel h4, .mk-overlay .mk-tl-head, .mk-overlay .mk-tl-head * { font-weight: 400; text-shadow: none; -webkit-text-stroke: 0; }
 
 /* batch8: 並び順ボタン */
 .mk-f.mk-f-sort { flex: 0 0 auto; min-width: 0; }
@@ -141,7 +141,7 @@
 .mk-sb i { font-style: normal; font-size: 16px; margin-left: 2px; }
 .mk-row-total { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
 .mk-row-total .mk-vl { font-family: sans-serif; font-size: 16px; color: #b9a98f; }
-.mk-row-total { flex-direction: row !important; align-items: baseline !important; gap: 3px; white-space: nowrap; }
+.mk-row-total { flex-direction: row; align-items: baseline; gap: 3px; white-space: nowrap; }
 
 /* batch9: 本拠ワンポイント地図 */
 .mk-dhead .mk-dname { flex: 1 1 auto; min-width: 0; }
@@ -155,7 +155,7 @@
 .mk-minimap svg { background: rgba(10,8,6,.45); border: 1px solid rgba(212,175,55,.35); border-radius: 8px; padding: 4px; box-sizing: border-box; }
 .mk-mm-base path { fill: rgba(240,225,190,.30); stroke: rgba(255,240,200,.35); }
 
-/* meikan4: 全文字16px以上 */
+/* meikan4: 全文字16px以上（index.htmlでは後続のmain.cssの12pt/13pt指定を上書きするため維持。モバイルはmobile-meikan-perfect-style.cssが上書き） */
 .mk-overlay input, .mk-overlay select, .mk-overlay option, .mk-overlay button, .mk-overlay small, .mk-panel h4 small { font-size: 16px !important; }
 .mk-sb { padding: 4px 6px; }
 
@@ -219,7 +219,7 @@
   /* 詳細 */
   .mk-dcard { padding: 8px; }
   .mk-dhead { flex-wrap: wrap; gap: 10px; padding: 10px; }
-  .mk-dkamon svg, .mk-dkamon .mk-kamon { width: 52px !important; height: 52px !important; }
+  .mk-dkamon svg, .mk-dkamon .mk-kamon { width: 52px !important; height: 52px !important; } /* JS生成のインラインwidth/height上書き */
   .mk-dname { font-size: 20px; }
   .mk-dgrid { grid-template-columns: 1fr; }
   .mk-minimap { width: 100%; margin-left: 0; }
@@ -233,28 +233,28 @@
   .mk-tl-range { min-width: 100%; height: 44px; order: 5; }
   .mk-tl-ticks button { min-height: 44px; padding: 0 10px; }
 }
-.mk-row-total small, .mk-row-total .mk-unit, .mk-row-total .mk-vl { font-weight: 400 !important; text-shadow: none !important; }
+.mk-overlay .mk-row-total small, .mk-overlay .mk-row-total .mk-unit, .mk-overlay .mk-row-total .mk-vl { font-weight: 400; text-shadow: none; }
 
 /* ===== bgm: 名鑑ヘッダーの音楽ON/OFF ===== */
 .mk-head .mk-bgm { flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; border-radius: 50%; border: 1.5px solid #d4af37; background: rgba(0,0,0,.35); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-left: auto; }
-.mk-head .mk-bgm .opening-btn-icon { font-size: 20px !important; line-height: 1; }
+.mk-head .mk-bgm .opening-btn-icon { font-size: 20px; line-height: 1; }
 .mk-head .mk-bgm .opening-btn-text { display: none; }
 .mk-head .mk-bgm.is-muted { opacity: .7; }
 
 /* 書体統一：見出し・年号はShippori Mincho、数値データはゴシック等幅数字 */
 .mk-overlay { font-family: 'Shippori Mincho', 'Yu Mincho', 'Sawarabi Mincho', serif; }
-.mk-tl-year, .mk-panel h4 { font-family: 'Shippori Mincho', 'Yu Mincho', serif !important; letter-spacing: .08em; }
-.mk-count b, .mk-row-total, .mk-total b, .mk-stat b, .mk-ap-y, .mk-tl-count b {
-  font-family: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', sans-serif !important;
-  font-variant-numeric: tabular-nums !important;
-  font-feature-settings: "tnum" 1 !important;
+.mk-overlay .mk-tl-year, .mk-overlay .mk-panel h4 { font-family: 'Shippori Mincho', 'Yu Mincho', serif; letter-spacing: .08em; }
+.mk-overlay .mk-count b, .mk-overlay .mk-row-total, .mk-overlay .mk-total b, .mk-overlay .mk-stat b, .mk-overlay .mk-ap-y, .mk-overlay .mk-tl-count b {
+  font-family: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* === 2026-11-09 スマホ：能力値バー省略・登場シナリオ名は西暦年の下に改行 === */
 @media (max-width: 768px), (pointer: coarse) and (max-width: 500px), (pointer: coarse) and (max-height: 500px) {
-  .mk-stat .mk-bar { display: none !important; }
-  .mk-stat { grid-template-columns: 64px 40px !important; }
-  .mk-ap { grid-template-columns: 1fr auto !important; gap: 2px 10px !important; }
+  .mk-overlay .mk-stat .mk-bar { display: none; }
+  .mk-overlay .mk-stat { grid-template-columns: 64px 40px; }
+  .mk-overlay .mk-ap { grid-template-columns: 1fr auto; gap: 2px 10px; }
   .mk-ap-y { grid-column: 1 / -1; }
-  .mk-ap-t { grid-column: 1 / -1; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  .mk-overlay .mk-ap-t { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip; }
 }

@@ -2,7 +2,7 @@
  * @file js/core/state/EndGame.js - GameState から機能別に分割したメソッド群（13個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { DAIMYO_EPILOGUES, SCENARIOS, formatYearWithEra, toKanjiNumber } from '../GameStateShared.js?v=h73d068795f';
+import { DAIMYO_EPILOGUES, SCENARIOS, formatYearWithEra, toKanjiNumber } from '../GameStateShared.js?v=h5c9fe2cc8b';
 export const EndGameMethods = {
 
   // ============================================================================

@@ -26,16 +26,22 @@ jobs:
         run: node tools/validate-data.mjs --strict
 
       - name: Check cache-buster version hash
-        run: node tools/bump-version.mjs --check
+        run: node tools/bump-version.mjs --check || (echo "::error::Version hash mismatch! Run 'python tools/release_prep.py' or 'node tools/bump-version.mjs' and commit." && exit 1)
 
-      - name: Install devDependencies for HTML audit
-        run: npm install --no-audit --no-fund acorn acorn-walk
+      - name: Install devDependencies
+        run: npm install --no-audit --no-fund acorn acorn-walk jsdom
 
       - name: Audit innerHTML usage
         run: node tools/html-audit.mjs
 
       - name: Verify opening strategy and deployment rules
         run: npm run test:deployment
+
+      - name: Run core unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Run sitemap date unit tests
+        run: PYTHONPATH=tools python3 -m unittest tools/test_sitemap_dates.py
 
       - name: Verify static SEO build
         run: python3 tools/build_static.py
