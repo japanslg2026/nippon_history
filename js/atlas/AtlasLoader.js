@@ -2,9 +2,9 @@
  * @file js/atlas/AtlasLoader.js - 通史ビューア向けデータ取得・スクリプトローダー
  */
 
-import { mapWithConcurrency } from '../core/shared/HistoricalUtils.js?v=h5c9fe2cc8b';
+import { mapWithConcurrency } from '../core/shared/HistoricalUtils.js?v=ha90f9487de';
 
-export const DATA_VERSION = 'h5c9fe2cc8b';
+export const DATA_VERSION = 'ha90f9487de';
 export const ATLAS_DATA_VERSION = DATA_VERSION;
 
 export function loadExternalScript(paths) {

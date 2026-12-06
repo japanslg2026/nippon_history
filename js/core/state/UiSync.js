@@ -2,7 +2,7 @@
  * @file js/core/state/UiSync.js - GameState から機能別に分割したメソッド群（5個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { gameRandom, seasonVisualIdx } from '../GameStateShared.js?v=h5c9fe2cc8b';
+import { gameRandom, seasonVisualIdx } from '../GameStateShared.js?v=ha90f9487de';
 export const UiSyncMethods = {
 
   // ============================================================================

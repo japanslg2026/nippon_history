@@ -2,8 +2,8 @@
  * @file js/ui/parts/DaimyoSelect.js - UIManager から機能別に分割したメソッド群（4個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { SCENARIOS, formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=h5c9fe2cc8b';
-import { escapeHtml } from '../../core/Html.js?v=h5c9fe2cc8b';
+import { SCENARIOS, formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=ha90f9487de';
+import { escapeHtml } from '../../core/Html.js?v=ha90f9487de';
 export const DaimyoSelectMethods = {
 
   // 大名の初期資金（シナリオデータに金・兵糧が欠けていても、領国数から自動生成と同じ式で補う）

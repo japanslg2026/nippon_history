@@ -2,7 +2,7 @@
  * @file js/core/state/StatsAndSuccession.js - GameState から機能別に分割したメソッド群（52個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=h5c9fe2cc8b';
+import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=ha90f9487de';
 export const StatsAndSuccessionMethods = {
 
   // 城主不在のとき、国司在京・天領代官・無名の城代を分ける,
@@ -636,7 +636,9 @@ export const StatsAndSuccessionMethods = {
       const b = Number(m.birthYear), d = Number(m.deathYear);
       if (m.birthYear == null || m.deathYear == null || Number.isNaN(b) || Number.isNaN(d)) return true;
       if (Y > d || Y < b) return false;
-      if (Y - b < 15 && !((o.isDaimyo && this._startHeadIds && this._startHeadIds.has(o.id)) || (this._startLordIds && this._startLordIds.has(o.id) && o.assignedProvId))) return false;
+      // scenario.allowUnderage（史実上その場にいた15歳未満の人物。開始年のみ）も残す
+      const allowUnderage = !!(scen && Array.isArray(scen.allowUnderage) && Y === Number(scen.year) && scen.allowUnderage.includes(o.id));
+      if (Y - b < 15 && !allowUnderage && !((o.isDaimyo && this._startHeadIds && this._startHeadIds.has(o.id)) || (this._startLordIds && this._startLordIds.has(o.id) && o.assignedProvId))) return false;
       return true;
     };
     const removed = this.activeOfficers.filter(o => !ok(o));
