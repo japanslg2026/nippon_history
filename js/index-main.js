@@ -7,7 +7,7 @@ import {
   PROV_JP_MAP,
   cleanLoreText,
   applyFirstAffiliationRule
-} from './core/shared/HistoricalUtils.js?v=hcbd6e6f6af';
+} from './core/shared/HistoricalUtils.js?v=h73d068795f';
 import {
   loadExternalScript,
   fetchTextWithFallback,
@@ -15,8 +15,8 @@ import {
   fetchJsonSmart,
   loadScenariosList as loadRemainingScenariosSmart,
   loadAffiliationRulesSafe
-} from './atlas/AtlasLoader.js?v=hcbd6e6f6af';
-import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=hcbd6e6f6af';
+} from './atlas/AtlasLoader.js?v=h73d068795f';
+import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=h73d068795f';
 
     (function () {
       'use strict';
@@ -148,32 +148,32 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=hcbd6e6f6af';
       async function initAllData() {
         var statusEl = document.getElementById('loadingStatusText');
         try {
-          await loadExternalScript(['assets/kamons.js?v=hcbd6e6f6af', 'assets/kamons.js', 'kamons.js', './assets/kamons.js', './kamons.js']);
+          await loadExternalScript(['assets/kamons.js?v=h73d068795f', 'assets/kamons.js', 'kamons.js', './assets/kamons.js', './kamons.js']);
           if (typeof window.loadKamonSymbols === 'function') {
             window.loadKamonSymbols();
           }
-          await loadExternalScript(['js/kamonOverrides.js?v=hcbd6e6f6af']);
+          await loadExternalScript(['js/kamonOverrides.js?v=h73d068795f']);
 
           var urlParams = new URLSearchParams(window.location.search);
           var initialScenId = urlParams.get('scenario');
           var initialProvId = urlParams.get('prov') || urlParams.get('province');
           var initialOfficerId = urlParams.get('officer');
           statusEl.textContent = '選択した年代のシナリオと全国地図を読み込み中…';
-          var scenarioData = fetchJsonSmart('scenarios_meta.json?v=hcbd6e6f6af').then(async function (meta) {
+          var scenarioData = fetchJsonSmart('scenarios_meta.json?v=h73d068795f').then(async function (meta) {
             var historical = filterAndSortScenarios(meta);
             var selected = historical.find(function (s) { return String(s.id) === initialScenId; })
               || historical.find(function (s) { return String(s.id) === '1560'; });
             if (!selected) throw new Error('初期シナリオが見つかりません');
-            var full = await fetchJsonSmart('scenarios/' + encodeURIComponent(selected.id) + '.json?v=hcbd6e6f6af');
+            var full = await fetchJsonSmart('scenarios/' + encodeURIComponent(selected.id) + '.json?v=h73d068795f');
             return meta.map(function (s) {
               return String(s.id) === String(selected.id) ? full : Object.assign({}, s, { _isStub: true });
             });
           });
           var phase1 = await Promise.all([
             scenarioData,
-            fetchJsonSmart('provinces.json?v=hcbd6e6f6af'),
-            fetchJsonSmart('clans.json?v=hcbd6e6f6af'),
-            fetchJsonSmart('map_borders.json?v=hcbd6e6f6af').catch(function () { return window.MAP_BORDERS_DATA || null; })
+            fetchJsonSmart('provinces.json?v=h73d068795f'),
+            fetchJsonSmart('clans.json?v=h73d068795f'),
+            fetchJsonSmart('map_borders.json?v=h73d068795f').catch(function () { return window.MAP_BORDERS_DATA || null; })
           ]);
           var scenariosMerged = phase1[0], provincesRaw = phase1[1], clansData = phase1[2];
           if (phase1[3]) window.MAP_BORDERS_DATA = phase1[3];
@@ -224,9 +224,9 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=hcbd6e6f6af';
 
           setTimeout(function () {
             Promise.all([
-              fetchJsonSmart('officers.json?v=hcbd6e6f6af'),
-              fetchJsonSmart('governors.json?v=hcbd6e6f6af').catch(function () { return {}; }),
-              fetchJsonSmart('events.json?v=hcbd6e6f6af').catch(function () { return {}; }),
+              fetchJsonSmart('officers.json?v=h73d068795f'),
+              fetchJsonSmart('governors.json?v=h73d068795f').catch(function () { return {}; }),
+              fetchJsonSmart('events.json?v=h73d068795f').catch(function () { return {}; }),
               loadAffiliationRulesSafe()
             ]).then(function (bgRes) {
               var officersRaw = bgRes[0];

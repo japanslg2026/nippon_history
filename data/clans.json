@@ -3295,7 +3295,7 @@
         "1587": "蜂須賀家政",
         "1590": "蜂須賀家政",
         "1592": "蜂須賀家政",
-        "1600": "蜂須賀家政",
+        "1600": "蜂須賀至鎮",
         "1614": "蜂須賀至鎮",
         "1637": "蜂須賀忠英",
         "1651": "蜂須賀忠英",
@@ -9073,6 +9073,53 @@
         "1868": "阿部正桓",
         "default": "阿部正桓"
       }
+    },
+    "ikoma": {
+      "family": "生駒家",
+      "color": "#3d6a8a",
+      "kamon": "kamon-ikoma",
+      "capital_pref": [
+        "sanuki"
+      ],
+      "tactic": "讃岐水城の海防陣",
+      "tacticDesc": "高松城・丸亀城の水城と瀬戸内海の制海を活かし、沿岸・籠城戦での防御力と兵糧の持久力を高める。",
+      "desc": "美濃出身の生駒親正を祖とする大名家。織田・豊臣に仕えて豊臣三中老の一人となり、天正15年(1587)に讃岐一国(約17万石)を与えられ、高松城・丸亀城を築いた。関ヶ原の戦いでは親正が西軍名目、嫡男一正が東軍に分かれて家名を保ち、戦後本領を安堵された。のち藤堂高虎の後見を受けるが、1640年の生駒騒動で改易となり出羽矢島1万石へ移された。",
+      "leaders": {
+        "1600": "生駒親正",
+        "1614": "生駒正俊",
+        "1637": "生駒高俊",
+        "default": "生駒親正"
+      }
+    },
+    "kuwayama": {
+      "family": "桑山家",
+      "color": "#4e7a8c",
+      "kamon": "kamon-kuwayama",
+      "capital_pref": [
+        "kii_saika_wakayama"
+      ],
+      "tactic": "和歌山城固守",
+      "tacticDesc": "築城の名手・桑山重晴譲りの堅城防衛で敵の西軍勢力を跳ね返す。",
+      "desc": "豊臣秀長に仕えて紀伊和歌山城代を務めた桑山重晴と嫡孫・一晴の大名家。関ヶ原の戦いでは東軍に属して和歌山城を守り抜き、戦後は大和新庄藩（布施藩）初代藩主となった。",
+      "leaders": {
+        "1600": "桑山一晴",
+        "default": "桑山一晴"
+      }
+    },
+    "yamamura": {
+      "family": "山村家",
+      "color": "#5c6b3c",
+      "kamon": "kamon-yamamura",
+      "capital_pref": [
+        "shinano_kiso"
+      ],
+      "tactic": "木曽路の先導",
+      "tacticDesc": "木曽谷の険阻と木曽衆の結束を活かし、中山道の要衝を守り抜いて敵軍を翻弄する。",
+      "desc": "木曽義仲以来の木曽氏重臣で、関ヶ原の戦いでは徳川家康に従い木曽谷を奪還した山村良勝・良候父子の家系。戦後は木曽福島関所を預かる木曽代官（尾張藩重臣・交代寄合格）として幕末まで木曽谷を治めた。",
+      "leaders": {
+        "1600": "山村良勝",
+        "default": "山村良勝"
+      }
     }
   },
   "abilities": {
@@ -11004,6 +11051,30 @@
       "personality": "domestic",
       "title": "備後福山藩十万石",
       "note": "阿部正弘の海防・福山城・1868年の降伏と箱館出兵"
+    },
+    "ikoma": {
+      "military": 59,
+      "politics": 65,
+      "stratagem": 58,
+      "personality": "balanced",
+      "title": "讃岐高松藩・三中老の家",
+      "note": "生駒親正・一正・正俊・高俊。讃岐一国17万石、高松城・丸亀城"
+    },
+    "kuwayama": {
+      "military": 45,
+      "politics": 48,
+      "stratagem": 40,
+      "personality": "balanced",
+      "title": "紀伊和歌山城主",
+      "note": "桑山重晴・一晴"
+    },
+    "yamamura": {
+      "military": 68,
+      "politics": 64,
+      "stratagem": 63,
+      "personality": "balanced",
+      "title": "木曽代官・木曽福島城主",
+      "note": "山村良勝・良候・千村良重"
     }
   },
   "capitals": {
@@ -11318,6 +11389,9 @@
     "nakamura": "suruga",
     "numata_sanada": "kozuke_numata",
     "arima_kurume": "chikugo_north",
-    "tagaya": "hitachi_shimotsuma"
+    "tagaya": "hitachi_shimotsuma",
+    "ikoma": "sanuki",
+    "kuwayama": "kii_saika_wakayama",
+    "yamamura": "shinano_kiso"
   }
 }

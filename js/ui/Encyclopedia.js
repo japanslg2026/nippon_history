@@ -3,7 +3,7 @@
  * 初期選択画面の「武将名鑑」「大名名鑑」ボタンから開く独立モジュール。
  * データは window グローバル（DataLoader が同期）を優先し、無ければ data/*.json を直接取得する。
  */
-import { escapeHtml as esc, formatHistoricalYear as fmtYear, mapWithConcurrency } from '../core/shared/HistoricalUtils.js?v=hcbd6e6f6af';
+import { escapeHtml as esc, formatHistoricalYear as fmtYear, mapWithConcurrency } from '../core/shared/HistoricalUtils.js?v=h73d068795f';
 
 const ERAS = [
   { key: 'ancient',   label: '古代',     from: -9999, to: 793 },
@@ -28,7 +28,7 @@ let DB = null;
 async function loadDB() {
   if (DB) return DB;
   const w = window;
-  const get = async (f) => (await fetch(`data/${f}?v=hcbd6e6f6af`)).json();
+  const get = async (f) => (await fetch(`data/${f}?v=h73d068795f`)).json();
   // 全シナリオ = data/scenarios/<id>.json（scenarios_meta.json の順・同時接続数制限付き）
   const getAllScenarios = async () => {
     const meta = await get('scenarios_meta.json');
@@ -48,7 +48,7 @@ async function loadDB() {
   const provName = Object.fromEntries(provinces.map(x => [x.id, x.name]));
   // 城主判定（GameState.newGame の初期城主任命と同じ順序：①本拠に当主 ②governors.json の史実城代 ③ゆかりの国(defaultProv)の一般武将）
   let govAll = w.SCENARIO_HISTORICAL_GOVERNORS;
-  if (!govAll) { try { govAll = (await (await fetch('data/governors.json?v=hcbd6e6f6af')).json()).governors || {}; } catch (_) { govAll = {}; } }
+  if (!govAll) { try { govAll = (await (await fetch('data/governors.json?v=h73d068795f')).json()).governors || {}; } catch (_) { govAll = {}; } }
   const capBase = w.CLAN_CAPITAL_PROVINCES_BASE || w.CLAN_CAPITAL_PROVINCES || {};
   const provCastle = Object.fromEntries(provinces.map(x => [x.id, x.castle]));
   const lordOf = new Map(); // `${scId}|${oid}` -> provId
