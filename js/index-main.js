@@ -7,7 +7,7 @@ import {
   PROV_JP_MAP,
   cleanLoreText,
   applyFirstAffiliationRule
-} from './core/shared/HistoricalUtils.js?v=ha90f9487de';
+} from './core/shared/HistoricalUtils.js?v=ha39774457a';
 import {
   loadExternalScript,
   fetchTextWithFallback,
@@ -15,8 +15,8 @@ import {
   fetchJsonSmart,
   loadScenariosList as loadRemainingScenariosSmart,
   loadAffiliationRulesSafe
-} from './atlas/AtlasLoader.js?v=ha90f9487de';
-import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha90f9487de';
+} from './atlas/AtlasLoader.js?v=ha39774457a';
+import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha39774457a';
 
     (function () {
       'use strict';
@@ -148,32 +148,32 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha90f9487de';
       async function initAllData() {
         var statusEl = document.getElementById('loadingStatusText');
         try {
-          await loadExternalScript(['assets/kamons.js?v=ha90f9487de', 'assets/kamons.js', 'kamons.js', './assets/kamons.js', './kamons.js']);
+          await loadExternalScript(['assets/kamons.js?v=ha39774457a', 'assets/kamons.js', 'kamons.js', './assets/kamons.js', './kamons.js']);
           if (typeof window.loadKamonSymbols === 'function') {
             window.loadKamonSymbols();
           }
-          await loadExternalScript(['js/kamonOverrides.js?v=ha90f9487de']);
+          await loadExternalScript(['js/kamonOverrides.js?v=ha39774457a']);
 
           var urlParams = new URLSearchParams(window.location.search);
           var initialScenId = urlParams.get('scenario');
           var initialProvId = urlParams.get('prov') || urlParams.get('province');
           var initialOfficerId = urlParams.get('officer');
           statusEl.textContent = '選択した年代のシナリオと全国地図を読み込み中…';
-          var scenarioData = fetchJsonSmart('scenarios_meta.json?v=ha90f9487de').then(async function (meta) {
+          var scenarioData = fetchJsonSmart('scenarios_meta.json?v=ha39774457a').then(async function (meta) {
             var historical = filterAndSortScenarios(meta);
             var selected = historical.find(function (s) { return String(s.id) === initialScenId; })
               || historical.find(function (s) { return String(s.id) === '1560'; });
             if (!selected) throw new Error('初期シナリオが見つかりません');
-            var full = await fetchJsonSmart('scenarios/' + encodeURIComponent(selected.id) + '.json?v=ha90f9487de');
+            var full = await fetchJsonSmart('scenarios/' + encodeURIComponent(selected.id) + '.json?v=ha39774457a');
             return meta.map(function (s) {
               return String(s.id) === String(selected.id) ? full : Object.assign({}, s, { _isStub: true });
             });
           });
           var phase1 = await Promise.all([
             scenarioData,
-            fetchJsonSmart('provinces.json?v=ha90f9487de'),
-            fetchJsonSmart('clans.json?v=ha90f9487de'),
-            fetchJsonSmart('map_borders.json?v=ha90f9487de').catch(function () { return window.MAP_BORDERS_DATA || null; })
+            fetchJsonSmart('provinces.json?v=ha39774457a'),
+            fetchJsonSmart('clans.json?v=ha39774457a'),
+            fetchJsonSmart('map_borders.json?v=ha39774457a').catch(function () { return window.MAP_BORDERS_DATA || null; })
           ]);
           var scenariosMerged = phase1[0], provincesRaw = phase1[1], clansData = phase1[2];
           if (phase1[3]) window.MAP_BORDERS_DATA = phase1[3];
@@ -224,9 +224,9 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha90f9487de';
 
           setTimeout(function () {
             Promise.all([
-              fetchJsonSmart('officers.json?v=ha90f9487de'),
-              fetchJsonSmart('governors.json?v=ha90f9487de').catch(function () { return {}; }),
-              fetchJsonSmart('events.json?v=ha90f9487de').catch(function () { return {}; }),
+              fetchJsonSmart('officers.json?v=ha39774457a'),
+              fetchJsonSmart('governors.json?v=ha39774457a').catch(function () { return {}; }),
+              fetchJsonSmart('events.json?v=ha39774457a').catch(function () { return {}; }),
               loadAffiliationRulesSafe()
             ]).then(function (bgRes) {
               var officersRaw = bgRes[0];
@@ -480,7 +480,8 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha90f9487de';
           if (isNaN(bYear) || isNaN(dYear)) continue;
           var age = year - bYear;
           var isChildHead = age >= 0 && isExemptStart;
-          var isAliveAndAdult = (age >= 15 || isChildHead) && year <= dYear;
+          var isUnderageAllowed = age >= 0 && Array.isArray(scen.allowUnderage) && scen.allowUnderage.indexOf(master.id) !== -1;
+          var isAliveAndAdult = (age >= 15 || isChildHead || isUnderageAllowed) && year <= dYear;
 
           // 神話・古代シナリオでは明示配置があっても寿命の特例を許可しない。
           // 時代の離れた人物が紛れ込むことを防ぐ。
@@ -2033,7 +2034,7 @@ import { exportAtlasMapAsImage } from './atlas/AtlasExport.js?v=ha90f9487de';
           ? appears
           : State.scenarios.filter(function (sc) {
               var sy = Number(sc.year);
-              return o.birthYear != null && o.deathYear != null && (sy - o.birthYear >= 15) && sy <= o.deathYear;
+              return o.birthYear != null && o.deathYear != null && (sy - o.birthYear >= 15 || (Array.isArray(sc.allowUnderage) && sc.allowUnderage.indexOf(o.id) !== -1 && sy >= o.birthYear)) && sy <= o.deathYear;
             }).map(function (sc) {
               return {
                 scen: sc,

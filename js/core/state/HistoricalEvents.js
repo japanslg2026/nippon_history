@@ -2,7 +2,7 @@
  * @file js/core/state/HistoricalEvents.js - GameState から機能別に分割したメソッド群（61個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { ALLIANCE_DURATION_SEASONS, EVENT_TROOP_ADD_CAP, EVENT_TROOP_BOOST_CAP, SCENARIOS, gameRandom, legacySeasonCountToNew, normalizeSeasonName } from '../GameStateShared.js?v=ha90f9487de';
+import { ALLIANCE_DURATION_SEASONS, EVENT_TROOP_ADD_CAP, EVENT_TROOP_BOOST_CAP, SCENARIOS, gameRandom, legacySeasonCountToNew, normalizeSeasonName } from '../GameStateShared.js?v=ha39774457a';
 export const HistoricalEventsMethods = {
 
   getHistoricalEventsMaster() {

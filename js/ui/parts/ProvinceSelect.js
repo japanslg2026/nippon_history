@@ -2,7 +2,7 @@
  * @file js/ui/parts/ProvinceSelect.js - UIManager から機能別に分割したメソッド群（7個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { getClanAbility } from '../UIManagerShared.js?v=ha90f9487de';
+import { getClanAbility } from '../UIManagerShared.js?v=ha39774457a';
 export const ProvinceSelectMethods = {
 
   getCircledNumber(num) {

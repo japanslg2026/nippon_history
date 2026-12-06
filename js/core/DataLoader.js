@@ -8,10 +8,10 @@
  * @typedef {import('../types.js').HistoricalEvent} HistoricalEvent
  */
 
-import { mapWithConcurrency } from './shared/HistoricalUtils.js?v=ha90f9487de';
+import { mapWithConcurrency } from './shared/HistoricalUtils.js?v=ha39774457a';
 
 export class DataLoader {
-  static DATA_VERSION = 'ha90f9487de'; // japan_slg.html の preload と同じ値にすること
+  static DATA_VERSION = 'ha39774457a'; // japan_slg.html の preload と同じ値にすること
   static _fullScenariosPromise = null;
   static _fullScenariosLoaded = false;
   static _lorePromise = null;
@@ -140,7 +140,7 @@ export class DataLoader {
    * @returns {Promise<Scenario[]>}
    */
   static ensureFullScenarios() {
-    const v = DataLoader.DATA_VERSION || 'ha90f9487de';
+    const v = DataLoader.DATA_VERSION || 'ha39774457a';
     const existing = (typeof window !== 'undefined' && (window.SCENARIOS_DATA || window.SCENARIOS)) || DataLoader._gameData?.scenarios;
     if (DataLoader._fullScenariosLoaded && Array.isArray(existing) && existing.length > 0 && !existing.some(s => s && s._isStub)) {
       return Promise.resolve(existing);

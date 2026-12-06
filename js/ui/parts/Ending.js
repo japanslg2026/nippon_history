@@ -2,7 +2,7 @@
  * @file js/ui/parts/Ending.js - UIManager から機能別に分割したメソッド群（2個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { DAIMYO_EPILOGUES, triggerCelebrationConfetti } from '../UIManagerShared.js?v=ha90f9487de';
+import { DAIMYO_EPILOGUES, triggerCelebrationConfetti } from '../UIManagerShared.js?v=ha39774457a';
 export const EndingMethods = {
 
   startEndingRoll(isShogunRoute = false) {

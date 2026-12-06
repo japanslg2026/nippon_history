@@ -3,7 +3,7 @@
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
 
-import { formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=ha90f9487de';
+import { formatHistoricalYear, getClanAbility } from '../UIManagerShared.js?v=ha39774457a';
 
 export const StatusHeaderMethods = {
 

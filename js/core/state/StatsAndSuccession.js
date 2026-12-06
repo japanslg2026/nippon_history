@@ -2,7 +2,7 @@
  * @file js/core/state/StatsAndSuccession.js - GameState から機能別に分割したメソッド群（52個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=ha90f9487de';
+import { SCENARIOS, SEASON, buildFactionHeadsText, getClanAbility, safeStorageSet } from '../GameStateShared.js?v=ha39774457a';
 export const StatsAndSuccessionMethods = {
 
   // 城主不在のとき、国司在京・天領代官・無名の城代を分ける,

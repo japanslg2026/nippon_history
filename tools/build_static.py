@@ -274,7 +274,7 @@ for o in officers:
         continue
     lst = [{'s': s, 'clanId': o.get('clanId') or 'ronin', 'provId': o.get('defaultProv'), 'isDaimyo': bool(o.get('isDaimyo')), 'isLeader': False}
            for s in scenarios
-           if (s['year'] - o['birthYear'] >= 15) and s['year'] <= o['deathYear'] and o['id'] not in (s.get('excludeOfficers') or [])]
+           if ((s['year'] - o['birthYear'] >= 15) or (o['id'] in (s.get('allowUnderage') or []) and s['year'] >= o['birthYear'])) and s['year'] <= o['deathYear'] and o['id'] not in (s.get('excludeOfficers') or [])]
     if lst:
         appear_guess[o['id']] = lst
 

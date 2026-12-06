@@ -2,7 +2,7 @@
  * @file js/core/state/FormationAndMapColor.js - GameState から機能別に分割したメソッド群（45個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { CLAN_MASTER, FORMATIONS_DATA, SCENARIOS, gameRandom, getClanAbility } from '../GameStateShared.js?v=ha90f9487de';
+import { CLAN_MASTER, FORMATIONS_DATA, SCENARIOS, gameRandom, getClanAbility } from '../GameStateShared.js?v=ha39774457a';
 export const FormationAndMapColorMethods = {
 
 // ============================================================================

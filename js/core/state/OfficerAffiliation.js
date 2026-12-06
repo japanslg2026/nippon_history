@@ -2,7 +2,7 @@
  * @file js/core/state/OfficerAffiliation.js - GameState から機能別に分割したメソッド群（27個）
  * GameState.js が Object.assign で SengokuGame に合成する。内容は分割前と同一。
  */
-import { officerFiefAt, officerProvAtYear } from '../GameStateShared.js?v=ha90f9487de';
+import { officerFiefAt, officerProvAtYear } from '../GameStateShared.js?v=ha39774457a';
 export const OfficerAffiliationMethods = {
 
   // ============================================================================

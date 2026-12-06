@@ -2,8 +2,8 @@
  * @file js/ui/parts/StartScreen.js - UIManager から機能別に分割したメソッド群（9個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { OpeningMovie } from '../OpeningMovie.js?v=ha90f9487de';
-import { CLAN_MASTER, DAIMYOS, SCENARIOS, formatHistoricalYear } from '../UIManagerShared.js?v=ha90f9487de';
+import { OpeningMovie } from '../OpeningMovie.js?v=ha39774457a';
+import { CLAN_MASTER, DAIMYOS, SCENARIOS, formatHistoricalYear } from '../UIManagerShared.js?v=ha39774457a';
 export const StartScreenMethods = {
   formatYear(year = this.year) {
     return formatHistoricalYear(year);

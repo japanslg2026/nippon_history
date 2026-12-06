@@ -3,20 +3,20 @@
  * 定数・補助関数は GameStateShared.js、メソッド群は state/*.js に分割（2026-11-28）。
  */
 
-import { ScenarioInitMethods } from './state/ScenarioInit.js?v=ha90f9487de';
-import { OfficerAffiliationMethods } from './state/OfficerAffiliation.js?v=ha90f9487de';
-import { AllianceAndNamingMethods } from './state/AllianceAndNaming.js?v=ha90f9487de';
-import { StatsAndSuccessionMethods } from './state/StatsAndSuccession.js?v=ha90f9487de';
-import { FormationAndMapColorMethods } from './state/FormationAndMapColor.js?v=ha90f9487de';
-import { EconomyMethods } from './state/Economy.js?v=ha90f9487de';
-import { BattleMethods } from './state/Battle.js?v=ha90f9487de';
-import { SeasonFlowMethods } from './state/SeasonFlow.js?v=ha90f9487de';
-import { CoalitionAndSaveMethods } from './state/CoalitionAndSave.js?v=ha90f9487de';
-import { EndGameMethods } from './state/EndGame.js?v=ha90f9487de';
-import { VirtualScenarioMethods } from './state/VirtualScenario.js?v=ha90f9487de';
-import { UiSyncMethods } from './state/UiSync.js?v=ha90f9487de';
-import { HistoricalEventsMethods } from './state/HistoricalEvents.js?v=ha90f9487de';
-export * from './GameStateShared.js?v=ha90f9487de';
+import { ScenarioInitMethods } from './state/ScenarioInit.js?v=ha39774457a';
+import { OfficerAffiliationMethods } from './state/OfficerAffiliation.js?v=ha39774457a';
+import { AllianceAndNamingMethods } from './state/AllianceAndNaming.js?v=ha39774457a';
+import { StatsAndSuccessionMethods } from './state/StatsAndSuccession.js?v=ha39774457a';
+import { FormationAndMapColorMethods } from './state/FormationAndMapColor.js?v=ha39774457a';
+import { EconomyMethods } from './state/Economy.js?v=ha39774457a';
+import { BattleMethods } from './state/Battle.js?v=ha39774457a';
+import { SeasonFlowMethods } from './state/SeasonFlow.js?v=ha39774457a';
+import { CoalitionAndSaveMethods } from './state/CoalitionAndSave.js?v=ha39774457a';
+import { EndGameMethods } from './state/EndGame.js?v=ha39774457a';
+import { VirtualScenarioMethods } from './state/VirtualScenario.js?v=ha39774457a';
+import { UiSyncMethods } from './state/UiSync.js?v=ha39774457a';
+import { HistoricalEventsMethods } from './state/HistoricalEvents.js?v=ha39774457a';
+export * from './GameStateShared.js?v=ha39774457a';
 export class GameState {
   /**
    * @param {Object} [game] - SengokuGame インスタンス

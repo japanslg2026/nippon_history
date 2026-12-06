@@ -2,8 +2,8 @@
  * @file js/ui/parts/RoninModals.js - UIManager から機能別に分割したメソッド群（3個）
  * UIManager.js が SengokuGame に合成する。内容は分割前と同一。
  */
-import { escapeHtml } from '../../core/Html.js?v=ha90f9487de';
-import { formatHistoricalYear } from '../UIManagerShared.js?v=ha90f9487de';
+import { escapeHtml } from '../../core/Html.js?v=ha39774457a';
+import { formatHistoricalYear } from '../UIManagerShared.js?v=ha39774457a';
 export const RoninModalsMethods = {
 
   // ============================================================================
